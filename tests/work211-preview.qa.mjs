@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-const {chromium}=createRequire(import.meta.url)('playwright');
+import {chromium} from 'playwright';
 const base=process.env.JSB_QA_URL||'http://127.0.0.1:8765/';
 const browser=await chromium.launch({headless:true,channel:'chrome'});
 try{
@@ -13,15 +12,21 @@ try{
   const dim=await page.evaluate(()=>({a:document.documentElement.scrollWidth,b:document.documentElement.clientWidth}));
   assert.ok(dim.a<=dim.b+8,'horizontal overflow');
   assert.equal(await page.locator('#work211-guide').count(),1);
-await page.locator('#work211-category').selectOption('욕실·변기');
-await page.locator('.work211-action').click();
-assert.equal(await page.locator('#intake-choice').evaluate(x=>x.open),true);
-assert.equal(await page.locator('#intake-category').inputValue(),'욕실·변기');
-assert.equal(await page.locator('[data-screen]').count(),7);
+  assert.equal(await page.locator('#work211-guide').evaluate(x=>x.tagName),'DETAILS');
+  assert.equal(await page.locator('#work211-guide').evaluate(x=>x.open),false);
+  assert.equal(await page.locator('#work211-category').count(),0,'no duplicate category input');
+  await page.locator('#work211-guide summary').click();
+  assert.equal(await page.locator('#work211-guide').evaluate(x=>x.open),true);
+  assert.equal(await page.locator('.work211-prep span').count(),3);
+  await page.locator('.work211-action').click();
+  assert.equal(await page.locator('#intake-choice').evaluate(x=>x.open),true);
+  await page.locator('#intake-category').selectOption('욕실·변기');
+  assert.equal(await page.locator('#intake-category').inputValue(),'욕실·변기');
+  assert.equal(await page.locator('[data-screen]').count(),7);
   assert.deepEqual(errors,[],'page errors');
   assert.deepEqual(external,[],'external writes');
   assert.deepEqual(writes,[],'no network writes');
-  console.log('WORK211 preview PASS '+width+'px');
+  console.log('WORK211/352 home prep PASS '+width+'px');
   await page.close();
  }
 }finally{await browser.close();}
