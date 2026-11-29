@@ -15,7 +15,7 @@
   status.textContent=message;status.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>status.classList.remove('show'),4500);
  };
- const jump=(id)=>{const target=document.getElementById(id);if(target){target.scrollIntoView({behavior:'smooth',block:'start'});}};
+ const jump=(id)=>{const target=document.getElementById(id);if(target){const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;target.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}};
  const request=document.getElementById('requestForm');
  const media=document.getElementById('preview-media');
  const previewFiles=document.getElementById('preview-file');
