@@ -777,3 +777,11 @@ input::placeholder,textarea::placeholder{color:#6c788a;opacity:1}
 .center-details ul{padding-left:22px}
 @media(max-width:850px){.center-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.center-grid{grid-template-columns:1fr;gap:8px}.center-grid a{gap:3px;padding:12px 38px 12px 14px}.center-grid a::after{top:14px}}
+
+/* WORK352 · retain legacy single-page routes without duplicate visible service grid */
+.hy-legacy-links{margin-top:22px;padding:0;border-top:1px solid #ebe5f5;color:#4d3b6f}
+.hy-legacy-links summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 0;font-size:13px;font-weight:650}
+.hy-legacy-links summary span{font-size:11px;color:#887b9d;font-weight:500}
+.hy-legacy-links summary:focus-visible{outline:3px solid #986fe0;outline-offset:3px}
+.hy-legacy-links:not([open]) .center-grid{display:none}
+.hy-legacy-links[open] .center-grid{margin:12px 0 8px}
