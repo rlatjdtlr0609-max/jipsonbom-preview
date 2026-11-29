@@ -30,10 +30,13 @@ try{
    if(!available[file])continue;
    await page.goto(base+path,{waitUntil:'networkidle'});
    if(file.startsWith('work211')){
-    await page.locator('#work211-category').selectOption('욕실·변기');
+    assert.equal(await page.locator('#work211-category').count(),0);
+    assert.equal(await page.locator('#work211-guide').evaluate(el=>el.open),false);
+    await page.locator('#work211-guide summary').click();
     await page.locator('.work211-action').click();
     assert.equal(await page.locator('#intake-choice').evaluate(el=>el.open),true);
-    assert.equal(await page.locator('#intake-category').inputValue(),'욕실·변기');
+    assert.ok((await page.locator('#intake-category option').allTextContents()).includes('욕실·변기'),'original existing category remains selectable');
+    assert.equal(await page.locator('#intake-category').count(),1,'original hidden customer intake field preserved');
    }
    if(file.startsWith('work212')){
     assert.equal(await page.locator('.work212-stages li').count(),5);

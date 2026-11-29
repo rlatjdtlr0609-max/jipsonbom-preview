@@ -73,7 +73,8 @@ try{
   await page.waitForURL('**/customer.html');
   assert.equal(await page.locator('main#screen [data-screen]').getAttribute('data-screen'),'customer');
   await page.goto(BASE+'index.html',{waitUntil:'networkidle'});
-  assert.equal(await page.locator('#standalone-pages a').count(),4);
+  assert.equal(await page.locator('#standalone-pages > nav a').count(),4,'four current fixed URLs are the only main service cards');
+  assert.equal(await page.locator('#service-centers nav a:visible').count(),0,'four historical single-page routes remain collapsed');
   for(const spec of specs){
    assert.equal(await page.locator('#standalone-pages a[href="./'+spec.path+'"]').count(),1);
   }
