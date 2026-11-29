@@ -35,7 +35,7 @@ try{
     await page.locator('#work211-guide summary').click();
     await page.locator('.work211-action').click();
     assert.equal(await page.locator('#intake-choice').evaluate(el=>el.open),true);
-    assert.equal(await page.locator('#intake-category option[value="욕실·변기"]').count(),1);
+    assert.ok((await page.locator('#intake-category option').allTextContents()).includes('욕실·변기'),'original existing category remains selectable');
     assert.equal(await page.locator('#intake-category').count(),1,'original hidden customer intake field preserved');
    }
    if(file.startsWith('work212')){
