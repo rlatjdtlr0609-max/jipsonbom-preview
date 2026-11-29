@@ -1,0 +1,47 @@
+name: WORK352 main home duplicate cleanup mobile and legacy regression
+on:
+  push:
+    branches:
+      - fix/work352-main-duplicate-sections-20261129
+      - main
+    paths:
+      - index.html
+      - release.css
+      - work211-home-guide.js
+      - work211-home-guide.css
+      - tests/work211-preview.qa.mjs
+      - tests/work215-browser.qa.mjs
+      - tests/work352-home-dedup.qa.mjs
+      - .github/workflows/work352-home-dedup.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deduplicate-and-preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JS and all original fixed links
+        run: |
+          node --check work211-home-guide.js
+          node --check tests/work352-home-dedup.qa.mjs
+          node --test tests/work215-contract.test.mjs
+          node --test tests/work301-cumulative-release.test.mjs
+          node --test tests/work310-public-secret-gate.test.mjs
+      - name: Install pinned browser test
+        run: npm install --no-save --no-package-lock playwright@1.57.0
+      - name: Verify no duplicate content and all existing features
+        env:
+          JSB_QA_BROWSER_CHANNEL: chrome
+          JSB_REQUIRE_ALL_WORK211_214: 'true'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/work352-http.log 2>&1 &
+          sleep 2
+          node tests/work352-home-dedup.qa.mjs
+          node tests/work211-preview.qa.mjs
+          node tests/work215-browser.qa.mjs
+          node tests/standalone-role-pages.qa.mjs
