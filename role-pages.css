@@ -27,3 +27,7 @@ body[data-role-page] .footer p{font-size:11px;margin-top:6px}
  body[data-role-page] .role-tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
  body[data-role-page] .role-tabs a{flex:0 0 auto;white-space:nowrap}
 }
+
+/* WORK349: improve pointer target size and honor reduced motion preferences */
+.role-tabs a{min-height:44px}
+@media(prefers-reduced-motion:reduce){body[data-role-page] *,body[data-role-page] *::before,body[data-role-page] *::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
