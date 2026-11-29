@@ -28,7 +28,7 @@
   const {go,scroll,auth,action,filter,provider,constructionStep,unavailable}=target.dataset;
   if(go){
    event.preventDefault();
-   if(go===page){if(scroll)jump(scroll);else window.scrollTo({top:0,behavior:'smooth'});return;}
+   if(go===page){if(scroll)jump(scroll);else window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'auto':'smooth'});return;}
    const url=urls[go];
    if(url){location.assign(url+(scroll?'#'+encodeURIComponent(scroll):''));return;}
    toast('내부 전용 기능지도는 공개 미리보기에서 제공되지 않습니다.');
