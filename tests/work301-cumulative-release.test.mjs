@@ -26,7 +26,7 @@ test('WORK301 preserve already verified public features',async()=>{
  const home=await read('index.html'),customer=await read('customer.html'),worker=await read('worker.html'),repair=await read('repair-company.html');
  for(const f of ['work211-home-guide.js','work226-service-coverage.js'])assert.ok(home.includes(f),f);
  for(const f of ['work212-aftercare.js','work218-public-preflight.js'])assert.ok(customer.includes(f),f);
- for(const f of ['work214-cash-preview.js','role-pages.js?v=work283-20261128-1'])assert.ok(worker.includes(f),f);
+ for(const f of ['work214-cash-preview.js','role-pages.js?v=work349-20261129-1'])assert.ok(worker.includes(f),f);
  assert.match(repair,/work213-notice-preview.js/);
  const fee=await read('role-pages.js');
  assert.match(fee,/Number\.isSafeInteger\(amount\)&&amount>0/);

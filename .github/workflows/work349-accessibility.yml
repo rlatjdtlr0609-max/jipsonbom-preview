@@ -1,0 +1,45 @@
+name: WORK349 role-page accessibility and reduced motion QA
+on:
+  push:
+    branches:
+      - feature/work349-accessibility-reduced-motion-20261129
+      - main
+    paths:
+      - role-pages.js
+      - role-pages.css
+      - customer.html
+      - worker.html
+      - construction.html
+      - repair-company.html
+      - tests/work301-cumulative-release.test.mjs
+      - tests/work349-accessibility.qa.mjs
+      - .github/workflows/work349-accessibility.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax security and release contract
+        run: |
+          node --check role-pages.js
+          node --check tests/work349-accessibility.qa.mjs
+          node --test tests/work301-cumulative-release.test.mjs
+          node --test tests/work310-public-secret-gate.test.mjs
+      - name: Install pinned browser tests
+        run: npm install --no-save --no-package-lock playwright@1.57.0
+      - name: Verify 390px 1280px reduced motion and legacy pages
+        env:
+          JSB_QA_BROWSER_CHANNEL: chrome
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/work349-http.log 2>&1 &
+          sleep 2
+          node tests/work349-accessibility.qa.mjs
+          node tests/standalone-role-pages.qa.mjs
+          node tests/work283-exact-fee.qa.mjs
