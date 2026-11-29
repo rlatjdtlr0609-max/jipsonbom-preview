@@ -6,10 +6,12 @@ on:
       - main
     paths:
       - index.html
+      - guide.html
       - release.js
       - work355-service-search.js
       - work355-service-search.css
       - tests/work353-home-integrity.test.mjs
+      - tests/work357-guide.test.mjs
       - tests/work355-search-browser.qa.mjs
       - .github/workflows/work353-356-home-search.yml
   workflow_dispatch:
@@ -32,6 +34,7 @@ jobs:
           node --test tests/work353-home-integrity.test.mjs
           node --test tests/work301-cumulative-release.test.mjs
           node --test tests/work310-public-secret-gate.test.mjs
+          node --test tests/work357-guide.test.mjs
       - name: Install browser test dependency
         run: npm install --no-save --no-package-lock playwright@1.57.0
       - name: Service search, original navigation, PC/mobile privacy regression
