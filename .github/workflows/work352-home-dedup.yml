@@ -11,6 +11,7 @@ on:
       - work211-home-guide.css
       - tests/work211-preview.qa.mjs
       - tests/work215-browser.qa.mjs
+      - tests/standalone-role-pages.qa.mjs
       - tests/work352-home-dedup.qa.mjs
       - .github/workflows/work352-home-dedup.yml
   workflow_dispatch:
