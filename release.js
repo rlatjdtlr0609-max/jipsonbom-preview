@@ -133,8 +133,9 @@ document.addEventListener('click',event=>{
 document.querySelector('#hySearch').addEventListener('submit',event=>{
   event.preventDefault();
   const term=document.querySelector('#hyQuery').value.trim();
-  const card=[...document.querySelectorAll('.hy-service-card')].find(card=>term&&card.textContent.includes(term));
-  openIntake(card?.dataset.cat??'');
+  const match=window.JSBServiceSearch?.submit(term);
+  if(match?.kind==='MATCH')openIntake(match.category);
+  else if(!match)toast('검색 기능을 확인할 수 없습니다. 아래 수리 분야에서 직접 선택해 주세요.');
 });
 
 media.addEventListener('change',()=>{
