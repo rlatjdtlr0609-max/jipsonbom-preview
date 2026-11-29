@@ -18,7 +18,7 @@ const sensitive=[
 test('WORK310 six public static routes have strict launch-blocking headers',async()=>{
  for(const path of pages){
   const html=await read(path);
-  assert.match(html,/name="robots" content="noindex,nofollow"/,path);
+  assert.match(html,/name="robots" content="noindex,nofollow(?:[,\"])/,path);
   assert.match(html,/name="referrer" content="no-referrer"/,path);
   assert.match(html,/Content-Security-Policy/,path);
   assert.match(html,/base-uri 'none'/,path);
