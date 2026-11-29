@@ -1,0 +1,44 @@
+name: WORK319 client-only photo EXIF removal QA (NO UPLOAD)
+on:
+  push:
+    branches:
+      - feature/work319-private-image-reencoding-20261129
+      - main
+    paths:
+      - customer.html
+      - work319-local-image-privacy.js
+      - work319-local-image-privacy.css
+      - tests/work319-photo-metadata.qa.mjs
+      - .github/workflows/work319-photo-metadata.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  photo-privacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax no-network no-storage gates
+        run: |
+          node --check work319-local-image-privacy.js
+          node --check tests/work319-photo-metadata.qa.mjs
+          grep -F "connect-src 'none'" customer.html
+          grep -F "form-action 'none'" customer.html
+          ! grep -Ei '(sb_secret_|service[_-]?role[_-]?key|BEGIN PRIVATE KEY)' work319-local-image-privacy.js
+          ! grep -E '(fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB)' work319-local-image-privacy.js
+      - name: Install pinned browser test tooling
+        run: npm install --no-save --no-package-lock playwright@1.57.0
+      - name: Verify metadata erasure + existing files + role regression
+        env:
+          JSB_QA_BROWSER_CHANNEL: chrome
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/work319-http.log 2>&1 &
+          sleep 2
+          node tests/work319-photo-metadata.qa.mjs
+          node tests/work244-signature.qa.mjs
+          node tests/standalone-role-pages.qa.mjs
+          node --test tests/work301-cumulative-release.test.mjs
