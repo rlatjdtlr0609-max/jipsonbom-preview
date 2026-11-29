@@ -1,0 +1,28 @@
+name: WORK310 public launch secrets and privacy gate
+on:
+  push:
+    branches:
+      - feature/work310-public-release-secret-audit-20261129
+      - main
+    paths:
+      - '*.html'
+      - '*.js'
+      - tests/work310-public-secret-gate.test.mjs
+      - .github/workflows/work310-public-security.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-leak-prevention:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify six fixed URL security boundaries and source tokens
+        run: |
+          node --check tests/work310-public-secret-gate.test.mjs
+          node --test tests/work310-public-secret-gate.test.mjs
+          node --test tests/work301-cumulative-release.test.mjs
