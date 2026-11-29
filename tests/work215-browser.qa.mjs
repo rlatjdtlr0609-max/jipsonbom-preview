@@ -30,9 +30,12 @@ try{
    if(!available[file])continue;
    await page.goto(base+path,{waitUntil:'networkidle'});
    if(file.startsWith('work211')){
-    await page.locator('#work211-category').selectOption('욕실·변기');
+    assert.equal(await page.locator('#work211-category').count(),0);
+    assert.equal(await page.locator('#work211-guide').evaluate(el=>el.open),false);
+    await page.locator('#work211-guide summary').click();
     await page.locator('.work211-action').click();
     assert.equal(await page.locator('#intake-choice').evaluate(el=>el.open),true);
+    await page.locator('#intake-category').selectOption('욕실·변기');
     assert.equal(await page.locator('#intake-category').inputValue(),'욕실·변기');
    }
    if(file.startsWith('work212')){
