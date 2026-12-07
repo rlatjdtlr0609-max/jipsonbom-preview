@@ -113,9 +113,16 @@
   }
   return items;
  }
- function mediaFingerprint(items){return JSON.stringify(items.map(f=>[
-  f.name,f.size,f.type,f.lastModified
- ]));}
+ async function mediaFingerprint(items){
+  // Hash actual bytes, not just names/timestamps: replacing a same-sized file
+  // must never inherit a previous file's ACCEPTED proof or retry key.
+  const entries=await Promise.all(items.map(async image=>{
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
+    await image.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');
+   return [image.name,image.size,image.type,image.lastModified,sha];
+  }));
+  return JSON.stringify(entries);
+ }
  function payload(){
   const items=selectedPhotos();
   const v={
@@ -134,9 +141,9 @@
   if(items.length)v.work11={photos:items.length,videos:0};
   return v;
  }
- async function uploadPhoto(image,index,active){
+ async function uploadPhoto(image,index,active,fileIdentity){
   const extension=image.name.split('.').pop().toLowerCase();
-  const fingerprint=JSON.stringify([index,image.name,image.size,image.type,image.lastModified]);
+  const fingerprint=JSON.stringify([index,...fileIdentity]);
   if(acceptedFiles.has(fingerprint))return;
   let key=fileRetryKeys.get(fingerprint);
   if(!key){key=crypto.randomUUID();fileRetryKeys.set(fingerprint,key);}
@@ -177,7 +184,7 @@
    try{
     if(mode()==='member'&&!session)throw Error('개발 계정에 먼저 로그인하세요.');
     const photos=selectedPhotos();
-    const data=payload(),fingerprint=mediaFingerprint(photos);
+    const data=payload(),fingerprint=await mediaFingerprint(photos);
     const currentMode=mode();
     const serialized=JSON.stringify({mode:currentMode,data,photos:fingerprint});
     if(issued&&serialized!==lastPayload)
@@ -202,7 +209,7 @@
     }else{
      setMessage('기본 접수 저장됨: '+issued.id+' · 사진 WORK11 검역 진행 중');
      try{
-      for(let i=0;i<photos.length;i++)await uploadPhoto(photos[i],i,issued);
+      for(let i=0;i<photos.length;i++)await uploadPhoto(photos[i],i,issued,JSON.parse(fingerprint)[i]);
       const media=await verifyMedia(issued);
       setMessage('개발용 합성 접수 및 사진 '+photos.length+
        '장 WORK11 검역·비공개 연결 완료. 접수번호: '+issued.id+
