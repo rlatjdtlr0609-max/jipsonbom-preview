@@ -29,6 +29,7 @@
  const contact=field('devContact','합성 연락처임을 확인했습니다','checkbox');
  for(const item of [name,phone,terms,privacy,contact])lead.before(item.wrap);
  const syntheticPhoto=field('devSyntheticMedia','선택한 사진은 실고객 사진이 아닌 합성 QA 파일임을 확인','checkbox');
+ syntheticPhoto.input.required=false; // required only when photos are selected, checked by selectedPhotos()
  const photoWarning=element('p','WORK11 서버검역과 비공개 저장에 통과해야 접수 사진 연결 완료로 표시합니다. 사진 최대 5장, 각 10MB 미만 (JPG/PNG).');
  photoWarning.className='hint';lead.before(syntheticPhoto.wrap,photoWarning);
  file.accept='image/jpeg,image/png';file.multiple=true;
