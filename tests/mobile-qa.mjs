@@ -167,8 +167,13 @@ try {
   if(!bad&&process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_REPOSITORY==='rlatjdtlr0609-max/jipsonbom-preview'&&process.env.GITHUB_REF==='refs/heads/main'){
     const homepage='https://rlatjdtlr0609-max.github.io/jipsonbom-preview/';
     const source=await readFile('index.html','utf8');
-    const expectedAssets=source.match(/\.\/release\.(?:css|js)\?v=[a-f0-9]{12}/g);
-    assert.equal(expectedAssets?.length,2);
+    // Compare deployed assets with the exact versioned references in current HTML.
+    // The previous test assumed a historical 12-hex build ID, but release assets
+    // now use named, versioned identifiers; neither format affects runtime safety.
+    const expectedAssets=[...source.matchAll(/(?:href|src)="(\.\/release\.(?:css|js)\?v=[A-Za-z0-9._-]+)"/g)]
+      .map(match=>match[1]);
+    assert.equal(expectedAssets.length,2);
+    assert.equal(new Set(expectedAssets).size,2);
     const live=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     live.setDefaultTimeout(8000);
     try{
