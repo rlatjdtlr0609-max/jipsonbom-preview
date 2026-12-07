@@ -84,8 +84,9 @@ try {
         // WORK352 intentionally collapsed the legacy service-center links to
         // avoid duplicate homepage cards. Test the real disclosure interaction.
         const serviceCenters=page.locator('#service-centers');
-        assert.equal(await serviceCenters.evaluate(el=>el.open),false);
-        await serviceCenters.locator('summary').click();
+        // SPA navigation preserves disclosure state. Expand only if collapsed.
+        if(!(await serviceCenters.evaluate(el=>el.open)))
+          await serviceCenters.locator('summary').click();
         assert.equal(await serviceCenters.evaluate(el=>el.open),true);
         const link=serviceCenters.locator('[data-go="'+route+'"]');
         await link.click();
