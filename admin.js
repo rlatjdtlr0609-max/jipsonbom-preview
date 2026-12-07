@@ -105,7 +105,7 @@
  };
  const guardBusy=loading=>{
   busy=loading;select('login-submit').disabled=loading;
-  select('mfa-submit').disabled=loading;select('refresh').disabled=loading;
+  select('mfa-submit').disabled=loading;select('refresh').disabled=loading||previewMode;
   select('reset-request-submit').disabled=loading;select('reset-confirm-submit').disabled=loading;
   select('reset-generate').disabled=loading;
  };
