@@ -18,7 +18,7 @@ const backend=createServer(async(req,res)=>{
  const path=req.url;
  calls.push({path,method:req.method,key:req.headers['idempotency-key']??null,
   auth:!!req.headers.authorization,origin:req.headers.origin??null,
-  data:data&&path?.includes('/requests')?data:null});
+  data:data&&(path?.includes('/requests')||path==='/api/guest/status')?data:null});
  const response=(status,value)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(value));};
  if(req.headers.origin!=='http://127.0.0.1:'+req.socket.localPort)return response(403,{error:'BAD_PROXY_ORIGIN'});
  if(path==='/api/auth/login'&&req.method==='POST')return response(200,{
