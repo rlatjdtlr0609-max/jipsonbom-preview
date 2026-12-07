@@ -10,6 +10,8 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
  '.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg',
  '.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2',
  '.ico':'image/x-icon','.json':'application/json; charset=utf-8'};
+const mediaUUID=/^\/api\/work11\/(?:upload|action)\/INTAKE\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+const maxPhotoBytes=10*1024*1024; // WORK11 enforces stricter database policy limits
 const methods=[
  ['GET',/^\/api\/auth\/user$/],['POST',/^\/api\/auth\/login$/],
  ['POST',/^\/api\/auth\/logout$/],['POST',/^\/api\/guest\/requests$/],
@@ -40,25 +42,61 @@ export function createDevMainServer({backendOrigin='http://127.0.0.1:3001'}={}){
   try{
    const url=new URL(req.url,here);
    if(url.pathname.startsWith('/api/')){
-    if(!methods.some(([method,pattern])=>method===req.method&&pattern.test(url.pathname))||
-       url.search){
+    const mediaMatch=mediaUUID.exec(url.pathname);
+    const photoUpload=req.method==='POST'&&url.pathname.includes('/upload/')&&!!mediaMatch;
+    const mediaCheck=req.method==='POST'&&url.pathname.includes('/action/')&&!!mediaMatch;
+    if((!methods.some(([method,pattern])=>method===req.method&&pattern.test(url.pathname))
+        &&!photoUpload&&!mediaCheck)||url.search){
      respond(res,404,{error:'ROUTE_NOT_EXPOSED'});return;
+    }
+    if(photoUpload||mediaCheck){
+     const signed=typeof req.headers.authorization==='string'&&
+       /^Bearer [A-Za-z0-9._-]{1,4096}$/.test(req.headers.authorization);
+     const guest=typeof req.headers['x-guest-grant']==='string'&&
+       /^[a-f0-9]{64}$/.test(req.headers['x-guest-grant']);
+     if(signed===guest){respond(res,401,{error:'REPAIR_PROOF_REQUIRED'});return;}
+     if(photoUpload&&(!['image/jpeg','image/png'].includes(req.headers['content-type'])||
+       !['jpg','jpeg','png'].includes(req.headers['x-file-extension'])||
+       !/^[0-9a-f-]{36}$/i.test(req.headers['idempotency-key']??''))){
+      respond(res,415,{error:'MEDIA_TYPE_OR_KEY_INVALID'});return;
+     }
+     if(mediaCheck&&req.headers['content-type']!=='application/json'){
+      respond(res,415,{error:'JSON_REQUIRED'});return;
+     }
+    }
+    const limit=photoUpload?maxPhotoBytes:16*1024;
+    if(Number(req.headers['content-length'])>limit){
+     respond(res,413,{error:'BODY_LIMIT'});return;
     }
     const chunks=[];let count=0;
     if(req.method==='POST'){
      for await(const part of req){
-      count+=part.length;if(count>16*1024){respond(res,413,{error:'BODY_LIMIT'});return;}
+      count+=part.length;
+      if(count>limit){respond(res,413,{error:'BODY_LIMIT'});req.resume();return;}
       chunks.push(part);
+     }
+    }
+    const body=Buffer.concat(chunks);
+    if(mediaCheck){
+     let input;
+     try{input=JSON.parse(body.toString('utf8'));}catch{respond(res,422,{error:'INVALID_JSON'});return;}
+     if(!input||typeof input!=='object'||Array.isArray(input)||
+       Object.keys(input).some(k=>!['action','data'].includes(k))||
+       input.action!=='intake_state'){
+      respond(res,403,{error:'MEDIA_ACTION_DENIED'});return;
      }
     }
     const headers={origin:backendOrigin,accept:'application/json'};
     if(req.headers.authorization)headers.authorization=req.headers.authorization;
+    if((photoUpload||mediaCheck)&&req.headers['x-guest-grant'])
+      headers['x-guest-grant']=req.headers['x-guest-grant'];
     if(req.headers['idempotency-key'])headers['idempotency-key']=req.headers['idempotency-key'];
+    if(photoUpload)headers['x-file-extension']=req.headers['x-file-extension'];
     if(req.method==='POST')headers['content-type']=req.headers['content-type']||'';
     const upstream=await fetch(backendOrigin+url.pathname,{
      method:req.method,headers,redirect:'error',credentials:'omit',
-     ...(req.method==='POST'?{body:Buffer.concat(chunks)}:{}),
-     signal:AbortSignal.timeout(12000)
+     ...(req.method==='POST'?{body}:{}),
+     signal:AbortSignal.timeout(photoUpload?120000:12000)
     });
     const bytes=Buffer.from(await upstream.arrayBuffer());
     if(bytes.length>64*1024){respond(res,502,{error:'LARGE_BACKEND_RESPONSE'});return;}
