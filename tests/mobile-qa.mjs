@@ -81,7 +81,13 @@ try {
       assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(n=>n.dataset.go)),centers);
       for(const route of centers){
         await go('home');
-        const link=page.locator('#service-centers [data-go="'+route+'"]');
+        // WORK352 intentionally collapsed the legacy service-center links to
+        // avoid duplicate homepage cards. Test the real disclosure interaction.
+        const serviceCenters=page.locator('#service-centers');
+        assert.equal(await serviceCenters.evaluate(el=>el.open),false);
+        await serviceCenters.locator('summary').click();
+        assert.equal(await serviceCenters.evaluate(el=>el.open),true);
+        const link=serviceCenters.locator('[data-go="'+route+'"]');
         await link.click();
         assert.equal(await page.locator('[data-screen="'+route+'"]').isVisible(),true);
         if(width<=1024){
