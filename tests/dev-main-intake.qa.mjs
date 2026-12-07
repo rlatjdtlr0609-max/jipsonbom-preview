@@ -117,9 +117,10 @@ try{
  await page.locator('#requestForm button[type=submit]').click();
  await page.waitForFunction(()=>document.querySelector('#preview-receipt')?.textContent.includes('개발용 합성 접수가 저장되었습니다'));
  await page.waitForTimeout(50);
- assert.equal(calls.filter(x=>x.path==='/api/guest/requests').length,2);
- assert.equal(calls.filter(x=>x.path==='/api/guest/requests')[1].key,guestCalls[0].key,
-  'same payload must reuse idempotency key');
+ assert.equal(calls.filter(x=>x.path==='/api/guest/requests').length,1,
+  'same already-saved receipt must not submit another request');
+ assert.equal(guestCalls[0].key,calls.filter(x=>x.path==='/api/guest/requests')[0].key,
+  'same payload preserves original idempotency key');
  await page.locator('#jsb-dev-status').click();
  await page.waitForFunction(()=>document.querySelector('#preview-receipt')?.textContent.includes('확인된 상태: submitted'));
  const guestStatus=calls.find(x=>x.path==='/api/guest/status');
