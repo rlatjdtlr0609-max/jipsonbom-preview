@@ -11,13 +11,17 @@ const MID='20000000-0000-4000-8000-000000000002';
 const UID='30000000-0000-4000-8000-000000000001';
 const GRANT='c'.repeat(64);
 const TOKEN='synthetic.token.member';
+const PHOTO_ID='40000000-0000-4000-8000-000000000001';
 const calls=[];
+let uploadFailures=0,mediaReady=false;
 const backend=createServer(async(req,res)=>{
  const chunks=[];for await(const part of req)chunks.push(part);
  let data=null;try{data=chunks.length?JSON.parse(Buffer.concat(chunks).toString('utf8')):null;}catch{}
  const path=req.url;
  calls.push({path,method:req.method,key:req.headers['idempotency-key']??null,
-  auth:!!req.headers.authorization,origin:req.headers.origin??null,
+  auth:!!req.headers.authorization,grant:!!req.headers['x-guest-grant'],
+  mime:req.headers['content-type']??null,extension:req.headers['x-file-extension']??null,
+  size:Buffer.concat(chunks).length,origin:req.headers.origin??null,
   data:data&&(path?.includes('/requests')||path==='/api/guest/status')?data:null});
  const response=(status,value)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(value));};
  if(req.headers.origin!=='http://127.0.0.1:'+req.socket.localPort)return response(403,{error:'BAD_PROXY_ORIGIN'});
@@ -44,6 +48,23 @@ const backend=createServer(async(req,res)=>{
  }
  if(path==='/api/member/requests/'+MID&&req.method==='GET'&&req.headers.authorization==='Bearer '+TOKEN)
   return response(200,{id:MID,status:'submitted'});
+ if(/^\/api\/work11\/upload\/INTAKE\/[0-9a-f-]{36}$/i.test(path)&&req.method==='POST'){
+  if(![GRANT,'Bearer '+TOKEN].includes(req.headers['x-guest-grant']||req.headers.authorization))
+   return response(403,{error:'ACCESS_DENIED'});
+  if(req.headers['content-type']!=='image/png'||
+    req.headers['x-file-extension']!=='png'||!Buffer.concat(chunks).subarray(0,8).equals(
+    Buffer.from('89504e470d0a1a0a','hex')))
+   return response(422,{error:'INVALID_FILE'});
+  if(uploadFailures>0){uploadFailures--;return response(503,{error:'STORAGE_UNAVAILABLE'});}
+  mediaReady=true;
+  return response(200,{id:PHOTO_ID,state:'ACCEPTED'});
+ }
+ if(/^\/api\/work11\/action\/INTAKE\/[0-9a-f-]{36}$/i.test(path)&&req.method==='POST'){
+  if(data?.action!=='intake_state')return response(403,{error:'ACCESS_DENIED'});
+  if(![GRANT,'Bearer '+TOKEN].includes(req.headers['x-guest-grant']||req.headers.authorization))
+   return response(403,{error:'ACCESS_DENIED'});
+  return response(200,{address_state:'NEEDS_NORMALIZATION',media_state:mediaReady?'READY':'WAITING'});
+ }
  return response(404,{error:'NOT_FOUND'});
 });
 backend.listen(0,'127.0.0.1');await once(backend,'listening');
@@ -139,7 +160,94 @@ try{
  assert.equal(outsiderApi.status,403);
  const unknown=await fetch(base+'/api/admin/reviews',{method:'POST'});
  assert.equal(unknown.status,404);
- console.log('PASS DEV MAIN WORK01: guest + member + status + idempotent retry + file block + host/origin guard + public unchanged');
+
+ // WORK11 uses the existing private scan/immutable storage handler.
+ // The synthetic backend below verifies browser/bridge framing, authorization
+ // and state transitions. Real scanner/storage remains covered by WORK11 tests.
+ const photo=Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+ const photoPage=await browser.newPage({viewport:{width:390,height:844}});
+ const mediaErrors=[];photoPage.on('pageerror',e=>mediaErrors.push(e.message));
+ await photoPage.goto(base+'/?jsb_dev=1#customer',{waitUntil:'networkidle'});
+ await photoPage.locator('#requestForm [name=title]').fill('QA-합성 사진 접수');
+ await photoPage.locator('#requestForm [name=note]').fill('QA-합성 사진 검역 시험');
+ await photoPage.locator('#requestForm [name=address]').fill('QA-예시 주소');
+ for(const key of ['devTerms','devPrivacy','devContact','devSyntheticMedia'])
+  await photoPage.locator('#requestForm [name='+key+']').check();
+ await photoPage.locator('#preview-media').setInputFiles({
+  name:'QA-synthetic.png',mimeType:'image/png',buffer:photo
+ });
+ uploadFailures=1;mediaReady=false;
+ const beforeMediaIntakes=calls.filter(c=>c.path==='/api/guest/requests').length;
+ await photoPage.locator('#requestForm button[type=submit]').click();
+ await photoPage.waitForFunction(()=>document.querySelector('#preview-receipt')?.textContent.includes('사진 WORK11 검역·비공개 연결 미완료'));
+ assert.equal(calls.filter(c=>c.path==='/api/guest/requests').length,beforeMediaIntakes+1);
+ const firstPhotoIntake=calls.filter(c=>c.path==='/api/guest/requests').at(-1);
+ assert.deepEqual(firstPhotoIntake.data.work11,{photos:1,videos:0});
+ const firstMediaUpload=calls.filter(c=>c.path==='/api/work11/upload/INTAKE/'+ID).at(-1);
+ assert.ok(firstMediaUpload?.grant&&!firstMediaUpload.auth);
+ assert.ok(/^[a-f0-9-]{36}$/i.test(firstMediaUpload.key));
+ assert.equal(firstMediaUpload.mime,'image/png');
+ assert.equal(firstMediaUpload.extension,'png');
+ assert.equal(firstMediaUpload.size,photo.length);
+ assert.match(await photoPage.locator('#preview-receipt').textContent(),/기본 접수 저장됨/);
+ await photoPage.locator('#requestForm button[type=submit]').click();
+ await photoPage.waitForFunction(()=>document.querySelector('#preview-receipt')?.textContent.includes('검역·비공개 연결 완료'));
+ assert.equal(calls.filter(c=>c.path==='/api/guest/requests').length,beforeMediaIntakes+1,
+  'a failed photo upload must NOT create another intake');
+ const allPhotoUploads=calls.filter(c=>c.path==='/api/work11/upload/INTAKE/'+ID);
+ assert.equal(allPhotoUploads.length,2);
+ assert.equal(allPhotoUploads[0].key,allPhotoUploads[1].key,'same byte hash preserves WORK11 retry key');
+ assert.equal(calls.filter(c=>c.path==='/api/work11/action/INTAKE/'+ID).length,1);
+ assert.match(await photoPage.locator('#preview-receipt').textContent(),/주소 검토 대기/);
+ assert.ok(!(await photoPage.content()).includes(GRANT),'grant never written into document');
+ await photoPage.close();
+
+ // Member ownership: media PUT must include member JWT and never a guest grant.
+ const memberPhoto=await browser.newPage({viewport:{width:1366,height:850}});
+ await memberPhoto.goto(base+'/?jsb_dev=1#customer',{waitUntil:'networkidle'});
+ await memberPhoto.locator('#intake-account').selectOption({index:1});
+ await memberPhoto.locator('#jsb-dev-login [name=loginEmail]').fill('qa-a@example.invalid');
+ await memberPhoto.locator('#jsb-dev-login [name=loginPassword]').fill('synthetic-password');
+ await memberPhoto.locator('#jsb-dev-login button[type=submit]').click();
+ await memberPhoto.waitForFunction(()=>document.querySelector('#jsb-dev-state')?.textContent.includes('인증된 개발용 회원'));
+ await memberPhoto.locator('#requestForm [name=title]').fill('QA-회원 사진 접수');
+ await memberPhoto.locator('#requestForm [name=note]').fill('QA-회원 합성 사진');
+ await memberPhoto.locator('#requestForm [name=address]').fill('QA-회원 가상 주소');
+ for(const key of ['devTerms','devPrivacy','devContact','devSyntheticMedia'])
+  await memberPhoto.locator('#requestForm [name='+key+']').check();
+ await memberPhoto.locator('#preview-media').setInputFiles({
+  name:'QA-photo.png',mimeType:'image/png',buffer:photo
+ });
+ mediaReady=false;
+ await memberPhoto.locator('#requestForm button[type=submit]').click();
+ await memberPhoto.waitForFunction(()=>document.querySelector('#preview-receipt')?.textContent.includes('검역·비공개 연결 완료'));
+ const memberUpload=calls.filter(c=>c.path==='/api/work11/upload/INTAKE/'+MID).at(-1);
+ assert.equal(memberUpload.auth,true);
+ assert.equal(memberUpload.grant,false);
+ assert.equal(calls.filter(c=>c.path==='/api/work11/action/INTAKE/'+MID).length,1);
+ assert.deepEqual(calls.filter(c=>c.path==='/api/member/requests').at(-1).data.work11,
+  {photos:1,videos:0});
+ await memberPhoto.close();
+
+ // No other WORK11 operation may be tunneled through the homepage's localhost bridge.
+ const unauth=await fetch(base+'/api/work11/upload/INTAKE/'+ID,{method:'POST',headers:{
+  'content-type':'image/png','x-file-extension':'png','idempotency-key':PHOTO_ID},body:photo});
+ assert.equal(unauth.status,401);
+ const forbidden=await fetch(base+'/api/work11/action/INTAKE/'+ID,{method:'POST',
+  headers:{'content-type':'application/json','x-guest-grant':GRANT},
+  body:JSON.stringify({action:'remove',data:{}})});
+ assert.equal(forbidden.status,403);
+ const forbiddenAdmin=await fetch(base+'/api/work11/upload/ADMIN/'+ID,{method:'POST',
+  headers:{'content-type':'image/png','x-file-extension':'png','idempotency-key':PHOTO_ID,
+   'x-guest-grant':GRANT},body:photo});
+ assert.equal(forbiddenAdmin.status,404);
+ const badType=await fetch(base+'/api/work11/upload/INTAKE/'+ID,{method:'POST',
+  headers:{'content-type':'application/pdf','x-file-extension':'pdf',
+   'idempotency-key':PHOTO_ID,'x-guest-grant':GRANT},body:photo});
+ assert.equal(badType.status,415);
+ assert.equal(mediaErrors.length,0,JSON.stringify(mediaErrors));
+
+ console.log('PASS DEV MAIN WORK01+WORK11: guest/member intake, private scan upload contract, accepted+READY, retry/denial, no public activation');
 }finally{
  await browser.close();
  app.close();backend.close();
