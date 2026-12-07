@@ -48,7 +48,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.57.0
           npx playwright install --with-deps chromium
-      - name: Real browser MFA and public portal safety
+      - name: Admin MFA and password-only preview browser safety
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/jsb-admin-portal-http.log 2>&1 &
           sleep 2
@@ -57,4 +57,5 @@ jobs:
           node tests/admin-mfa-enroll.qa.mjs
           node tests/admin-password-recovery.qa.mjs
           node tests/admin-password-only-preview.qa.mjs
-          node tests/mobile-qa.mjs
+      - name: Existing public homepage mobile QA (separate baseline)
+        run: node tests/mobile-qa.mjs
