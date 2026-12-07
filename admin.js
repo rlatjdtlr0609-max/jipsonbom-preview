@@ -71,6 +71,8 @@
  let token=null;let expiresAt=0;let factorId=null;let enrollFactorId=null;let busy=false;
  let recoveryToken=null;let recoveryExpiresAt=0;let selected='overview';let snapshot=null;
  let panelRequestSequence=0,recordRequestSequence=0,recordOffset=0,recordBusy=false,recordHasMore=false;
+ let previewMode=false;
+ const PREVIEW_TEST_EMAIL='rlatjdtlr0609+jsb-b@gmail.com';
  let opsSequence=0,financeSequence=0,providerSequence=0,commandBusy=false;
  const RECORD_LIMIT=15;
  const create=(tag,cls,text)=>{
@@ -89,7 +91,8 @@
   recordRequestSequence++;recordBusy=false;recordHasMore=false;recordOffset=0;
   records.replaceChildren();recordsPrev.disabled=true;recordsNext.disabled=true;
   recordsPage.textContent='0건';recordsState.textContent='관리자 인증 후 업무목록을 조회합니다.';
-  token=null;expiresAt=0;factorId=null;enrollFactorId=null;snapshot=null;
+  token=null;expiresAt=0;factorId=null;enrollFactorId=null;snapshot=null;previewMode=false;
+  select('refresh').disabled=false;
   recoveryToken=null;recoveryExpiresAt=0;
   resetRequest.reset();resetRequest.hidden=true;resetConfirm.reset();resetConfirm.hidden=true;
   select('reset-copy').hidden=true;select('reset-generated-note').textContent='';
@@ -511,6 +514,22 @@
   for(const button of nav.querySelectorAll('button[data-screen-id]')){
    button.setAttribute('aria-current',button.dataset.screenId===selected?'page':'false');
   }
+  // Password-only test access previews the existing 24-screen layout only.
+  // No admin REST/RPC or operational data is requested before full MFA.
+  if(previewMode){
+   const note='인증 앱 없는 개발용 관제 미리보기입니다. 실제 DB 조회·업무처리·개인정보 확인은 잠겨 있습니다.';
+   message.textContent=note;
+   select('detail-safety').textContent=note+' 실제 집계 건수는 표시하지 않습니다.';
+   metrics.replaceChildren(create('p','metric-empty','DB 집계 잠금 · 실제 자료 확인은 관리자 MFA 필요'));
+   records.replaceChildren();
+   recordsState.dataset.error='false';
+   recordsState.textContent='개발용 화면 구조만 확인할 수 있습니다. 보호된 업무목록은 조회하지 않습니다.';
+   recordsPrev.disabled=true;recordsNext.disabled=true;recordsPage.textContent='조회 잠금';
+   opsSection.hidden=true;finSection.hidden=true;provSection.hidden=true;
+   opsItems.replaceChildren();finItems.replaceChildren();provItems.replaceChildren();
+   select('refresh').disabled=true;
+   return;
+  }
   void loadPanel();
   void loadRecords(0);
   loadAdminConsoles();
@@ -535,9 +554,21 @@
   }
  }
  function showDashboard(data){
+  previewMode=false;
+  select('refresh').disabled=false;
   snapshot=data;selected='overview';buildNav();
   authLayout.hidden=true;dashboard.hidden=false;logout.hidden=false;topSession.hidden=false;
   message.textContent='관리자 인증 완료 · 업무별 DB 권한 및 집계 조회 준비 중 · 운영 실행 차단';
+  renderScreen();
+ }
+ // A verified, email-confirmed DEV test identity may inspect the existing
+ // navigation without a TOTP app. This grants NO database or workflow access.
+ function showPasswordOnlyPreview(user){
+  if(user?.email?.toLowerCase()!==PREVIEW_TEST_EMAIL || !user.email_confirmed_at)
+   throw Error('AUTH_INVALID');
+  previewMode=true;snapshot={preview_only:true};selected='overview';buildNav();
+  authLayout.hidden=true;dashboard.hidden=false;logout.hidden=false;topSession.hidden=false;
+  topSession.textContent='개발용 미리보기 · 인증 앱 없음';
   renderScreen();
  }
  const friendly=e=>{
@@ -665,6 +696,11 @@
    // GET /auth/v1/user returns the signed-in user's enrolled factors.
    // Do not trust unverified factors or any client-side role claims for admin access.
    const user=await authUser(token);
+   // Only this exact confirmed test account is eligible for password-only UI preview.
+   if(user.email?.toLowerCase()===PREVIEW_TEST_EMAIL && user.email_confirmed_at){
+    showPasswordOnlyPreview(user);
+    return;
+   }
    const factors=Array.isArray(user.factors)?user.factors:[];
    const verified=factors.find(x=>x?.factor_type==='totp'&&x.status==='verified'&&typeof x.id==='string');
    if(!verified?.id){
@@ -752,6 +788,7 @@
  select('mfa-cancel').addEventListener('click',doLogout);
  select('refresh').addEventListener('click',async()=>{
   if(busy||!snapshot)return;
+  if(previewMode){renderScreen();return;}
   guardBusy(true);
   try{
    const data=await readSnapshot();
