@@ -113,7 +113,7 @@ try{
  assert.equal(await page.locator('#jsb-dev-status').isVisible(),false,
   'switching account must not carry guest proof into member account');
  await page.locator('#requestForm button[type=submit]').click();
- await page.waitForFunction(()=>document.querySelector('#preview-receipt')?.textContent.includes(MID));
+ await page.waitForFunction(expected=>document.querySelector('#preview-receipt')?.textContent.includes(expected),MID);
  const memberPost=calls.filter(x=>x.path==='/api/member/requests');
  assert.equal(memberPost.length,1);
  assert.equal(memberPost[0].auth,true);
