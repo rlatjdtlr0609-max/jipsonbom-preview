@@ -72,7 +72,7 @@
  let recoveryToken=null;let recoveryExpiresAt=0;let selected='overview';let snapshot=null;
  let panelRequestSequence=0,recordRequestSequence=0,recordOffset=0,recordBusy=false,recordHasMore=false;
  let previewMode=false;
- const PREVIEW_TEST_EMAIL='rlatjdtlr0609+jsb-b@gmail.com';
+ const PREVIEW_TEST_USER_ID='b6424fd1-0f20-48a7-acb5-1705dd490d8d';
  let opsSequence=0,financeSequence=0,providerSequence=0,commandBusy=false;
  const RECORD_LIMIT=15;
  const create=(tag,cls,text)=>{
@@ -92,7 +92,7 @@
   records.replaceChildren();recordsPrev.disabled=true;recordsNext.disabled=true;
   recordsPage.textContent='0건';recordsState.textContent='관리자 인증 후 업무목록을 조회합니다.';
   token=null;expiresAt=0;factorId=null;enrollFactorId=null;snapshot=null;previewMode=false;
-  select('refresh').disabled=false;
+  select('refresh').disabled=false;topSession.textContent='인증된 관리자';
   recoveryToken=null;recoveryExpiresAt=0;
   resetRequest.reset();resetRequest.hidden=true;resetConfirm.reset();resetConfirm.hidden=true;
   select('reset-copy').hidden=true;select('reset-generated-note').textContent='';
@@ -555,7 +555,7 @@
  }
  function showDashboard(data){
   previewMode=false;
-  select('refresh').disabled=false;
+  select('refresh').disabled=false;topSession.textContent='인증된 관리자';
   snapshot=data;selected='overview';buildNav();
   authLayout.hidden=true;dashboard.hidden=false;logout.hidden=false;topSession.hidden=false;
   message.textContent='관리자 인증 완료 · 업무별 DB 권한 및 집계 조회 준비 중 · 운영 실행 차단';
@@ -564,7 +564,7 @@
  // A verified, email-confirmed DEV test identity may inspect the existing
  // navigation without a TOTP app. This grants NO database or workflow access.
  function showPasswordOnlyPreview(user){
-  if(user?.email?.toLowerCase()!==PREVIEW_TEST_EMAIL || !user.email_confirmed_at)
+  if(user?.id!==PREVIEW_TEST_USER_ID || !user.email_confirmed_at)
    throw Error('AUTH_INVALID');
   previewMode=true;snapshot={preview_only:true};selected='overview';buildNav();
   authLayout.hidden=true;dashboard.hidden=false;logout.hidden=false;topSession.hidden=false;
@@ -697,7 +697,7 @@
    // Do not trust unverified factors or any client-side role claims for admin access.
    const user=await authUser(token);
    // Only this exact confirmed test account is eligible for password-only UI preview.
-   if(user.email?.toLowerCase()===PREVIEW_TEST_EMAIL && user.email_confirmed_at){
+   if(user.id===PREVIEW_TEST_USER_ID && user.email_confirmed_at){
     showPasswordOnlyPreview(user);
     return;
    }

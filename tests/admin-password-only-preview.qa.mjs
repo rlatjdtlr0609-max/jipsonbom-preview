@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const ROOT=process.env.JSB_QA_URL||'http://127.0.0.1:8765/';
 const ORIGIN='https://ohwkywomdqgcnptsnhwk.supabase.co';
-const TEST_ACCOUNT='rlatjdtlr0609+jsb-b@gmail.com';
+const TEST_ACCOUNT='qa-preview@example.invalid';
 const browser=await chromium.launch({headless:true});
 try{
  for(const width of [390,1366]){
