@@ -1,6 +1,6 @@
 /* DEV ONLY: reuse the existing WORK01 member/guest HTTP APIs from the unchanged home form.
    Loaded only by the localhost dev server after an explicit ?jsb_dev=1 opt-in.
-   Never stores sessions, guest tokens, names, telephone numbers, or intake payloads. */
+   Never persists session/grant/photo content or intake payloads in browser storage. */
 (()=>{
  'use strict';
  if(location.protocol!=='http:'||location.hostname!=='127.0.0.1'||
@@ -240,5 +240,6 @@
    finally{inFlight=false;lookup.disabled=false;}
   })();
  });
- window.addEventListener('pagehide',()=>{session=null;issued=null;retryKey=null;lastPayload='';});
+ window.addEventListener('pagehide',()=>{session=null;issued=null;retryKey=null;lastPayload='';
+  fileRetryKeys.clear();acceptedFiles.clear();});
 })();

@@ -200,6 +200,13 @@ try{
  assert.equal(allPhotoUploads[0].key,allPhotoUploads[1].key,'same byte hash preserves WORK11 retry key');
  assert.equal(calls.filter(c=>c.path==='/api/work11/action/INTAKE/'+ID).length,1);
  assert.match(await photoPage.locator('#preview-receipt').textContent(),/주소 검토 대기/);
+ // Another click on the identical completed request must not create a new
+ // customer intake or upload the already-accepted photo again.
+ await photoPage.locator('#requestForm button[type=submit]').click();
+ await photoPage.waitForFunction(()=>document.querySelector('#preview-receipt')?.textContent.includes('검역·비공개 연결 완료'));
+ await photoPage.waitForTimeout(60);
+ assert.equal(calls.filter(c=>c.path==='/api/guest/requests').length,beforeMediaIntakes+1);
+ assert.equal(calls.filter(c=>c.path==='/api/work11/upload/INTAKE/'+ID).length,2);
  assert.ok(!(await photoPage.content()).includes(GRANT),'grant never written into document');
  await photoPage.close();
 
