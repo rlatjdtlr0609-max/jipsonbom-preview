@@ -69,7 +69,12 @@ export function createDevMainServer({backendOrigin='http://127.0.0.1:3001'}={}){
     });
     res.end(bytes);return;
    }
-   if(req.method!=='GET'||url.searchParams.toString() && url.search!=='?jsb_dev=1'){
+   // Existing homepage assets already carry ?v= cache-busting identifiers.
+   // Accept them without treating a query parameter as authority for API writes.
+   const isHtml=url.pathname==='/'||url.pathname==='/index.html';
+   const versioned=/^\?v=[A-Za-z0-9._-]{1,80}$/.test(url.search);
+   const optIn=isHtml&&url.search==='?jsb_dev=1';
+   if(req.method!=='GET'||url.search&&!versioned&&!optIn){
     respond(res,404,{error:'NOT_FOUND'});return;
    }
    const pathname=decodeURIComponent(url.pathname);
