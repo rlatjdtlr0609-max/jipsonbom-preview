@@ -1,0 +1,37 @@
+name: DEV existing homepage WORK01 member and guest intake integration (NO PUBLIC ACTIVATION)
+on:
+  push:
+    branches: [main]
+    paths:
+      - dev-main-intake.js
+      - scripts/dev-main-intake-server.mjs
+      - tests/dev-main-intake.qa.mjs
+      - docs/dev-main-intake-bridge.md
+      - .github/workflows/dev-main-intake.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dev-intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and public privacy regression
+        run: |
+          node --check dev-main-intake.js
+          node --check scripts/dev-main-intake-server.mjs
+          node --check tests/dev-main-intake.qa.mjs
+          node --test tests/work353-home-integrity.test.mjs
+          node --test tests/work310-public-secret-gate.test.mjs
+          grep -F "connect-src 'none'" index.html
+          ! grep -F "dev-main-intake.js" index.html
+      - name: Isolated Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Localhost existing homepage + WORK01 HTTP contract browser QA
+        run: node tests/dev-main-intake.qa.mjs
