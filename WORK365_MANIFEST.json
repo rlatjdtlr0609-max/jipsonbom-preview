@@ -1,0 +1,20 @@
+{
+  "candidate": "WORK365_HOME_ONLY_STATIC",
+  "version": "15.3.0",
+  "public_areas": [
+    "home"
+  ],
+  "repair_category_count": 17,
+  "synthetic_only": true,
+  "public_approved": false,
+  "production_deployed": false,
+  "real_auth_enabled": false,
+  "real_intake_enabled": false,
+  "real_cash_enabled": false,
+  "protected_admin_included": false,
+  "external_network_allowed": false,
+  "index_sha256": "bd7ad9dcc34703b786cc1d12ad83ddb75c633b301727fa54e9d641524f817df8",
+  "client_sha256": "59848f262dc744bba75a7a56f40f595d0a9772a5a401b8f5beda425598acf2dd",
+  "css_sha256": "7d6e107680dfc920965945de3d9454c4117433cfe4aab68e07d619969f108d0a",
+  "assets": 9
+}
