@@ -8,7 +8,8 @@
  const clearButton=document.getElementById('work385-search-clear');
  const faqButton=document.getElementById('work385-faq-toggle');
  const faqItems=[...document.querySelectorAll('#help-center .jsb-faq details')];
- const cards=[...document.querySelectorAll('#screen [data-screen="home"] [data-cat]')];
+ const cards=[...document.querySelectorAll('#screen [data-screen="home"] [data-cat]')]
+  .filter(card=>card.dataset.cat!=='전문 기사'); // separately linked technician guide; eight public repair categories
  const categories=new Set(cards.map(card=>card.dataset.cat));
  const aliases={
   '수전·배관':['수도','수도꼭지','누수','수전','싱크대','배수'],
