@@ -1,0 +1,53 @@
+name: WORK395 live fixed-page and DEV API browser acceptance
+on:
+  push:
+    branches:
+      - main
+      - feature/dev-app-live-e2e-fix-20261210
+    paths:
+      - "dev-app/**"
+      - "tests/dev-app-live-*"
+      - ".github/workflows/dev-app-live-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: work395-live-fixed-page
+  cancel-in-progress: false
+jobs:
+  live-http:
+    name: Actual public HTTP, CORS, and auth denial
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test actual GitHub Pages and Supabase DEV HTTP endpoints
+        run: node --test tests/dev-app-live-http.mjs
+
+  real-chromium:
+    name: Actual mobile/tablet/PC Chromium with no login
+    needs: live-http
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser test runner, no paid service
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Drive real browser against deployed DEV page
+        run: node tests/dev-app-live-browser.cjs
+      - name: Save failure evidence only
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: work395-dev-app-failed-views
+          path: dev-app-failed-*.png
+          if-no-files-found: ignore
+          retention-days: 7
