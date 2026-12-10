@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - feature/dev-app-live-e2e-fix-20261210
+      - feature/dev-phone-verification-ui-safe-gate-20261210
     paths:
       - "dev-app/**"
       - "tests/dev-app-live-*"
