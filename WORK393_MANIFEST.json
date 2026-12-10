@@ -1,0 +1,57 @@
+{
+  "release": "WORK393_PUBLIC_STATIC_GUIDES",
+  "version": "15.4.0",
+  "date": "2026-12-10",
+  "design_source": "WORK385 existing R6 static homepage",
+  "source_of_truth": "집손봄 V15 MASTER_11 2026-11-14",
+  "homepage": "https://rlatjdtlr0609-max.github.io/jipsonbom-preview/",
+  "files": [
+    "index.html",
+    "home.js",
+    "release.css",
+    "public-guides.css",
+    "customer-guide.html",
+    "technician-guide.html",
+    "company-guide.html",
+    "service-status.html"
+  ],
+  "predeployment_main_sha": "aed200f4464bfa81f49ae3d1456697a22fa00a29",
+  "preserved_backup_branch": "backup/work393-public-before-safe-guides-20261210",
+  "release_strategy": "GitHub Pages public static content only; no browser network or authorization",
+  "public_features": [
+    "home branding and category images (AI sample disclosed)",
+    "eight service categories search and synonyms",
+    "category selection / reset",
+    "FAQ accordion expand or collapse",
+    "customer repair workflow informational guide and local-only checklist",
+    "technician approval and official tariff 10% informational guide",
+    "repair company operations informational guide",
+    "service release status and disabled features page",
+    "PC and mobile navigation plus accessibility improvement"
+  ],
+  "public_private_separation": true,
+  "privacy": {
+    "user_data_collection": false,
+    "password_collection": false,
+    "repair_photo_upload": false,
+    "third_party_scripts": false,
+    "external_browser_requests": false,
+    "local_storage": false
+  },
+  "live_services": {
+    "signup": false,
+    "login": false,
+    "member_and_guest_intake": false,
+    "worker_matching": false,
+    "quotes": false,
+    "visit_booking": false,
+    "media_upload": false,
+    "repair_cash": false,
+    "payment_gateway": false,
+    "admin_dashboard": false,
+    "internal_feature_map": false
+  },
+  "official_tariff_rule": "Technician platform fee = official repair tariff × 10%; HOLD on confirmed booking and single DEBIT after verified completion. No live transaction.",
+  "deployment_scope_approved": "user explicitly requested all safely publishable features on fixed link; full commercial service not approved",
+  "readiness_validation": "pending premerge static checks and postmerge Pages run; do not mark live without evidence"
+}
