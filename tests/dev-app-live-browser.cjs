@@ -26,7 +26,7 @@ const URL='https://rlatjdtlr0609-max.github.io/jipsonbom-preview/dev-app/';
     await page.waitForFunction(()=>{
      const t=document.querySelector('#health-message')?.textContent||'';
      return t.includes('DEV Edge API 응답 확인')||t.includes('DEV API 상태:');
-    },{timeout:18000});
+    },undefined,{timeout:18000});
     const health=await page.locator('#health-message').innerText();
     assert.match(health,/DEV Edge API 응답 확인/,
      'real browser health failed at '+width+': '+health);
@@ -37,7 +37,7 @@ const URL='https://rlatjdtlr0609-max.github.io/jipsonbom-preview/dev-app/';
     await page.waitForFunction(()=>
      document.querySelector('#workflow-message')?.textContent?.includes('로그인 후 다시 이용'),{
       timeout:14000
-     });
+     },undefined,{timeout:14000});
     const size=await page.evaluate(()=>({
      viewport:innerWidth,document:document.documentElement.scrollWidth
     }));
