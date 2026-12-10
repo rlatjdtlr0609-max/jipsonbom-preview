@@ -6,3 +6,7 @@
 
 /* DEV route: new email signups are disabled until safe launch */
 #signup-form fieldset[disabled]{border:0;padding:0;margin:0;min-width:0;opacity:.55}
+
+/* WORK395 visible route back to marketing homepage */
+.dev-back-link{display:inline-flex;align-items:center;color:#e9ddff;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:700;min-height:44px;margin-bottom:9px}
+.dev-back-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
