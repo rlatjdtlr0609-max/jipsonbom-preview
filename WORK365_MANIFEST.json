@@ -17,7 +17,7 @@
   "synthetic_only": true,
   "public_approved": true,
   "approval_scope": "2026-12-10 user requested deployment of safe features to fixed public homepage",
-  "static_repository_published": false,
+  "static_repository_published": true,
   "live_url_verified": false,
   "production_deployed": false,
   "real_auth_enabled": false,
