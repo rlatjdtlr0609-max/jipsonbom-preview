@@ -97,6 +97,57 @@ export function createWork391Auth({
    }
    return {data:{user:res.data},error:null};
   },
+  // Real Supabase phone-change path: updateUser requests an OTP to the
+  // signed-in user's new number. WORK376 has separate explicit SMS approval
+  // and user-initiated gates; never call this from page load or a timer.
+  async updateUser({phone}={}){
+   if(typeof phone!=='string'||!/^\+8210[0-9]{8}$/.test(phone))
+    return {data:null,error:asError()};
+   const before=await auth.getSession();
+   const session=before.data?.session;
+   if(before.error||!session)return {data:null,error:asError()};
+   const version=revision;
+   const response=await request('/user',{
+    method:'PUT',payload:{phone},access:session.access_token
+   });
+   if(version!==revision||response.error)return {data:null,error:asError()};
+   const user=response.data?.user??response.data;
+   if(!validUser(user)||user.id!==session.user.id)
+    return {data:null,error:asError()};
+   return {data:{user},error:null};
+  },
+  // OTP supplied by the user directly. For phone_change GoTrue may return a
+  // new session; validate its user ID before adopting it. A verified
+  // server-side /user response is still required; never infer verification
+  // merely because a 2xx OTP response arrived.
+  async verifyOtp({phone,token,type}={}){
+   if(type!=='phone_change'||typeof phone!=='string'||
+      !/^\+8210[0-9]{8}$/.test(phone)||
+      typeof token!=='string'||!/^[0-9]{6}$/.test(token))
+    return {data:null,error:asError()};
+   const before=await auth.getSession();
+   const session=before.data?.session;
+   if(before.error||!session)return {data:null,error:asError()};
+   const version=revision,account=session.user.id;
+   const response=await request('/verify',{
+    method:'POST',payload:{phone,token,type},access:session.access_token
+   });
+   if(version!==revision||response.error)return {data:null,error:asError()};
+   const user=response.data?.user??response.data;
+   if(validUser(user)&&user.id!==account){
+    clear();return {data:null,error:asError()};
+   }
+   const next=sessionOf(response.data?.session??response.data);
+   if(next){
+    if(next.user.id!==account){clear();return {data:null,error:asError()};}
+    revision++;current=next;
+   }
+   const fresh=await auth.getUser();
+   if(fresh.error||fresh.data?.user?.id!==account||
+      fresh.data.user.phone!==phone||!fresh.data.user.phone_confirmed_at)
+    return {data:null,error:asError()};
+   return {data:{user:fresh.data.user},error:null};
+  },
   async signOut(){
    const session=current;
    clear();
