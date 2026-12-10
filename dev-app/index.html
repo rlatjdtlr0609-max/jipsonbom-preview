@@ -27,7 +27,24 @@
 <button type="submit">로그인</button></form></div>
 <div class="actions"><button type="button" id="profile-button" class="outline">내 인증상태 확인</button><button type="button" id="logout-button" class="subtle">로그아웃</button></div>
 <p id="auth-message" class="message" role="status" aria-live="polite">로그인 전 · 접수 및 예약 기능 접근 불가</p>
-<dl id="identity-summary" class="facts"></dl></section>
+<dl id="identity-summary" class="facts"></dl>
+<div class="dev-otp-panel" aria-labelledby="phone-otp-title">
+<h3 id="phone-otp-title">휴대전화 본인확인 — DEV 연동 준비</h3>
+<p class="helper">실제 Supabase Auth 전화번호 변경 OTP로 본인을 확인합니다. SMS 공급자 및 테스트번호가 승인되기 전에는 전송이 잠겨 있습니다. 인증 없이 회원접수를 허용하지 않습니다.</p>
+<fieldset id="phone-otp-fields" disabled>
+<legend>휴대전화 인증번호 신청 및 확인</legend>
+<form id="phone-otp-request-form">
+<label>본인 휴대전화 번호<input name="phone" inputmode="tel" autocomplete="tel" pattern="010[0-9]{8}" maxlength="11" placeholder="01012345678" required></label>
+<button type="submit">인증번호 요청 (승인 후 활성화)</button>
+</form>
+<form id="phone-otp-confirm-form">
+<label>같은 휴대전화 번호<input name="phone" inputmode="tel" autocomplete="tel" pattern="010[0-9]{8}" maxlength="11" placeholder="01012345678" required></label>
+<label>받은 인증번호 6자리<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+<button type="submit">실제 인증상태 확인</button>
+</form>
+</fieldset>
+<p id="phone-otp-message" class="message" role="status" aria-live="polite">현재 문자 인증 발송 비활성 — 공급자와 테스트번호 승인 필요</p>
+</div></section>
 <section class="panel" aria-labelledby="intake-title"><h2 id="intake-title">2. 고객 수리접수</h2>
 <p class="helper">이메일과 휴대전화 모두 실제 인증된 개발 계정만 접수할 수 있습니다. 인증정보는 서버에서 다시 검증합니다.</p>
 <form id="intake-form">
