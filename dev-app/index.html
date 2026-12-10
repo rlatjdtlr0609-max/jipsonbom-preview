@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#7040d3">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://ohwkywomdqgcnptsnhwk.supabase.co; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>집손봄 DEV | 회원·접수·견적·예약 연결검증</title>
+<link rel="stylesheet" href="./work391-dev.css">
+<script type="module" src="./work391-dev.js"></script>
+</head><body>
+<header class="top"><div class="wrap hero">
+<div><div class="brand">⌂ 집손봄 <span>DEV 연결검증</span></div><h1>수리접수부터 방문예약까지 · DEV 시험</h1>
+<p>기존 Supabase DEV 인증·업무 API를 실제 화면에 연결합니다. 공개 서비스가 아닙니다.</p></div>
+<div class="status-panel"><strong>개발 전용 · 실결제 불가</strong><p id="health-message" role="status" aria-live="polite">백엔드 연결 점검 전</p>
+<button type="button" id="health-button" class="outline">개발 API 상태 확인</button></div>
+</div></header>
+<main class="wrap">
+<div class="notice"><b>안전 안내</b> 새 계정 생성은 보안 검증 전까지 비활성화했습니다. 기존 DEV 승인 계정으로만 시험하세요. 이 화면에서는 실제 서비스 접수·결제 운영을 시작하지 않습니다. 휴대전화 SMS 인증, 사진·영상 업로드, 실제 PG·현금성 캐시는 비활성입니다.</div>
+<section class="panel" aria-labelledby="auth-title"><h2 id="auth-title">1. 회원가입 · 로그인</h2>
+<div class="two">
+<form id="signup-form" aria-disabled="true"><fieldset disabled><h3>회원가입</h3><label>시험 계정 이메일<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<label>비밀번호<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+<button type="submit">시험 가입 비활성화</button></fieldset></form>
+<form id="login-form"><h3>로그인</h3><label>이메일<input name="email" type="email" autocomplete="email" required></label>
+<label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+<button type="submit">로그인</button></form></div>
+<div class="actions"><button type="button" id="profile-button" class="outline">내 인증상태 확인</button><button type="button" id="logout-button" class="subtle">로그아웃</button></div>
+<p id="auth-message" class="message" role="status" aria-live="polite">로그인 전 · 접수 및 예약 기능 접근 불가</p>
+<dl id="identity-summary" class="facts"></dl></section>
+<section class="panel" aria-labelledby="intake-title"><h2 id="intake-title">2. 고객 수리접수</h2>
+<p class="helper">이메일과 휴대전화 모두 실제 인증된 개발 계정만 접수할 수 있습니다. 인증정보는 서버에서 다시 검증합니다.</p>
+<form id="intake-form">
+<div class="two"><label>이름<input name="name" maxlength="80" required></label>
+<label>인증된 휴대전화(숫자만)<input name="phone" inputmode="tel" pattern="[0-9]{8,11}" maxlength="11" required></label>
+<label>수리 카테고리<input name="category" maxlength="80" required placeholder="예: 수도꼭지"></label>
+<label>수리 장소 주소<input name="address" maxlength="300" required placeholder="합성 시험주소만"></label></div>
+<label>수리 내용<textarea name="description" rows="3" maxlength="2000" required></textarea></label>
+<label class="check"><input name="terms" type="checkbox" required> 서비스 이용조건 동의</label>
+<label class="check"><input name="privacy" type="checkbox" required> 개인정보 수집·이용 동의(개발 테스트)</label>
+<label class="check"><input name="contactConfirmed" type="checkbox" required> 휴대전화 인증 완료 상태를 서버에서 확인하는 데 동의</label>
+<div class="actions"><button type="submit" id="intake-submit">수리접수 저장</button><button type="button" class="outline" id="intake-retry">같은 접수 재시도</button><button type="button" class="outline" id="my-intakes">내 접수 조회</button></div>
+</form>
+<p id="intake-message" class="message" role="status" aria-live="polite">휴대전화 미인증이면 접수 버튼은 비활성화됩니다.</p>
+<div id="intake-list" class="records"></div></section>
+<section class="panel" aria-labelledby="workflow-title"><h2 id="workflow-title">3. 기사 견적 · 고객 승인 · 예약</h2>
+<p class="helper">현재 로그인한 계정의 서버 권한으로만 실행됩니다. 기사와 고객은 서로 다른 계정으로 작업해야 하며, 상태·버전·소유권은 WORK376 API와 업무 DB가 판정합니다. 최종 예약은 공식단가 승인·기사 확인·가상캐시 보류·상대방 승인 및 충돌검사를 통과해야 합니다.</p>
+<div class="actions"><button type="button" class="outline" id="worker-jobs">기사 작업목록</button><button type="button" class="outline" id="load-customer-bookings">고객 예약목록</button><button type="button" class="outline" id="load-worker-bookings">기사 예약목록</button></div>
+<div id="job-list" class="records"></div>
+<label>대상 접수/작업 UUID<input id="job-id" placeholder="조회 목록에서 선택하거나 승인된 UUID 입력" autocomplete="off"></label>
+<div class="actions"><button type="button" id="job-read" class="outline">작업·견적 상세 재조회</button><button type="button" id="official-price-read" class="outline">기사 공식단가·10% 이용료 확인</button></div>
+<dl id="job-summary" class="facts"></dl><div id="quote-list" class="records"></div>
+<div class="grid3">
+<div class="subpanel"><h3>기사 작업선택 · 견적</h3>
+<button type="button" id="job-claim">작업 선택</button>
+<form id="quote-form"><label>기사 견적 금액(원)<input name="amount" type="number" min="1" step="1" required></label>
+<label>예상 시간(분)<input name="duration" type="number" min="1" max="9999" step="1" required></label><button type="submit">견적 제출</button></form>
+</div>
+<div class="subpanel"><h3>고객 견적 승인</h3><p class="helper">서버에서 조회한 최신 견적과 버전을 기준으로 합니다.</p>
+<button type="button" id="quote-accept">고객 견적 승인</button>
+</div>
+<div class="subpanel"><h3>방문시간 제안 · 확정</h3><form id="slot-form">
+<label>방문 시작<input name="start" type="datetime-local" required></label>
+<label>방문 종료<input name="end" type="datetime-local" required></label><button type="submit">기사 방문시간 제안</button></form>
+<button type="button" id="slot-accept">고객 방문예약 확정</button></div>
+</div>
+<div class="actions"><button type="button" id="official-price-ack" class="outline">승인된 공식단가·기사 이용료 10% 동의</button></div>
+<p id="workflow-message" class="message" role="status" aria-live="polite">승인기사·공식단가가 없으면 견적·예약은 실제 서버에서 차단됩니다.</p>
+<div id="booking-list" class="records"></div></section>
+<footer>집손봄 집손봄 개발 기능검증 · 기존 Supabase DEV 연동 · 일반 고객용 운영 사이트가 아닙니다</footer>
+</main></body></html>
