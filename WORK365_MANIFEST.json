@@ -1,20 +1,37 @@
 {
-  "candidate": "WORK365_HOME_ONLY_STATIC",
-  "version": "15.3.0",
+  "candidate": "WORK385_PUBLIC_HOME_ONLY_STATIC",
+  "version": "15.3.1",
+  "master_standard": "집손봄 V15 MASTER_11 (2026-11-14)",
   "public_areas": [
     "home"
   ],
-  "repair_category_count": 17,
+  "repair_category_count": 9,
+  "source_category_cards": 17,
+  "release_scope": [
+    "brand information",
+    "service category filtering",
+    "local-only category guide",
+    "FAQ expand/collapse",
+    "section navigation"
+  ],
   "synthetic_only": true,
-  "public_approved": false,
+  "public_approved": true,
+  "approval_scope": "2026-12-10 user requested deployment of safe features to fixed public homepage",
+  "static_repository_published": false,
+  "live_url_verified": false,
   "production_deployed": false,
   "real_auth_enabled": false,
   "real_intake_enabled": false,
+  "real_booking_enabled": false,
   "real_cash_enabled": false,
   "protected_admin_included": false,
   "external_network_allowed": false,
-  "index_sha256": "bd7ad9dcc34703b786cc1d12ad83ddb75c633b301727fa54e9d641524f817df8",
-  "client_sha256": "59848f262dc744bba75a7a56f40f595d0a9772a5a401b8f5beda425598acf2dd",
-  "css_sha256": "7d6e107680dfc920965945de3d9454c4117433cfe4aab68e07d619969f108d0a",
-  "assets": 9
+  "source_git_blobs": {
+    "index_html": "70ffd5e451f2006f5675f7d841aa0dd96882413c",
+    "home_js": "fa8d0ca3f7e60085b04150d82c7464c7881d49b6",
+    "release_css": "17d2e4b68e90ce7ce46757b09ddcf60ae7c1aa2a"
+  },
+  "preserved_assets_count": 9,
+  "previous_public_main": "55130da0eaa70204b465e8d556a42c9e5aea890f",
+  "backup_branch": "backup/work385-public-before-static-update-20261210"
 }
