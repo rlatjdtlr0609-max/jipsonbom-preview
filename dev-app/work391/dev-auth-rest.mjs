@@ -1,0 +1,110 @@
+// WORK391 browser-only Supabase Auth transport: keeps credentials and sessions
+// in JS memory, reuses existing WORK376 authentication and workflow rules.
+// No service-role key, cookie, localStorage/sessionStorage, or token logging.
+import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './dev-public-config.mjs';
+
+const wait=()=>AbortSignal.timeout(12000);
+const validJwt=t=>typeof t==='string'&&/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(t);
+const validRefresh=t=>typeof t==='string'&&t.length>=12&&t.length<=4096;
+const validUser=x=>x&&typeof x.id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x.id);
+const asError=()=>({message:'SUPABASE_AUTH_UNAVAILABLE'});
+export function createWork391Auth({
+ origin=WORK391_SUPABASE_ORIGIN,publishableKey=WORK391_PUBLISHABLE_KEY,
+ transport=fetch,now=Date.now
+}={}){
+ if(origin!==WORK391_SUPABASE_ORIGIN||!/^sb_publishable_[a-zA-Z0-9_-]{20,200}$/.test(publishableKey)||
+    typeof transport!=='function')throw Error('DEV_AUTH_CONFIG_DENIED');
+ let current=null,revision=0,refreshPromise=null;
+ const clear=()=>{revision++;current=null;refreshPromise=null;};
+ const sessionOf=data=>{
+  if(!validJwt(data?.access_token)||!validRefresh(data?.refresh_token)||
+    !validUser(data?.user)||!Number.isFinite(data?.expires_in)||data.expires_in<=0)
+   return null;
+  return {access_token:data.access_token,refresh_token:data.refresh_token,
+   expires_at:Math.floor(now()/1000)+data.expires_in,user:{id:data.user.id}};
+ };
+ const request=async(path,{method='GET',payload,access}={})=>{
+  const headers={apikey:publishableKey,'content-type':'application/json'};
+  if(access)headers.authorization='Bearer '+access;
+  try{
+   const resp=await transport(origin+'/auth/v1'+path,{
+    method,headers,redirect:'error',credentials:'omit',cache:'no-store',
+    referrerPolicy:'no-referrer',signal:wait(),
+    ...(payload===undefined?{}:{body:JSON.stringify(payload)})
+   });
+   const data=await resp.json().catch(()=>null);
+   // GoTrue /logout commonly returns HTTP 204 with no JSON body.
+   if(path==='/logout'&&method==='POST'&&resp.ok)
+    return {data:{ok:true},error:null,status:resp.status};
+   if(!resp.ok||!data||typeof data!=='object')return {data:null,error:asError(),status:resp.status};
+   return {data,error:null,status:resp.status};
+  }catch{
+   return {data:null,error:asError(),status:0};
+  }
+ };
+ const auth={
+  async signUp({email,password}={}){
+   // An unconfirmed signup must never inherit a previous user's session.
+   clear();
+   const attempt=revision;
+   // Email confirmation may be triggered ONLY by the explicit browser form.
+   const res=await request('/signup',{method:'POST',payload:{email,password}});
+   if(revision!==attempt||res.error||!validUser(res.data?.user))
+    return {data:null,error:asError()};
+   const newSession=res.data.session?sessionOf(res.data.session):null;
+   // Email signup does not authorize repair work or prove verified mobile.
+   if(newSession){revision++;current=newSession;}
+   return {data:{user:{id:res.data.user.id},session:newSession},error:null};
+  },
+  async signInWithPassword({email,password}={}){
+   // A failed re-login must NOT leave the prior account authenticated.
+   // A later response must NOT resurrect a session after logout/retry.
+   clear();
+   const attempt=revision;
+   const res=await request('/token?grant_type=password',{method:'POST',payload:{email,password}});
+   const s=sessionOf(res.data);
+   if(revision!==attempt||res.error||!s)return {data:null,error:asError()};
+   revision++;current=s;
+   return {data:{session:s,user:{id:s.user.id}},error:null};
+  },
+  async getSession(){
+   if(!current)return {data:{session:null},error:null};
+   if(current.expires_at>Math.floor(now()/1000)+30)
+    return {data:{session:current},error:null};
+   if(!refreshPromise){
+    const snapshot=current,version=revision;
+    refreshPromise=(async()=>{
+     const response=await request('/token?grant_type=refresh_token',{
+      method:'POST',payload:{refresh_token:snapshot.refresh_token}});
+     if(version!==revision)return null;
+     const updated=sessionOf(response.data);
+     if(response.error||!updated){clear();return null;}
+     revision++;current=updated;return updated;
+    })().finally(()=>{refreshPromise=null;});
+   }
+   const fresh=await refreshPromise;
+   return fresh?{data:{session:fresh},error:null}
+    :{data:{session:null},error:asError()};
+  },
+  async getUser(){
+   const state=await auth.getSession();
+   if(!state.data.session)return {data:{user:null},error:asError()};
+   const snapshot=state.data.session,version=revision;
+   const res=await request('/user',{access:snapshot.access_token});
+   if(version!==revision)return {data:{user:null},error:asError()};
+   if(res.error||!validUser(res.data)||res.data.id!==snapshot.user.id){
+    clear();return {data:{user:null},error:asError()};
+   }
+   return {data:{user:res.data},error:null};
+  },
+  async signOut(){
+   const session=current;
+   clear();
+   const remote=session?await request('/logout',{method:'POST',access:session.access_token}):{error:null};
+   return {error:remote.error};
+  },
+  // Tests and explicit account changes may invalidate the in-memory session.
+  reset:clear
+ };
+ return Object.freeze({auth});
+}

@@ -1,0 +1,292 @@
+import {createWork376Client} from './work376/workflow-client.mjs';
+import {createWork391Auth} from './work391/dev-auth-rest.mjs';
+import {createWork391DevController} from './work391/dev-controller.mjs';
+import {WORK391_SUPABASE_ORIGIN} from './work391/dev-public-config.mjs';
+
+const supabase=createWork391Auth();
+const client=createWork376Client({supabase});
+const dev=createWork391DevController({workflow:client,auth:supabase.auth});
+const $=id=>document.getElementById(id);
+const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+let selected=null,account=null;
+let viewRevision=0,detailRequest=0;
+const stableView=stamp=>{if(stamp!==viewRevision)throw Error('WORK394_VIEW_CHANGED');};
+const status=(id,txt)=>{$(id).textContent=txt;};
+const humanError=e=>{
+ const code=typeof e?.message==='string'&&/^[A-Z0-9_]{3,75}$/.test(e.message)
+  ?e.message:'DEV_OPERATION_FAILED';
+ return ({
+  WORK391_LOGIN_REQUIRED:'로그인 후 다시 이용하세요.',
+  LOGIN_REQUIRED:'로그인 후 다시 이용하세요.',
+  WORK391_IDENTITY_MISMATCH:'계정 정보가 일치하지 않습니다. 다시 로그인하세요.',
+  WORK392_SESSION_CHANGED:'다른 계정으로 전환되거나 로그아웃되어 이전 작업 결과를 폐기했습니다.',
+  WORK392_COMMAND_ALREADY_IN_PROGRESS:'이미 다른 견적 또는 예약 처리를 진행 중입니다. 결과를 확인한 뒤 다시 요청하세요.',
+  WORK394_VIEW_CHANGED:'계정 또는 선택한 작업이 바뀌어 이전 응답을 화면에 표시하지 않았습니다.',
+  VERIFIED_EMAIL_AND_PHONE_REQUIRED:'이메일과 휴대전화 인증이 필요합니다. 현재 SMS 기능은 비활성입니다.',
+  PHONE_OTP_PROVIDER_NOT_CONFIGURED:'SMS 공급업체 승인 전에는 전화인증을 진행할 수 없습니다.',
+  WORKFLOW_STATE_NOT_READY:'현재 작업상태에서는 이 명령을 실행할 수 없습니다. 다시 조회하세요.',
+  WORKFLOW_API_FAILED:'DEV API 응답 확인에 실패했습니다.',
+  OFFICIAL_TARIFF_RELEASE_OR_ROUNDING_PENDING:'공식단가 승인 또는 반올림 정책이 미확정입니다.',
+  CASH_HOLD_FAILED:'가상캐시 보류를 진행할 수 없습니다.',
+  SCHEDULE_CONFLICT:'방문시간 충돌입니다.',
+  STALE_VERSION:'작업정보가 변경되었습니다. 다시 조회한 뒤 요청하세요.',
+  WORKER_ONLY:'승인된 해당 기사 계정에서만 실행할 수 있습니다.',
+  CUSTOMER_ONLY:'해당 수리요청의 고객 계정에서만 승인할 수 있습니다.',
+  COUNTERPART_REQUIRED:'방문시간은 제안한 본인이 아닌 상대방이 확정해야 합니다.',
+  BOOKING_UNAVAILABLE:'예약시간 또는 기사 상태를 확인한 후 다시 요청하세요.',
+  PRICE_RECONFIRMATION_REQUIRED:'예약 당시 공식 수리단가와 기사 확인 내역이 일치하지 않습니다.',
+  OFFICIAL_PRICE_UNAVAILABLE:'승인된 집손봄 공식 수리단가를 확인할 수 없습니다.',
+  ROUNDING_POLICY_PENDING:'이용료 반올림 기준이 승인되지 않아 예약을 확정할 수 없습니다.',
+  CASH_INSUFFICIENT:'기사 가상캐시 잔액이 부족해 예약을 확정할 수 없습니다.',
+  BOOKING_POLICY_PENDING:'예약·가상캐시 보류 정책 검증이 완료되지 않았습니다.',
+  QUOTE_UNAVAILABLE:'견적의 유효기간이 지났거나 승인할 수 없는 상태입니다.',
+  WORKER_INELIGIBLE:'관리자 승인과 활동지역 조건을 충족한 기사만 진행할 수 있습니다.',
+  ACCESS_DENIED:'해당 계정에는 이 작업을 수행할 권한이 없습니다.',
+  CONFLICT:'작업상태 또는 예약시간이 변경됐습니다. 재조회 후 요청하세요.',
+  EMAIL_INVALID:'이메일을 확인하세요.',
+  SIGNUP_REJECTED:'회원가입이 거절되었습니다. 인증메일 설정을 확인하세요.',
+  LOGIN_FAILED:'이메일 또는 비밀번호가 올바르지 않습니다.',
+  SUPABASE_AUTH_UNAVAILABLE:'Supabase 로그인/인증 요청에 실패했습니다.',
+  INTAKE_SAVE_NOT_VERIFIED:'서버에서 접수 저장을 확인하지 못했습니다.',
+  OFFICIAL_TARIFF_ACK_NOT_VERIFIED:'공식단가 확인 요청을 서버에서 승인하지 않았습니다.'
+ })[code]||('개발 API 상태: '+code);
+};
+function add(tag,parent,txt,klass){
+ const el=document.createElement(tag);
+ if(txt!==undefined)el.textContent=String(txt);
+ if(klass)el.className=klass;
+ parent.append(el);return el;
+}
+function facts(id,pairs){
+ const root=$(id);root.replaceChildren();
+ for(const [key,value] of pairs){
+  const div=add('div',root);
+  add('dt',div,key);add('dd',div,value==null?'확인 필요':String(value));
+ }
+}
+function record(parent,text,onClick){
+ const el=add('div',parent,undefined,'record');
+ add('span',el,text);
+ if(onClick){
+  const b=add('button',el,'선택','outline');b.type='button';b.addEventListener('click',onClick);
+ }
+}
+function trustedUUID(){const id=$('job-id').value.trim();if(!validId.test(id))throw Error('JOB_ID_INVALID');return id;}
+function showIdentity(p){
+ account=p.account_id;
+ facts('identity-summary',[
+  ['계정 UUID',p.account_id],
+  ['이메일 인증',p.email_verified?'확인':'미완료'],
+  ['휴대전화 인증',p.phone_verified?'확인':'미완료'],
+  ['회원 수리접수',p.intake_ready?'DEV 시험 가능':'인증 필요'],
+  ['실제 결제','차단']]);
+ $('intake-submit').disabled=!p.intake_ready;
+}
+async function guarded(id,fn,before='처리 중'){
+ const element=$(id);const button=element?.tagName==='FORM'?
+  element.querySelector('button[type=submit]'):element;
+ const was=button?.disabled??false;
+ const stamp=viewRevision;
+ if(button)button.disabled=true;
+ try{return await fn();}
+ catch(e){
+  if(stamp!==viewRevision)return null;
+  if(['WORK391_LOGIN_REQUIRED','WORK391_IDENTITY_MISMATCH',
+      'WORK392_SESSION_CHANGED','LOGIN_REQUIRED'].includes(e?.message))clearPrivateUI();
+  const message=humanError(e);
+  const target=id==='health-button'?'health-message':
+   id.includes('intake')?'intake-message':
+   id.includes('login')||id.includes('signup')||id.includes('logout')||id.includes('profile')?'auth-message':
+   'workflow-message';
+  status(target,message);return null;
+ }finally{
+  if(button)button.disabled=id==='intake-submit'? !dev.isIntakeReady():was;
+ }
+}
+function clearPrivateUI(){
+ viewRevision++;detailRequest++;
+ selected=null;account=null;
+ $('intake-submit').disabled=true;
+ for(const id of ['identity-summary','job-summary','intake-list','booking-list',
+  'quote-list','job-list'])$(id).replaceChildren();
+ for(const id of ['intake-form','quote-form','slot-form'])$(id).reset();
+ $('job-id').value='';
+}
+async function syncMe(){
+ const stamp=viewRevision;
+ const p=await dev.status();
+ stableView(stamp);
+ showIdentity(p);status('auth-message','실제 DEV Supabase 인증 사용자 확인 완료 · 미확정 기능은 차단됩니다.');
+ return p;
+}
+async function loadJob(id){
+ const target=id||trustedUUID();
+ const stamp=viewRevision,request=++detailRequest;
+ const detail=await dev.details(target);
+ stableView(stamp);
+ if(request!==detailRequest || $('job-id').value.trim()!==target)
+  throw Error('WORK394_VIEW_CHANGED');
+ selected=detail;
+ $('job-id').value=target;
+ facts('job-summary',[['작업 UUID',detail.job.id],['업무상태',detail.job.state],
+  ['서버 버전',detail.job.version],['견적 수',detail.quotes.length],
+  ['방문 제안 수',detail.proposals.length],['예약상태',detail.booking?.status??'미확정']]);
+ const root=$('quote-list');root.replaceChildren();
+ for(const q of detail.quotes)
+  record(root,'견적 #'+q.revision+' · '+(q.status??'')+' · '+(q.amount_krw??'미정')+'원');
+ for(const p of detail.proposals)
+  record(root,'방문 #'+p.revision+' · '+(p.status??'')+' · '+(p.slot_start??'')+' ~ '+(p.slot_end??''));
+ status('workflow-message','실제 서버 작업정보를 조회했습니다. 작업 권한은 서버가 최종 판단합니다.');
+ return detail;
+}
+async function act(action,data={}){
+ const stamp=viewRevision,id=trustedUUID();
+ const r=await dev.command(id,action,data);
+ stableView(stamp);
+ status('workflow-message','서버 명령 확인: '+r.command+' · 버전 '+r.version+' · 상태 '+(r.state??'확인 중'));
+ await loadJob(id);
+}
+async function health(){
+ await guarded('health-button',async()=>{
+  const result=await fetch(WORK391_SUPABASE_ORIGIN+'/functions/v1/jsb-dev-app-preview/api/health',{
+   method:'GET',headers:{accept:'application/json'},mode:'cors',credentials:'omit',
+   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)
+  });
+  const data=await result.json();
+  if(result.status!==200||data.status!=='ok'||data.mode!=='DEV_ONLY'||
+   data.production!==false||data.real_pg!==false||data.cash_sales!==false)
+   throw Error('WORKFLOW_API_FAILED');
+  status('health-message','DEV Edge API 응답 확인 · 실제 결제/현금성 캐시 차단');
+ });
+}
+$('health-button').addEventListener('click',health);
+$('signup-form').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;const data=new FormData(form);
+ clearPrivateUI();
+ await guarded('signup-form',async()=>{
+  const reply=await dev.signUp({email:String(data.get('email')),password:String(data.get('password'))});
+  form.elements.password.value='';
+  status('auth-message',reply.email_confirmation_required
+   ?'회원가입 요청 처리됨 · 인증메일 확인 후 로그인하세요.':'회원가입 계정 생성됨 · 이메일 및 휴대전화 상태 확인이 필요합니다.');
+ });
+ form.elements.password.value='';
+});
+$('login-form').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;const data=new FormData(form);
+ clearPrivateUI();
+ await guarded('login-form',async()=>{
+  await dev.signIn({email:String(data.get('email')),password:String(data.get('password'))});
+  selected=null;await syncMe();
+ });
+ form.elements.password.value='';
+});
+$('profile-button').addEventListener('click',()=>guarded('profile-button',syncMe));
+$('logout-button').addEventListener('click',()=>guarded('logout-button',async()=>{
+ clearPrivateUI();
+ const result=await dev.logout();
+ status('auth-message',result.remote_logout_verified?
+  'DEV Supabase 로그아웃 확인 · 토큰을 브라우저 메모리에서 해제했습니다.':
+  '브라우저 메모리에서 로그아웃했습니다. 원격 로그아웃 확인 실패: 기존 토큰은 만료 전까지 유효할 수 있습니다.');
+}));
+function intakeData(form){
+ const f=new FormData(form);
+ return {name:f.get('name'),phone:f.get('phone'),category:f.get('category'),
+  description:f.get('description'),address:f.get('address'),
+  terms:f.get('terms')!=null,privacy:f.get('privacy')!=null,
+  contactConfirmed:f.get('contactConfirmed')!=null};
+}
+async function submitIntake(){
+ const form=$('intake-form');if(!form.reportValidity())return;
+ await guarded('intake-submit',async()=>{
+  const stamp=viewRevision;
+  const result=await dev.intake(intakeData(form));
+  stableView(stamp);
+  status('intake-message','서버 접수 저장 확인: '+result.id+' (DEV 시험 접수번호)');
+  await loadIntakes();
+ });
+}
+async function loadIntakes(){
+ const stamp=viewRevision;
+ const requests=await dev.myIntakes();
+ stableView(stamp);
+ const root=$('intake-list');root.replaceChildren();
+ if(!requests.length)record(root,'본인 접수내역 없음');
+ for(const x of requests)
+  record(root,'접수 '+x.id+' · '+(x.submitted_at??'시각 미확인'),()=>{
+   $('job-id').value=x.id;loadJob(x.id).catch(e=>status('workflow-message',humanError(e)));
+  });
+}
+$('intake-form').addEventListener('submit',e=>{e.preventDefault();submitIntake();});
+$('intake-retry').addEventListener('click',()=>submitIntake());
+$('my-intakes').addEventListener('click',()=>guarded('my-intakes',loadIntakes));
+$('worker-jobs').addEventListener('click',()=>guarded('worker-jobs',async()=>{
+ const stamp=viewRevision;
+ const jobs=await dev.workerJobs();
+ stableView(stamp);
+ const root=$('job-list');root.replaceChildren();
+ if(!jobs.length)record(root,'승인된 기사에게 표시할 작업 없음');
+ for(const x of jobs)
+  record(root,'작업 '+x.id+' · '+(x.state??'')+' · v'+x.version,()=>{
+   $('job-id').value=x.id;loadJob(x.id).catch(e=>status('workflow-message',humanError(e)));
+  });
+ status('workflow-message','기사 역할별 서버 작업목록 확인. 기사가 아닌 계정은 서버에서 접근을 거부할 수 있습니다.');
+}));
+$('job-read').addEventListener('click',()=>guarded('job-read',()=>loadJob()));
+$('job-claim').addEventListener('click',()=>guarded('job-claim',()=>act('claim')));
+$('quote-form').addEventListener('submit',e=>{
+ e.preventDefault();const form=e.currentTarget;
+ const d=new FormData(form);
+ const amount=Number(d.get('amount')),duration=Number(d.get('duration'));
+ if(!Number.isSafeInteger(amount)||amount<=0||amount>999999999999||
+    !Number.isInteger(duration)||duration<1||duration>9999){
+  status('workflow-message','금액 또는 작업시간을 확인하세요.');return;
+ }
+ guarded('quote-form',()=>act('submit_quote',{amount_krw:amount,duration_minutes:duration}));
+});
+$('quote-accept').addEventListener('click',()=>guarded('quote-accept',()=>act('accept_quote')));
+$('slot-form').addEventListener('submit',e=>{
+ e.preventDefault();const form=e.currentTarget,d=new FormData(form);
+ const start=new Date(String(d.get('start'))),end=new Date(String(d.get('end')));
+ if(!Number.isFinite(start.valueOf())||!Number.isFinite(end.valueOf())||
+  end<=start){
+  status('workflow-message','방문 시작/종료 시간을 확인하세요.');return;
+ }
+ guarded('slot-form',()=>act('propose_slot',{start:start.toISOString(),end:end.toISOString()}));
+});
+$('slot-accept').addEventListener('click',()=>guarded('slot-accept',()=>act('accept_slot')));
+$('official-price-read').addEventListener('click',()=>guarded('official-price-read',async()=>{
+ const stamp=viewRevision;
+ const p=await dev.price(trustedUUID());
+ stableView(stamp);
+ status('workflow-message',
+  '공식단가 버전: '+(p.official_price_version??'미확정')+
+  ' · 승인 여부: '+(p.official_price_release_verified?'승인됨':'미승인')+
+  ' · 공식 수리단가: '+(p.official_repair_price_krw??'미확정')+
+  ' · 이용료율 10% · 예약 캐시보류 '+(p.booking_cash_hold_allowed===true?'검증됨':'현재 미승인/미검증')+
+  ' · 실제 PG 비활성');
+}));
+$('official-price-ack').addEventListener('click',()=>guarded('official-price-ack',async()=>{
+ const stamp=viewRevision;
+ const p=await dev.price(trustedUUID());
+ stableView(stamp);
+ if(!p.official_price_release_verified)throw Error('OFFICIAL_TARIFF_RELEASE_OR_ROUNDING_PENDING');
+ if(!window.confirm('서버가 확정한 공식 수리단가 10% 가상 기사 이용료에 동의합니까? 실제 결제는 발생하지 않습니다.'))return;
+ const result=await dev.acknowledgePrice(trustedUUID());
+ stableView(stamp);
+ status('workflow-message','공식단가 동의 기록 확인 · 가상 이용료 '+result.platform_fee_krw+'원 · 실제 결제 없음');
+}));
+async function listBookings(role){
+ const stamp=viewRevision;
+ const list=await dev.bookings(role);
+ stableView(stamp);
+ const root=$('booking-list');root.replaceChildren();
+ if(!list.length)record(root,'해당 역할에서 조회되는 예약 없음');
+ for(const x of list)
+  record(root,role+' 예약 '+x.booking_id+' · '+(x.visit_status??'')+
+   ' · '+(x.slot_start??'')+' ~ '+(x.slot_end??''));
+ status('workflow-message',role+' 예약 목록 읽기 전용 조회 완료 · 실제 예약확정은 서버 결과로만 판단');
+}
+$('load-customer-bookings').addEventListener('click',()=>guarded('load-customer-bookings',()=>listBookings('customer')));
+$('load-worker-bookings').addEventListener('click',()=>guarded('load-worker-bookings',()=>listBookings('worker')));
+$('intake-submit').disabled=true;
+health().catch(()=>status('health-message','DEV API 접속 상태 확인 불가'));
