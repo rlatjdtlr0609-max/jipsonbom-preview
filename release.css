@@ -792,3 +792,17 @@ input::placeholder,textarea::placeholder{color:#6c788a;opacity:1}
 @media (max-width:480px){
  #work385-search-clear,#work385-faq-toggle{font-size:12px;max-width:100%;white-space:normal}
 }
+
+/* WORK393 public guides: only informational routes, no auth or API activation. */
+.topnote .public-status-link{color:#542e9c;text-decoration:underline;font-weight:800;text-underline-offset:3px}
+.topnote .public-status-link:focus-visible{outline:3px solid #7040d3;outline-offset:3px}
+#service-centers .center-grid a{min-height:132px;align-content:center;gap:9px}
+#service-centers .center-grid a strong{display:block;font-weight:850}
+#service-centers .center-grid a span{display:block;color:#5a5168;line-height:1.55}
+.public-guide-button{display:inline-flex!important;align-items:center;justify-content:center;text-decoration:none!important;min-height:44px;cursor:pointer}
+.hy-bottom-cta .public-cta-row a{font-size:12px;font-weight:750;line-height:1.45}
+.hy-secondary-cards .public-guide-button{font-size:12px}
+.footer-shortcuts a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.footer-shortcuts a:focus-visible,.public-guide-button:focus-visible,#service-centers a:focus-visible{outline:3px solid #a17cea;outline-offset:3px}
+@media(max-width:1030px){#service-centers .center-grid a{min-height:100px}}
+@media(max-width:460px){#service-centers .center-grid a{min-height:0}}
