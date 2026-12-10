@@ -4,12 +4,17 @@ import {createWork391DevController} from './work391/dev-controller.mjs';
 import {WORK391_SUPABASE_ORIGIN} from './work391/dev-public-config.mjs';
 
 const supabase=createWork391Auth();
-const client=createWork376Client({supabase});
+// Disabled unless the existing DEV project has an explicitly approved
+// SMS provider or secure test-OTP configuration. Never read this from a URL
+// query parameter, user-controlled storage, or an unsigned API response.
+const WORK396_PHONE_OTP_CONFIGURED=false;
+const client=createWork376Client({supabase,phoneOtpEnabled:WORK396_PHONE_OTP_CONFIGURED});
 const dev=createWork391DevController({workflow:client,auth:supabase.auth});
 const $=id=>document.getElementById(id);
 const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let selected=null,account=null;
 let viewRevision=0,detailRequest=0;
+let lastOtpRequest=0,otpRequestedFor=null;
 const stableView=stamp=>{if(stamp!==viewRevision)throw Error('WORK394_VIEW_CHANGED');};
 const status=(id,txt)=>{$(id).textContent=txt;};
 const humanError=e=>{
@@ -23,7 +28,14 @@ const humanError=e=>{
   WORK392_COMMAND_ALREADY_IN_PROGRESS:'이미 다른 견적 또는 예약 처리를 진행 중입니다. 결과를 확인한 뒤 다시 요청하세요.',
   WORK394_VIEW_CHANGED:'계정 또는 선택한 작업이 바뀌어 이전 응답을 화면에 표시하지 않았습니다.',
   VERIFIED_EMAIL_AND_PHONE_REQUIRED:'이메일과 휴대전화 인증이 필요합니다. 현재 SMS 기능은 비활성입니다.',
-  PHONE_OTP_PROVIDER_NOT_CONFIGURED:'SMS 공급업체 승인 전에는 전화인증을 진행할 수 없습니다.',
+  PHONE_OTP_PROVIDER_NOT_CONFIGURED:'DEV 전화인증 공급자/테스트번호가 승인되지 않아 문자 발송은 잠겨 있습니다.',
+  PHONE_OTP_EXPLICIT_CONSENT_REQUIRED:'문자 전송은 사용자가 직접 인증번호 요청을 눌러야 합니다.',
+  PHONE_OTP_REQUEST_FAILED:'인증번호 요청에 실패했습니다. DEV SMS 구성을 확인하세요.',
+  PHONE_OTP_VERIFICATION_FAILED:'인증번호를 확인할 수 없습니다.',
+  PHONE_OTP_VERIFICATION_NOT_CONFIRMED:'실제 Supabase 사용자정보에서 휴대전화 인증 완료를 확인하지 못했습니다.',
+  PHONE_OTP_INVALID:'인증번호 6자리를 정확히 입력하세요.',
+  PHONE_OTP_COOLDOWN:'인증번호 재요청은 60초 이후 가능합니다.',
+  PHONE_OTP_NOT_REQUESTED:'먼저 해당 번호로 인증번호를 요청하세요.',
   WORKFLOW_STATE_NOT_READY:'현재 작업상태에서는 이 명령을 실행할 수 없습니다. 다시 조회하세요.',
   WORKFLOW_API_FAILED:'DEV API 응답 확인에 실패했습니다.',
   OFFICIAL_TARIFF_RELEASE_OR_ROUNDING_PENDING:'공식단가 승인 또는 반올림 정책이 미확정입니다.',
@@ -81,6 +93,8 @@ function showIdentity(p){
   ['회원 수리접수',p.intake_ready?'DEV 시험 가능':'인증 필요'],
   ['실제 결제','차단']]);
  $('intake-submit').disabled=!p.intake_ready;
+ $('phone-otp-fields').disabled=!WORK396_PHONE_OTP_CONFIGURED||
+  p.phone_verified===true;
 }
 async function guarded(id,fn,before='처리 중'){
  const element=$(id);const button=element?.tagName==='FORM'?
@@ -94,7 +108,8 @@ async function guarded(id,fn,before='처리 중'){
   if(['WORK391_LOGIN_REQUIRED','WORK391_IDENTITY_MISMATCH',
       'WORK392_SESSION_CHANGED','LOGIN_REQUIRED'].includes(e?.message))clearPrivateUI();
   const message=humanError(e);
-  const target=id==='health-button'?'health-message':
+  const target=id.startsWith('phone-otp-')?'phone-otp-message':
+   id==='health-button'?'health-message':
    id.includes('intake')?'intake-message':
    id.includes('login')||id.includes('signup')||id.includes('logout')||id.includes('profile')?'auth-message':
    'workflow-message';
@@ -105,13 +120,67 @@ async function guarded(id,fn,before='처리 중'){
 }
 function clearPrivateUI(){
  viewRevision++;detailRequest++;
+ lastOtpRequest=0;otpRequestedFor=null;
+ $('phone-otp-fields').disabled=true;
  selected=null;account=null;
  $('intake-submit').disabled=true;
  for(const id of ['identity-summary','job-summary','intake-list','booking-list',
   'quote-list','job-list'])$(id).replaceChildren();
- for(const id of ['intake-form','quote-form','slot-form'])$(id).reset();
+ for(const id of ['intake-form','quote-form','slot-form',
+  'phone-otp-request-form','phone-otp-confirm-form'])$(id).reset();
  $('job-id').value='';
 }
+async function requestPhoneOtp(){
+ const stamp=viewRevision;
+ if(!WORK396_PHONE_OTP_CONFIGURED)
+  throw Error('PHONE_OTP_PROVIDER_NOT_CONFIGURED');
+ if(!dev.isIntakeReady()){
+  // User may have an email-confirmed but phone-unverified login.
+  await dev.status();
+ }
+ const form=$('phone-otp-request-form');
+ if(!form.reportValidity())return;
+ const phone=String(new FormData(form).get('phone')||'').trim();
+ if(lastOtpRequest&&Date.now()-lastOtpRequest<60000)
+  throw Error('PHONE_OTP_COOLDOWN');
+ const r=await client.requestPhoneVerification({phone,userInitiated:true});
+ stableView(stamp);
+ if(r?.verified!==false||r?.status!=='PHONE_OTP_REQUESTED')
+  throw Error('PHONE_OTP_REQUEST_FAILED');
+ lastOtpRequest=Date.now();otpRequestedFor=phone;
+ status('phone-otp-message','인증번호 요청을 접수했습니다. 수신한 6자리 번호를 입력하세요. 발송 여부는 실제 인증서비스 설정에 따릅니다.');
+}
+async function confirmPhoneOtp(){
+ const stamp=viewRevision;
+ if(!WORK396_PHONE_OTP_CONFIGURED)
+  throw Error('PHONE_OTP_PROVIDER_NOT_CONFIGURED');
+ const form=$('phone-otp-confirm-form');
+ if(!form.reportValidity())return;
+ const data=new FormData(form);
+ const phone=String(data.get('phone')||'').trim();
+ const otp=String(data.get('otp')||'').trim();
+ if(phone!==otpRequestedFor)throw Error('PHONE_OTP_NOT_REQUESTED');
+ const result=await client.confirmPhoneVerification({phone,otp});
+ stableView(stamp);
+ // Supabase /user and the existing WORK376 /me are the only authorities.
+ if(result?.verified!==true)throw Error('PHONE_OTP_VERIFICATION_NOT_CONFIRMED');
+ const account=await dev.status();
+ stableView(stamp);
+ form.reset();
+ if(account.phone_verified!==true)
+  throw Error('PHONE_OTP_VERIFICATION_NOT_CONFIRMED');
+ otpRequestedFor=null;
+ showIdentity(account);
+ status('phone-otp-message','Supabase 실사용자정보와 DEV API에서 휴대전화 인증 완료를 확인했습니다.');
+}
+$('phone-otp-request-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ guarded('phone-otp-request-form',requestPhoneOtp);
+});
+$('phone-otp-confirm-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ guarded('phone-otp-confirm-form',confirmPhoneOtp);
+});
 async function syncMe(){
  const stamp=viewRevision;
  const p=await dev.status();
