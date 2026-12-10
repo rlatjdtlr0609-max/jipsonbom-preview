@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: "22"
       - name: Test actual GitHub Pages and Supabase DEV HTTP endpoints
-        run: node --test tests/dev-app-live-http.mjs tests/dev-app-phone-otp.test.mjs tests/dev-app-otp-contract.test.mjs
+        run: node --test tests/dev-app-live-http.mjs tests/dev-app-phone-otp.test.mjs tests/dev-app-otp-contract.test.mjs tests/dev-app-auth-preflight-live.mjs
 
   real-chromium:
     name: Actual mobile/tablet/PC Chromium with no login
