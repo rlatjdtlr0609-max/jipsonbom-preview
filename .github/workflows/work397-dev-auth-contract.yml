@@ -6,6 +6,11 @@ on:
       - 'dev-app/work376/auth-client.mjs'
       - 'dev-app/work391/dev-auth-rest.mjs'
       - 'tests/dev-app-work397-*.test.mjs'
+      - 'tests/dev-app-work398-login-flow.test.mjs'
+      - 'dev-app/work391/dev-controller.mjs'
+      - 'dev-app/work391-dev.js'
+      - 'dev-app/index.html'
+      - 'dev-app/work391-dev.css'
       - 'tests/dev-app-otp-contract.test.mjs'
       - '.github/workflows/work397-dev-auth-contract.yml'
   pull_request:
@@ -13,6 +18,11 @@ on:
       - 'dev-app/work376/auth-client.mjs'
       - 'dev-app/work391/dev-auth-rest.mjs'
       - 'tests/dev-app-work397-*.test.mjs'
+      - 'tests/dev-app-work398-login-flow.test.mjs'
+      - 'dev-app/work391/dev-controller.mjs'
+      - 'dev-app/work391-dev.js'
+      - 'dev-app/index.html'
+      - 'dev-app/work391-dev.css'
       - 'tests/dev-app-otp-contract.test.mjs'
       - '.github/workflows/work397-dev-auth-contract.yml'
 permissions:
@@ -30,5 +40,7 @@ jobs:
         run: |
           node --check dev-app/work376/auth-client.mjs
           node --check dev-app/work391/dev-auth-rest.mjs
+          node --check dev-app/work391/dev-controller.mjs
+          node --check dev-app/work391-dev.js
       - name: Test all auth error and session cases without real credentials
-        run: node --test tests/dev-app-work397-login-errors.test.mjs tests/dev-app-work397-auth-wire.test.mjs tests/dev-app-otp-contract.test.mjs
+        run: node --test tests/dev-app-work397-login-errors.test.mjs tests/dev-app-work397-auth-wire.test.mjs tests/dev-app-otp-contract.test.mjs tests/dev-app-work398-login-flow.test.mjs
