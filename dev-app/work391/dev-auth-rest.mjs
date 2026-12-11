@@ -3,6 +3,8 @@
 // Session data stays in memory.
 import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './dev-public-config.mjs';
 
+import {confirmedMobileMatches} from '../work376/auth-client.mjs';
+
 const wait=()=>AbortSignal.timeout(12000);
 const validJwt=t=>typeof t==='string'&&/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(t);
 const validRefresh=t=>typeof t==='string'&&t.length>=12&&t.length<=4096;
@@ -55,12 +57,17 @@ export function createWork391Auth({
    const attempt=revision;
    // Email confirmation may be triggered ONLY by the explicit browser form.
    const res=await request('/signup',{method:'POST',payload:{email,password}});
-   if(revision!==attempt||res.error||!validUser(res.data?.user))
+   // GoTrue returns a bare User while email confirmation is pending, or a
+   // flat token response on immediate login. Keep SDK-shaped fixtures compatible.
+   const data=res.data;
+   const user=data?.user??data;
+   if(revision!==attempt||res.error||!validUser(user))
     return {data:null,error:asError()};
-   const newSession=res.data.session?sessionOf(res.data.session):null;
-   // Email signup does not authorize repair work or prove verified mobile.
+   const issued=data.session??(Object.hasOwn(data,'access_token')?data:null);
+   const newSession=issued?sessionOf(issued):null;
+   if(issued && (!newSession||newSession.user.id!==user.id))return {data:null,error:asError()};
    if(newSession){revision++;current=newSession;}
-   return {data:{user:{id:res.data.user.id},session:newSession},error:null};
+   return {data:{user:{id:user.id},session:newSession},error:null};
   },
   async signInWithPassword({email,password}={}){
    // A failed re-login must NOT leave the prior account authenticated.
@@ -85,7 +92,7 @@ export function createWork391Auth({
       method:'POST',payload:{refresh_token:snapshot.refresh_token}});
      if(version!==revision)return null;
      const updated=sessionOf(response.data);
-     if(response.error||!updated){clear();return null;}
+     if(response.error||!updated||updated.user.id!==snapshot.user.id){clear();return null;}
      revision++;current=updated;return updated;
     })().finally(()=>{refreshPromise=null;});
    }
@@ -151,7 +158,7 @@ export function createWork391Auth({
    }
    const fresh=await auth.getUser();
    if(fresh.error||fresh.data?.user?.id!==account||
-      fresh.data.user.phone!==phone||!fresh.data.user.phone_confirmed_at)
+      !confirmedMobileMatches(fresh.data.user,phone))
     return {data:null,error:asError()};
    return {data:{user:fresh.data.user},error:null};
   },
