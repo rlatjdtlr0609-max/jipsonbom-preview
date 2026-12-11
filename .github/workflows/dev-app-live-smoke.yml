@@ -1,10 +1,16 @@
 name: WORK395 live fixed-page and DEV API browser acceptance
 on:
-  # Run only after the public QA site was actually deployed; avoid stale CDN
-  # failures caused by testing new source against yesterday's Pages build.
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  # GitHub Pages' built-in deployment may not emit workflow_run.
+  # Trigger on source update, then hash-verify that published assets match.
+  push:
+    branches: [main]
+    paths:
+      - 'dev-app/**'
+      - 'tests/dev-app-live-*'
+      - 'tests/dev-app-otp-contract.test.mjs'
+      - 'tests/dev-app-postdeploy-otp-live.mjs'
+      - 'tests/dev-app-await-publish.mjs'
+      - '.github/workflows/dev-app-live-smoke.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,16 +20,17 @@ concurrency:
 jobs:
   live-http:
     name: Actual public HTTP, CORS, and auth denial
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Wait until actual CDN assets exactly match this Git checkout
+        run: node tests/dev-app-await-publish.mjs
       - name: Test actual GitHub Pages and Supabase DEV HTTP endpoints
-        run: node --test tests/dev-app-live-http.mjs tests/dev-app-phone-otp.test.mjs tests/dev-app-otp-contract.test.mjs tests/dev-app-auth-preflight-live.mjs
+        run: node --test tests/dev-app-live-http.mjs tests/dev-app-phone-otp.test.mjs tests/dev-app-otp-contract.test.mjs tests/dev-app-auth-preflight-live.mjs tests/dev-app-postdeploy-otp-live.mjs
 
   real-chromium:
     name: Actual mobile/tablet/PC Chromium with no login
