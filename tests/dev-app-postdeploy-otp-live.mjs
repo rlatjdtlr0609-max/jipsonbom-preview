@@ -18,15 +18,16 @@ test('post-Pages: actual hosted DEV page has phone OTP form permanently disabled
  let last='';
  for(let attempt=1;attempt<=24;attempt++){
   try{
-   const [page,ui,adapter,css]=await Promise.all([
-    get(''),get('work391-dev.js'),get('work391/dev-auth-rest.mjs'),get('work391-dev.css')
+   const [page,ui,adapter,css,client]=await Promise.all([
+    get(''),get('work391-dev.js'),get('work391/dev-auth-rest.mjs'),get('work391-dev.css'),get('work376/auth-client.mjs')
    ]);
-   for(const [name,asset] of [['HTML',page],['JS',ui],['AUTH',adapter],['CSS',css]])
+   for(const [name,asset] of [['HTML',page],['JS',ui],['AUTH',adapter],['CSS',css],['AUTH_CLIENT',client]])
     assert.equal(asset.status,200,name+' HTTP '+asset.status);
    assert.match(page.mime,/text\/html/);
    assert.match(ui.mime,/javascript|ecmascript/);
    assert.match(adapter.mime,/javascript|ecmascript/);
    assert.match(css.mime,/text\/css/);
+   assert.match(client.mime,/javascript|ecmascript/);
    assert.match(page.body,/id="phone-otp-fields" disabled/);
    assert.match(page.body,/id="phone-otp-request-form"/);
    assert.match(page.body,/id="phone-otp-confirm-form"/);
@@ -36,8 +37,9 @@ test('post-Pages: actual hosted DEV page has phone OTP form permanently disabled
    assert.match(ui.body,/phoneOtpEnabled:WORK396_PHONE_OTP_CONFIGURED/);
    assert.match(adapter.body,/async updateUser\(\{phone\}/);
    assert.match(adapter.body,/async verifyOtp\(\{phone,token,type\}/);
-   assert.match(adapter.body,/fresh\.data\.user\.phone_confirmed_at/);
+   assert.match(adapter.body,/confirmedMobileMatches\(fresh\.data\.user,phone\)/);
    assert.match(css.body,/WORK396: real provider-gated phone OTP UI/);
+   assert.match(client.body,/export function confirmedMobileMatches/);
    assert.doesNotMatch(page.body,/sb_secret_|service_role|SUPABASE_SERVICE_ROLE_KEY/i);
    console.log('WORK396_CDN_LIVE_CONFIRMED',{
     attempt,status:page.status,htmlBytes:page.body.length,
