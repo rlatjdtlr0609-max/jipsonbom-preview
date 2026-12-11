@@ -26,6 +26,8 @@
 <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
 <button type="submit">로그인</button></form></div>
 <div class="actions"><button type="button" id="profile-button" class="outline">내 인증상태 확인</button><button type="button" id="logout-button" class="subtle">로그아웃</button></div>
+<p id="login-state" class="login-state" data-state="signed-out" role="status" aria-live="polite">로그인 전 · 시험계정 A/B의 이메일과 비밀번호로 로그인하세요.</p>
+<p class="helper">로그인 성공과 휴대전화 본인확인은 별도 절차입니다. 이메일 로그인에 성공해도 휴대전화 인증이 없으면 수리접수는 잠겨 있습니다.</p>
 <p id="auth-message" class="message" role="status" aria-live="polite">로그인 전 · 접수 및 예약 기능 접근 불가</p>
 <dl id="identity-summary" class="facts"></dl>
 <div class="dev-otp-panel" aria-labelledby="phone-otp-title">
