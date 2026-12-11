@@ -6,12 +6,14 @@ on:
       - 'dev-app/work376/auth-client.mjs'
       - 'dev-app/work391/dev-auth-rest.mjs'
       - 'tests/dev-app-work397-*.test.mjs'
+      - 'tests/dev-app-otp-contract.test.mjs'
       - '.github/workflows/work397-dev-auth-contract.yml'
   pull_request:
     paths:
       - 'dev-app/work376/auth-client.mjs'
       - 'dev-app/work391/dev-auth-rest.mjs'
       - 'tests/dev-app-work397-*.test.mjs'
+      - 'tests/dev-app-otp-contract.test.mjs'
       - '.github/workflows/work397-dev-auth-contract.yml'
 permissions:
   contents: read
@@ -29,4 +31,4 @@ jobs:
           node --check dev-app/work376/auth-client.mjs
           node --check dev-app/work391/dev-auth-rest.mjs
       - name: Test all auth error and session cases without real credentials
-        run: node --test tests/dev-app-work397-login-errors.test.mjs tests/dev-app-work397-auth-wire.test.mjs
+        run: node --test tests/dev-app-work397-login-errors.test.mjs tests/dev-app-work397-auth-wire.test.mjs tests/dev-app-otp-contract.test.mjs
