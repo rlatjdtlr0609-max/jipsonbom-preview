@@ -21,3 +21,10 @@
 .dev-otp-panel form button{min-height:44px}
 .dev-otp-panel .message{margin:10px 0 0}
 @media(max-width:690px){.dev-otp-panel form{grid-template-columns:1fr}}
+
+
+/* WORK398: accessible, non-transactional login state. No unverified account
+   can access protected repair actions simply by updating this presentation. */
+.login-state{padding:13px 16px;margin:16px 0 10px;border-radius:10px;border:1px solid #d8d4e5;background:#f8f7fb;color:#33304b;font-size:15px;font-weight:750;line-height:1.6}
+.login-state[data-state="authenticated"]{border-color:#c4b2f2;background:#f3efff;color:#452a83}
+.login-state[data-state="failed"]{border-color:#d8c5a9;background:#fff7ee;color:#765024}
