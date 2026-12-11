@@ -45,6 +45,11 @@ export function normalizeKoreanMobile(phone){
  if(/^\+8210[0-9]{8}$/.test(normalized))return normalized;
  throw Error('PHONE_INVALID');
 }
+// GoTrue stores international phone digits without the leading plus.
+export function confirmedMobileMatches(user,e164){
+ return typeof e164==='string' && /^\+8210[0-9]{8}$/.test(e164) &&
+  !!user?.phone_confirmed_at && (user.phone===e164 || user.phone===e164.slice(1));
+}
 export async function requestPhoneVerification({
  auth,phone,userInitiated=false,smsConfigured=false
 }={}){
@@ -73,7 +78,6 @@ export async function confirmPhoneVerification({
  if(result?.error)throw Error('PHONE_OTP_VERIFICATION_FAILED');
  const fresh=await auth.getUser();
  const user=fresh?.data?.user;
- if(fresh?.error||!user?.id||!user.phone_confirmed_at||
-  user.phone!==e164)throw Error('PHONE_OTP_VERIFICATION_NOT_CONFIRMED');
+ if(fresh?.error||!user?.id||!confirmedMobileMatches(user,e164))throw Error('PHONE_OTP_VERIFICATION_NOT_CONFIRMED');
  return Object.freeze({verified:true,status:'PHONE_VERIFIED'});
 }
