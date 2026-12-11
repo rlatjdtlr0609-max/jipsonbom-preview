@@ -61,6 +61,7 @@ const humanError=e=>{
   LOGIN_RATE_LIMITED:'로그인 시도가 일시 제한됐습니다. 잠시 후 다시 시도하세요.',
   LOGIN_NETWORK_ERROR:'인증 서버의 응답을 받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.',
   SUPABASE_AUTH_UNAVAILABLE:'Supabase 로그인/인증 요청에 실패했습니다.',
+  WORK398_BUSINESS_PROFILE_UNAVAILABLE:'이메일·비밀번호 인증은 처리됐지만 DEV 업무 서버 정보를 확인하지 못했습니다. 비밀번호 변경 대신 「내 인증상태 확인」으로 재시도하세요.',
   INTAKE_SAVE_NOT_VERIFIED:'서버에서 접수 저장을 확인하지 못했습니다.',
   OFFICIAL_TARIFF_ACK_NOT_VERIFIED:'공식단가 확인 요청을 서버에서 승인하지 않았습니다.'
  })[code]||('개발 API 상태: '+code);
@@ -95,6 +96,14 @@ function showIdentity(p){
   ['회원 수리접수',p.intake_ready?'DEV 시험 가능':'인증 필요'],
   ['실제 결제','차단']]);
  $('intake-submit').disabled=!p.intake_ready;
+ // Login and phone verification are deliberately separate states.
+ // A missing phone confirmation must NOT be described as login failure.
+ $('login-state').dataset.state='authenticated';
+ status('login-state',p.email_verified
+  ?(p.phone_verified
+    ?'로그인 성공 · 이메일·휴대전화 인증 완료'
+    :'로그인 성공 · 이메일 인증 완료 · 휴대전화 인증 미완료 (수리접수는 제한)')
+  :'로그인 성공 · 이메일 인증 미완료 (수리접수는 제한)');
  $('phone-otp-fields').disabled=!WORK396_PHONE_OTP_CONFIGURED||
   p.phone_verified===true;
 }
@@ -115,7 +124,12 @@ async function guarded(id,fn,before='처리 중'){
    id.includes('intake')?'intake-message':
    id.includes('login')||id.includes('signup')||id.includes('logout')||id.includes('profile')?'auth-message':
    'workflow-message';
-  status(target,message);return null;
+  status(target,message);
+  if(id==='login-form'){
+   $('login-state').dataset.state='failed';
+   status('login-state','로그인 확인 불가 · '+message);
+  }
+  return null;
  }finally{
   if(button)button.disabled=id==='intake-submit'? !dev.isIntakeReady():was;
  }
@@ -126,6 +140,8 @@ function clearPrivateUI(){
  $('phone-otp-fields').disabled=true;
  selected=null;account=null;
  $('intake-submit').disabled=true;
+ $('login-state').dataset.state='signed-out';
+ status('login-state','로그인 전 · 시험계정 A/B의 이메일과 비밀번호로 로그인하세요.');
  for(const id of ['identity-summary','job-summary','intake-list','booking-list',
   'quote-list','job-list'])$(id).replaceChildren();
  for(const id of ['intake-form','quote-form','slot-form',
@@ -246,8 +262,14 @@ $('login-form').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;const data=new FormData(form);
  clearPrivateUI();
  await guarded('login-form',async()=>{
-  await dev.signIn({email:String(data.get('email')),password:String(data.get('password'))});
-  selected=null;await syncMe();
+  const result=await dev.signIn({email:String(data.get('email')),password:String(data.get('password'))});
+  selected=null;
+  // The controller already verified the signed Supabase user and DEV /me once.
+  // Never repeat this network check just to update the UI.
+  showIdentity(result.profile);
+  status('auth-message',result.profile.phone_verified
+   ?'로그인 및 DEV 사용자 조회 완료 · 허용된 개발기능만 사용 가능합니다.'
+   :'로그인 완료 · 휴대전화 인증은 별도이며, 인증 전 수리접수·예약은 제한됩니다.');
  });
  form.elements.password.value='';
 });
