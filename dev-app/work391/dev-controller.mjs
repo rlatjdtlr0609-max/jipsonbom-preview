@@ -204,6 +204,9 @@ export function createWork391DevController({workflow,auth}={}){
    let profile;
    try{profile=await verify();}
    catch(e){
+    // Keep the exact signed account-mismatch error even though verify()
+    // intentionally clears controller state (and increments the epoch).
+    if(e?.message==='WORK391_IDENTITY_MISMATCH')throw e;
     if(stamp!==epoch)deny('WORK392_SESSION_CHANGED');
     // A valid password may have established an Auth session even when
     // the business API is temporarily unreachable. Never label it
