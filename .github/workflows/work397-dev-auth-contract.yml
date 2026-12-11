@@ -6,6 +6,12 @@ on:
       - 'dev-app/work376/auth-client.mjs'
       - 'dev-app/work391/dev-auth-rest.mjs'
       - 'tests/dev-app-work397-*.test.mjs'
+      - 'tests/dev-app-work398-login-flow.test.mjs'
+      - 'tests/dev-app-work398-browser-login.cjs'
+      - 'dev-app/work391/dev-controller.mjs'
+      - 'dev-app/work391-dev.js'
+      - 'dev-app/index.html'
+      - 'dev-app/work391-dev.css'
       - 'tests/dev-app-otp-contract.test.mjs'
       - '.github/workflows/work397-dev-auth-contract.yml'
   pull_request:
@@ -13,6 +19,12 @@ on:
       - 'dev-app/work376/auth-client.mjs'
       - 'dev-app/work391/dev-auth-rest.mjs'
       - 'tests/dev-app-work397-*.test.mjs'
+      - 'tests/dev-app-work398-login-flow.test.mjs'
+      - 'tests/dev-app-work398-browser-login.cjs'
+      - 'dev-app/work391/dev-controller.mjs'
+      - 'dev-app/work391-dev.js'
+      - 'dev-app/index.html'
+      - 'dev-app/work391-dev.css'
       - 'tests/dev-app-otp-contract.test.mjs'
       - '.github/workflows/work397-dev-auth-contract.yml'
 permissions:
@@ -30,5 +42,24 @@ jobs:
         run: |
           node --check dev-app/work376/auth-client.mjs
           node --check dev-app/work391/dev-auth-rest.mjs
+          node --check dev-app/work391/dev-controller.mjs
+          node --check dev-app/work391-dev.js
       - name: Test all auth error and session cases without real credentials
-        run: node --test tests/dev-app-work397-login-errors.test.mjs tests/dev-app-work397-auth-wire.test.mjs tests/dev-app-otp-contract.test.mjs
+        run: node --test tests/dev-app-work397-login-errors.test.mjs tests/dev-app-work397-auth-wire.test.mjs tests/dev-app-otp-contract.test.mjs tests/dev-app-work398-login-flow.test.mjs
+
+  chromium-login-synthetic:
+    name: Real Chromium synthetic sign-in without test credentials
+    needs: dev-auth-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install free Chromium test runtime
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Drive hosted DEV login screen with intercepted synthetic Supabase APIs
+        run: node tests/dev-app-work398-browser-login.cjs

@@ -196,11 +196,28 @@ export function createWork391DevController({workflow,auth}={}){
   },
   async signIn(args){
    clear();const stamp=epoch;
+   // One Auth sign-in and one verified Auth+DEV /me check. The UI must NOT
+   // issue a redundant second /me request that could turn successful login
+   // into an apparent failure when the second network request times out.
    const result=await workflow.signIn(args);
    if(stamp!==epoch)deny('WORK392_SESSION_CHANGED');
-   await verify();
+   let profile;
+   try{profile=await verify();}
+   catch(e){
+    // Keep the exact signed account-mismatch error even though verify()
+    // intentionally clears controller state (and increments the epoch).
+    if(e?.message==='WORK391_IDENTITY_MISMATCH')throw e;
+    if(stamp!==epoch)deny('WORK392_SESSION_CHANGED');
+    // A valid password may have established an Auth session even when
+    // the business API is temporarily unreachable. Never label it
+    // invalid credentials, or enable private business actions.
+    if(e?.message==='WORKFLOW_API_FAILED'||e?.message==='UPSTREAM_UNAVAILABLE'||
+       e?.message==='RATE_LIMITED'||e instanceof TypeError)
+     deny('WORK398_BUSINESS_PROFILE_UNAVAILABLE');
+    throw e;
+   }
    if(stamp!==epoch)deny('WORK392_SESSION_CHANGED');
-   return result;
+   return Object.freeze({...result,profile});
   },
   status:verify,
   logout:async()=>{clear();const result=await auth.signOut();return {signed_out:true,remote_logout_verified:!result?.error};},
