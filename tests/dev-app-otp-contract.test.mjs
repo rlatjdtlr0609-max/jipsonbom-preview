@@ -28,7 +28,10 @@ test('browser adapter verifies original Supabase server identity after OTP',asyn
  assert.match(adapter,/async updateUser\(\{phone\}/);
  assert.match(adapter,/async verifyOtp\(\{phone,token,type\}/);
  assert.match(adapter,/type!=='phone_change'/);
- assert.match(adapter,/fresh\.data\.user\.phone_confirmed_at/);
+ assert.match(adapter,/confirmedMobileMatches\(fresh\.data\.user,phone\)/);
+ const verification=await source('work376/auth-client.mjs');
+ assert.match(verification,/export function confirmedMobileMatches/);
+ assert.match(verification,/user\.phone===e164\.slice\(1\)/);
  assert.match(adapter,/user\.id!==account/);
  assert.doesNotMatch(adapter,/localStorage\.setItem|sessionStorage\.setItem|service_role|sb_secret_/);
 });
