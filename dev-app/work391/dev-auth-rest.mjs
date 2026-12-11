@@ -1,7 +1,9 @@
 // WORK391 browser-only Supabase Auth transport: keeps credentials and sessions
 // in JS memory, reuses existing WORK376 authentication and workflow rules.
-// No service-role key, cookie, localStorage/sessionStorage, or token logging.
+// Session data stays in memory.
 import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './dev-public-config.mjs';
+
+import {confirmedMobileMatches} from '../work376/auth-client.mjs';
 
 const wait=()=>AbortSignal.timeout(12000);
 const validJwt=t=>typeof t==='string'&&/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(t);
@@ -36,7 +38,13 @@ export function createWork391Auth({
    // GoTrue /logout commonly returns HTTP 204 with no JSON body.
    if(path==='/logout'&&method==='POST'&&resp.ok)
     return {data:{ok:true},error:null,status:resp.status};
-   if(!resp.ok||!data||typeof data!=='object')return {data:null,error:asError(),status:resp.status};
+   if(!resp.ok||!data||typeof data!=='object'){
+    // Forward only a recognized provider code. Response text can contain private details.
+    const code=data?.error_code??data?.code;
+    const credentialRejection=path==='/token?grant_type=password' &&
+     [400,401,403,422].includes(resp.status) && code==='invalid_credentials';
+    return {data:null,error:credentialRejection?{code:'invalid_credentials'}:asError(),status:resp.status};
+   }
    return {data,error:null,status:resp.status};
   }catch{
    return {data:null,error:asError(),status:0};
@@ -49,12 +57,17 @@ export function createWork391Auth({
    const attempt=revision;
    // Email confirmation may be triggered ONLY by the explicit browser form.
    const res=await request('/signup',{method:'POST',payload:{email,password}});
-   if(revision!==attempt||res.error||!validUser(res.data?.user))
+   // GoTrue returns a bare User while email confirmation is pending, or a
+   // flat token response on immediate login. Keep SDK-shaped fixtures compatible.
+   const data=res.data;
+   const user=data?.user??data;
+   if(revision!==attempt||res.error||!validUser(user))
     return {data:null,error:asError()};
-   const newSession=res.data.session?sessionOf(res.data.session):null;
-   // Email signup does not authorize repair work or prove verified mobile.
+   const issued=data.session??(Object.hasOwn(data,'access_token')?data:null);
+   const newSession=issued?sessionOf(issued):null;
+   if(issued && (!newSession||newSession.user.id!==user.id))return {data:null,error:asError()};
    if(newSession){revision++;current=newSession;}
-   return {data:{user:{id:res.data.user.id},session:newSession},error:null};
+   return {data:{user:{id:user.id},session:newSession},error:null};
   },
   async signInWithPassword({email,password}={}){
    // A failed re-login must NOT leave the prior account authenticated.
@@ -63,7 +76,8 @@ export function createWork391Auth({
    const attempt=revision;
    const res=await request('/token?grant_type=password',{method:'POST',payload:{email,password}});
    const s=sessionOf(res.data);
-   if(revision!==attempt||res.error||!s)return {data:null,error:asError()};
+   if(revision!==attempt)return {data:null,error:asError()};
+   if(res.error||!s)return {data:null,error:{...res.error,status:res.status}};
    revision++;current=s;
    return {data:{session:s,user:{id:s.user.id}},error:null};
   },
@@ -78,7 +92,7 @@ export function createWork391Auth({
       method:'POST',payload:{refresh_token:snapshot.refresh_token}});
      if(version!==revision)return null;
      const updated=sessionOf(response.data);
-     if(response.error||!updated){clear();return null;}
+     if(response.error||!updated||updated.user.id!==snapshot.user.id){clear();return null;}
      revision++;current=updated;return updated;
     })().finally(()=>{refreshPromise=null;});
    }
@@ -144,7 +158,7 @@ export function createWork391Auth({
    }
    const fresh=await auth.getUser();
    if(fresh.error||fresh.data?.user?.id!==account||
-      fresh.data.user.phone!==phone||!fresh.data.user.phone_confirmed_at)
+      !confirmedMobileMatches(fresh.data.user,phone))
     return {data:null,error:asError()};
    return {data:{user:fresh.data.user},error:null};
   },

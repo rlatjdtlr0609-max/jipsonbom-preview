@@ -23,8 +23,13 @@ export async function signInMember({auth,email,password}={}){
  if(typeof email!=='string'||!emailPattern.test(email.trim())||typeof password!=='string'||!password)
   throw Error('CREDENTIALS_REQUIRED');
  const r=await auth.signInWithPassword({email:email.trim().toLowerCase(),password});
- if(r?.error||!r?.data?.session?.access_token||!r?.data?.user?.id)
-  throw Error('LOGIN_FAILED');
+ if(r?.error){
+  if(r.error.status===429)throw Error('LOGIN_RATE_LIMITED');
+  if(r.error.status===0)throw Error('LOGIN_NETWORK_ERROR');
+  if(r.error.code==='invalid_credentials')throw Error('LOGIN_FAILED');
+  throw Error('SUPABASE_AUTH_UNAVAILABLE');
+ }
+ if(!r?.data?.session?.access_token||!r?.data?.user?.id)throw Error('SUPABASE_AUTH_UNAVAILABLE');
  // Supabase Auth owns and refreshes the session. The workflow SDK obtains it
  // directly when needed; returning a second copy invites accidental logging.
  return Object.freeze({authenticated:true,user_id:r.data.user.id});
@@ -39,6 +44,11 @@ export function normalizeKoreanMobile(phone){
  if(/^010[0-9]{8}$/.test(normalized))return '+82'+normalized.slice(1);
  if(/^\+8210[0-9]{8}$/.test(normalized))return normalized;
  throw Error('PHONE_INVALID');
+}
+// GoTrue stores international phone digits without the leading plus.
+export function confirmedMobileMatches(user,e164){
+ return typeof e164==='string' && /^\+8210[0-9]{8}$/.test(e164) &&
+  !!user?.phone_confirmed_at && (user.phone===e164 || user.phone===e164.slice(1));
 }
 export async function requestPhoneVerification({
  auth,phone,userInitiated=false,smsConfigured=false
@@ -68,7 +78,6 @@ export async function confirmPhoneVerification({
  if(result?.error)throw Error('PHONE_OTP_VERIFICATION_FAILED');
  const fresh=await auth.getUser();
  const user=fresh?.data?.user;
- if(fresh?.error||!user?.id||!user.phone_confirmed_at||
-  user.phone!==e164)throw Error('PHONE_OTP_VERIFICATION_NOT_CONFIRMED');
+ if(fresh?.error||!user?.id||!confirmedMobileMatches(user,e164))throw Error('PHONE_OTP_VERIFICATION_NOT_CONFIRMED');
  return Object.freeze({verified:true,status:'PHONE_VERIFIED'});
 }
