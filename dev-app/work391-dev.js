@@ -57,7 +57,9 @@ const humanError=e=>{
   CONFLICT:'작업상태 또는 예약시간이 변경됐습니다. 재조회 후 요청하세요.',
   EMAIL_INVALID:'이메일을 확인하세요.',
   SIGNUP_REJECTED:'회원가입이 거절되었습니다. 인증메일 설정을 확인하세요.',
-  LOGIN_FAILED:'이메일 또는 비밀번호가 올바르지 않습니다.',
+  LOGIN_FAILED:'입력한 이메일과 비밀번호로 로그인할 수 없습니다. 집손봄 개발계정에 등록한 비밀번호를 확인하세요.',
+  LOGIN_RATE_LIMITED:'로그인 시도가 일시 제한됐습니다. 잠시 후 다시 시도하세요.',
+  LOGIN_NETWORK_ERROR:'인증 서버의 응답을 받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.',
   SUPABASE_AUTH_UNAVAILABLE:'Supabase 로그인/인증 요청에 실패했습니다.',
   INTAKE_SAVE_NOT_VERIFIED:'서버에서 접수 저장을 확인하지 못했습니다.',
   OFFICIAL_TARIFF_ACK_NOT_VERIFIED:'공식단가 확인 요청을 서버에서 승인하지 않았습니다.'

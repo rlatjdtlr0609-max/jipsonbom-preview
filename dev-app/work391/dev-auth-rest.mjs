@@ -1,6 +1,6 @@
 // WORK391 browser-only Supabase Auth transport: keeps credentials and sessions
 // in JS memory, reuses existing WORK376 authentication and workflow rules.
-// No service-role key, cookie, localStorage/sessionStorage, or token logging.
+// Session data stays in memory.
 import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './dev-public-config.mjs';
 
 const wait=()=>AbortSignal.timeout(12000);
@@ -36,7 +36,13 @@ export function createWork391Auth({
    // GoTrue /logout commonly returns HTTP 204 with no JSON body.
    if(path==='/logout'&&method==='POST'&&resp.ok)
     return {data:{ok:true},error:null,status:resp.status};
-   if(!resp.ok||!data||typeof data!=='object')return {data:null,error:asError(),status:resp.status};
+   if(!resp.ok||!data||typeof data!=='object'){
+    // Forward only a recognized provider code. Response text can contain private details.
+    const code=data?.error_code??data?.code;
+    const credentialRejection=path==='/token?grant_type=password' &&
+     [400,401,403,422].includes(resp.status) && code==='invalid_credentials';
+    return {data:null,error:credentialRejection?{code:'invalid_credentials'}:asError(),status:resp.status};
+   }
    return {data,error:null,status:resp.status};
   }catch{
    return {data:null,error:asError(),status:0};
@@ -63,7 +69,8 @@ export function createWork391Auth({
    const attempt=revision;
    const res=await request('/token?grant_type=password',{method:'POST',payload:{email,password}});
    const s=sessionOf(res.data);
-   if(revision!==attempt||res.error||!s)return {data:null,error:asError()};
+   if(revision!==attempt)return {data:null,error:asError()};
+   if(res.error||!s)return {data:null,error:{...res.error,status:res.status}};
    revision++;current=s;
    return {data:{session:s,user:{id:s.user.id}},error:null};
   },
