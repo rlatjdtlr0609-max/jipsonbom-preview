@@ -806,3 +806,10 @@ input::placeholder,textarea::placeholder{color:#6c788a;opacity:1}
 .footer-shortcuts a:focus-visible,.public-guide-button:focus-visible,#service-centers a:focus-visible{outline:3px solid #a17cea;outline-offset:3px}
 @media(max-width:1030px){#service-centers .center-grid a{min-height:100px}}
 @media(max-width:460px){#service-centers .center-grid a{min-height:0}}
+
+/* WORK406: visible, functional DEV shortcuts on desktop and mobile. */
+.tabstrip.work406-function-nav{display:block!important;border-bottom:1px solid var(--border);background:#fff;}
+.tabstrip.work406-function-nav .tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-top:7px;padding-bottom:7px;}
+.tabstrip.work406-function-nav .tab{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;text-decoration:none;cursor:pointer;}
+.tabstrip.work406-function-nav .tab:focus-visible{outline:2px solid #7040d3;outline-offset:-2px;}
+@media(max-width:720px){.tabstrip.work406-function-nav .tabs{flex-wrap:wrap;overflow:visible;gap:4px}.tabstrip.work406-function-nav .tab{font-size:12px;padding:8px 10px;}}
