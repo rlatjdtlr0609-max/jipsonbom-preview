@@ -86,5 +86,14 @@
 <div class="actions"><button type="button" id="official-price-ack" class="outline">승인된 공식단가·기사 이용료 10% 동의</button></div>
 <p id="workflow-message" class="message" role="status" aria-live="polite">승인기사·공식단가가 없으면 견적·예약은 실제 서버에서 차단됩니다.</p>
 <div id="booking-list" class="records"></div></section>
+<section class="panel" aria-labelledby="evidence-title"><h2 id="evidence-title">4. DEV 시험 사진 등록 · 검토</h2>
+<p class="helper">승인된 시험 예약에서만 서버가 제공하는 합성 사진을 사용합니다. 실제 사진/개인정보 업로드는 차단됩니다. 기사 등록과 승인된 검토계정의 검토는 분리되어 있고 서버 권한 및 MFA를 적용합니다.</p>
+<form id="dev-evidence-form">
+<label>예약 UUID<input name="booking" required autocomplete="off"></label>
+<label>예약 버전<input name="version" type="number" min="0" step="1" required></label>
+<label>처리<select name="operation"><option value="BEFORE">수리 전 시험사진 등록</option><option value="AFTER">수리 후 시험사진 등록</option><option value="VERIFIED">검토 승인</option><option value="REJECTED">검토 반려</option></select></label>
+<label>증빙 UUID (검토 시)<input name="evidence" autocomplete="off"></label>
+<button type="submit">DEV 증빙 처리</button></form>
+<p id="dev-evidence-message" class="message" role="status" aria-live="polite">시험 예약으로 로그인하고 서버에서 조회된 UUID·버전을 입력하세요.</p></section>
 <footer>집손봄 집손봄 개발 기능검증 · 기존 Supabase DEV 연동 · 일반 고객용 운영 사이트가 아닙니다</footer>
 </main></body></html>

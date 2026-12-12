@@ -113,6 +113,10 @@ const prepareOnce=(path,version,data)=>{
    ensureId(id);if(!repairs.has(action))throw Error('REPAIR_COMMAND_DENIED');
    return prepareOnce('/bookings/'+id+'/commands/'+action,version,data);
   },
+  prepareDevEvidenceRegister:(id,version,phase)=>
+   prepareOnce('/bookings/'+ensureId(id)+'/dev-evidence/register',version,{phase}),
+  prepareDevEvidenceReview:(id,version,evidence_id,decision)=>
+   prepareOnce('/bookings/'+ensureId(id)+'/dev-evidence/review',version,{evidence_id:ensureId(evidence_id),decision}),
   pricePreflight:id=>api('/worker/prices/'+ensureId(id)),
   prepareOfficialPriceAck:(id,version,priceVersion,officialPrice,fee)=>
    prepareOnce('/jobs/'+ensureId(id)+'/price-ack',version,{

@@ -13,6 +13,7 @@ const dev=createWork391DevController({workflow:client,auth:supabase.auth});
 const $=id=>document.getElementById(id);
 const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let selected=null,account=null;
+let evidenceAttempt=null;
 let viewRevision=0,detailRequest=0;
 let lastOtpRequest=0,otpRequestedFor=null;
 const stableView=stamp=>{if(stamp!==viewRevision)throw Error('WORK394_VIEW_CHANGED');};
@@ -53,6 +54,8 @@ const humanError=e=>{
   BOOKING_POLICY_PENDING:'예약·가상캐시 보류 정책 검증이 완료되지 않았습니다.',
   QUOTE_UNAVAILABLE:'견적의 유효기간이 지났거나 승인할 수 없는 상태입니다.',
   WORKER_INELIGIBLE:'관리자 승인과 활동지역 조건을 충족한 기사만 진행할 수 있습니다.',
+  DEV_EVIDENCE_SCOPE_DENIED:'승인된 DEV 시험 예약 및 등록·검토 계정에서만 사용할 수 있습니다.',
+  INVALID_DEV_EVIDENCE:'합성 증빙 입력값을 확인하세요.',
   ACCESS_DENIED:'해당 계정에는 이 작업을 수행할 권한이 없습니다.',
   CONFLICT:'작업상태 또는 예약시간이 변경됐습니다. 재조회 후 요청하세요.',
   EMAIL_INVALID:'이메일을 확인하세요.',
@@ -96,8 +99,7 @@ function showIdentity(p){
   ['회원 수리접수',p.intake_ready?'DEV 시험 가능':'인증 필요'],
   ['실제 결제','차단']]);
  $('intake-submit').disabled=!p.intake_ready;
- // Login and phone verification are deliberately separate states.
- // A missing phone confirmation must NOT be described as login failure.
+ // Signed-in account versus phone verification are separate decisions.
  $('login-state').dataset.state='authenticated';
  status('login-state',p.email_verified
   ?(p.phone_verified
@@ -119,7 +121,7 @@ async function guarded(id,fn,before='처리 중'){
   if(['WORK391_LOGIN_REQUIRED','WORK391_IDENTITY_MISMATCH',
       'WORK392_SESSION_CHANGED','LOGIN_REQUIRED'].includes(e?.message))clearPrivateUI();
   const message=humanError(e);
-  const target=id.startsWith('phone-otp-')?'phone-otp-message':
+  const target=id==='dev-evidence-form'?'dev-evidence-message':id.startsWith('phone-otp-')?'phone-otp-message':
    id==='health-button'?'health-message':
    id.includes('intake')?'intake-message':
    id.includes('login')||id.includes('signup')||id.includes('logout')||id.includes('profile')?'auth-message':
@@ -136,6 +138,9 @@ async function guarded(id,fn,before='처리 중'){
 }
 function clearPrivateUI(){
  viewRevision++;detailRequest++;
+ evidenceAttempt=null;
+ $('dev-evidence-form')?.reset();
+ if($('dev-evidence-message'))status('dev-evidence-message','시험 계정 로그인 후 사용하세요.');
  lastOtpRequest=0;otpRequestedFor=null;
  $('phone-otp-fields').disabled=true;
  selected=null;account=null;
@@ -264,8 +269,6 @@ $('login-form').addEventListener('submit',async e=>{
  await guarded('login-form',async()=>{
   const result=await dev.signIn({email:String(data.get('email')),password:String(data.get('password'))});
   selected=null;
-  // The controller already verified the signed Supabase user and DEV /me once.
-  // Never repeat this network check just to update the UI.
   showIdentity(result.profile);
   status('auth-message',result.profile.phone_verified
    ?'로그인 및 DEV 사용자 조회 완료 · 허용된 개발기능만 사용 가능합니다.'
@@ -381,5 +384,25 @@ async function listBookings(role){
 }
 $('load-customer-bookings').addEventListener('click',()=>guarded('load-customer-bookings',()=>listBookings('customer')));
 $('load-worker-bookings').addEventListener('click',()=>guarded('load-worker-bookings',()=>listBookings('worker')));
+$('dev-evidence-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ guarded('dev-evidence-form',async()=>{
+  const stamp=viewRevision; if(!account)throw Error('LOGIN_REQUIRED');
+  const f=e.currentTarget||$('dev-evidence-form');const d=new FormData(f);
+  const id=String(d.get('booking')).trim(),v=Number(d.get('version')),op=String(d.get('operation')),ev=String(d.get('evidence')).trim();
+  if(!validId.test(id)||!Number.isInteger(v)||v<0||v>2147483647)throw Error('INVALID_DEV_EVIDENCE');
+  const reg=op==='BEFORE'||op==='AFTER';
+  if(!reg&&(!['VERIFIED','REJECTED'].includes(op)||!validId.test(ev)))throw Error('INVALID_DEV_EVIDENCE');
+  // Stable retry scoped to the authenticated view and exact payload.
+  const sig=JSON.stringify([account,id,v,op,ev]);
+  if(!evidenceAttempt||evidenceAttempt.sig!==sig)evidenceAttempt={sig,command:reg?
+    client.prepareDevEvidenceRegister(id,v,op):client.prepareDevEvidenceReview(id,v,ev,op)};
+  const result=await evidenceAttempt.command.submit();stableView(stamp);
+  if(result.synthetic_only!==true||result.booking_id!==id||!validId.test(result.evidence_id)||
+     !Number.isInteger(result.version)||result.version<=v)throw Error('WORKFLOW_API_FAILED');
+  f.elements.version.value=String(result.version); f.elements.evidence.value=result.evidence_id;
+  status('dev-evidence-message','서버 기록 확인 · 합성 증빙 '+result.evidence_id+' · 버전 '+result.version+(reg?' · 검토 대기':' · 검토 '+result.decision));
+ });
+});
 $('intake-submit').disabled=true;
 health().catch(()=>status('health-message','DEV API 접속 상태 확인 불가'));
