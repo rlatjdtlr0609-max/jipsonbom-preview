@@ -9,6 +9,8 @@ export async function registerMember({auth,email,password}={}){
  if(typeof password!=='string'||password.length<10||password.length>128)
   throw Error('PASSWORD_POLICY_REQUIRED');
  const response=await auth.signUp({email:email.trim().toLowerCase(),password});
+ if(response?.error?.code==='email_address_not_authorized')throw Error('SIGNUP_EMAIL_NOT_ALLOWED');
+ if(['over_email_send_rate_limit','email_rate_limit_exceeded','over_request_rate_limit'].includes(response?.error?.code))throw Error('SIGNUP_EMAIL_RATE_LIMITED');
  if(response?.error)throw Error('SIGNUP_REJECTED');
  if(!response?.data?.user?.id)throw Error('SIGNUP_NOT_CONFIRMED_BY_PROVIDER');
  return Object.freeze({
