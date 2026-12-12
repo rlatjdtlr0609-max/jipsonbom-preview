@@ -1,7 +1,7 @@
 import {createWork376Client} from './work376/workflow-client.mjs';
 import {createWork391Auth} from './work391/dev-auth-rest.mjs';
 import {createWork391DevController} from './work391/dev-controller.mjs';
-import {WORK391_SUPABASE_ORIGIN} from './work391/dev-public-config.mjs';
+import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './work391/dev-public-config.mjs';
 
 const supabase=createWork391Auth();
 // Disabled unless the existing DEV project has an explicitly approved
@@ -12,7 +12,7 @@ const client=createWork376Client({supabase,phoneOtpEnabled:WORK396_PHONE_OTP_CON
 const dev=createWork391DevController({workflow:client,auth:supabase.auth});
 const $=id=>document.getElementById(id);
 const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-let selected=null,account=null;
+let selected=null,account=null,signupReady=false;
 let evidenceAttempt=null,repairAttempt=null;
 let viewRevision=0,detailRequest=0;
 let lastOtpRequest=0,otpRequestedFor=null;
@@ -256,12 +256,25 @@ async function health(){
  });
 }
 $('health-button').addEventListener('click',health);
+async function checkSignupReadiness(){
+ const form=$('signup-form'),fields=$('dev-signup-fields');
+ signupReady=false;fields.disabled=true;form.setAttribute('aria-disabled','true');
+ try{
+  const r=await fetch(WORK391_SUPABASE_ORIGIN+'/auth/v1/settings',{headers:{apikey:WORK391_PUBLISHABLE_KEY},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)});
+  const s=await r.json();
+  if(r.status!==200||s.disable_signup!==false||s.external?.email!==true||s.mailer_autoconfirm!==false)throw Error('DEV_SIGNUP_NOT_READY');
+  signupReady=true;fields.disabled=false;form.setAttribute('aria-disabled','false');
+  status('dev-signup-state','DEV 이메일 가입 가능 · 인증메일 확인 후 로그인하세요.');
+ }catch{status('dev-signup-state','DEV 이메일 인증 구성 확인 불가 · 회원가입 잠금');}
+}
 $('signup-form').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;const data=new FormData(form);
+ if(!signupReady||!form.reportValidity()||data.get('devOnly')===null){status('auth-message','DEV 시험 이용에 동의하고 이메일 인증 가능 상태를 확인하세요.');return;}
  clearPrivateUI();
  await guarded('signup-form',async()=>{
   const reply=await dev.signUp({email:String(data.get('email')),password:String(data.get('password'))});
   form.elements.password.value='';
+  if(reply.email_confirmation_required!==true){await dev.logout();clearPrivateUI();status('auth-message','이메일 인증 필수 정책과 응답이 일치하지 않아 가입 세션을 종료했습니다.');return;}
   status('auth-message',reply.email_confirmation_required
    ?'회원가입 요청 처리됨 · 인증메일 확인 후 로그인하세요.':'회원가입 계정 생성됨 · 이메일 및 휴대전화 상태 확인이 필요합니다.');
  });
@@ -449,3 +462,4 @@ $('repair-complete-form').addEventListener('submit',e=>{
 });
 $('intake-submit').disabled=true;
 health().catch(()=>status('health-message','DEV API 접속 상태 확인 불가'));
+checkSignupReadiness();

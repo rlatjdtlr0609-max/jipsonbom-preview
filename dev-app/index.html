@@ -16,12 +16,12 @@
 <button type="button" id="health-button" class="outline">개발 API 상태 확인</button></div>
 </div></header>
 <main class="wrap">
-<div class="notice"><b>안전 안내</b> 새 계정 생성은 보안 검증 전까지 비활성화했습니다. 기존 DEV 승인 계정으로만 시험하세요. 이 화면에서는 실제 서비스 접수·결제 운영을 시작하지 않습니다. 휴대전화 SMS 인증, 사진·영상 업로드, 실제 PG·현금성 캐시는 비활성입니다.</div>
+<div class="notice"><b>안전 안내</b> 회원가입은 DEV 이메일 인증을 통해 시험용으로만 진행합니다. 실제 개인정보·고객 정보는 입력하지 마세요. 이 화면에서는 실제 서비스 접수·결제 운영을 시작하지 않습니다. 휴대전화 SMS 인증, 사진·영상 업로드, 실제 PG·현금성 캐시는 비활성입니다.</div>
 <section class="panel" aria-labelledby="auth-title"><h2 id="auth-title">1. 회원가입 · 로그인</h2>
 <div class="two">
-<form id="signup-form" aria-disabled="true"><fieldset disabled><h3>회원가입</h3><label>시험 계정 이메일<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<form id="signup-form" aria-disabled="true"><fieldset id="dev-signup-fields" disabled><h3>DEV 회원가입</h3><label>시험 계정 이메일<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
 <label>비밀번호<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
-<button type="submit">시험 가입 비활성화</button></fieldset></form>
+<label class="check"><input name="devOnly" type="checkbox" required> DEV 시험 계정임을 확인합니다.</label><button id="dev-signup-submit" type="submit">회원가입 (DEV 이메일 인증)</button></fieldset><p id="dev-signup-state" class="message" role="status" aria-live="polite">가입 가능 여부 확인 중</p></form>
 <form id="login-form"><h3>로그인</h3><label>이메일<input name="email" type="email" autocomplete="email" required></label>
 <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
 <button type="submit">로그인</button></form></div>
