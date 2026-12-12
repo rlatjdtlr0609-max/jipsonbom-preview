@@ -1,5 +1,5 @@
 // WORK376: browser-side GitHub/Supabase DEV business API.
-import {registerMember,signInMember,requestPhoneVerification,confirmPhoneVerification} from './auth-client.mjs';
+import {registerMember,signInMember,requestPhoneVerification,confirmPhoneVerification} from './auth-client.mjs?v=work407';
 const endpoint='https://ohwkywomdqgcnptsnhwk.supabase.co/functions/v1/jsb-dev-app-preview/api';
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cmds=new Set(['claim','submit_quote','accept_quote','reject_quote',
