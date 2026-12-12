@@ -1,5 +1,5 @@
-import {createWork376Client} from './work376/workflow-client.mjs?v=work404';
-import {createWork391Auth} from './work391/dev-auth-rest.mjs';
+import {createWork376Client} from './work376/workflow-client.mjs?v=work407';
+import {createWork391Auth} from './work391/dev-auth-rest.mjs?v=work407';
 import {createWork391DevController} from './work391/dev-controller.mjs';
 import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './work391/dev-public-config.mjs';
 
@@ -65,6 +65,8 @@ const humanError=e=>{
   ACCESS_DENIED:'해당 계정에는 이 작업을 수행할 권한이 없습니다.',
   CONFLICT:'작업상태 또는 예약시간이 변경됐습니다. 재조회 후 요청하세요.',
   EMAIL_INVALID:'이메일을 확인하세요.',
+  SIGNUP_EMAIL_NOT_ALLOWED:'현재 DEV 인증메일 발송 대상 제한이 있습니다. 승인된 시험 주소 또는 운영 메일 발송 설정이 필요합니다.',
+  SIGNUP_EMAIL_RATE_LIMITED:'인증메일 발송 한도에 도달했습니다. 반복 신청하지 말고 발송 설정을 확인하세요.',
   SIGNUP_REJECTED:'회원가입이 거절되었습니다. 인증메일 설정을 확인하세요.',
   LOGIN_FAILED:'입력한 이메일과 비밀번호로 로그인할 수 없습니다. 집손봄 개발계정에 등록한 비밀번호를 확인하세요.',
   LOGIN_RATE_LIMITED:'로그인 시도가 일시 제한됐습니다. 잠시 후 다시 시도하세요.',
