@@ -5,7 +5,7 @@ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cmds=new Set(['claim','submit_quote','accept_quote','reject_quote',
  'propose_slot','accept_slot','cancel']);
 const repairs=new Set(['depart','arrive','start','check','worker_done','labor_offer',
- 'labor_agree','customer_confirm','visit_exception']);
+ 'labor_agree','customer_confirm','visit_exception','payment_report']);
 const ensureId=(id)=>{if(typeof id!=='string'||!uuid.test(id))throw Error('INVALID_IDENTIFIER');return id;};
 const hexKey=crypto=>{const a=new Uint8Array(32);crypto.getRandomValues(a);
  return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');};
