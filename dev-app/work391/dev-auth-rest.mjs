@@ -3,8 +3,9 @@
 // Session data stays in memory.
 import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './dev-public-config.mjs';
 
-import {confirmedMobileMatches} from '../work376/auth-client.mjs';
+import {confirmedMobileMatches} from '../work376/auth-client.mjs?v=work407';
 
+const WORK407_CONFIRM_EMAIL='https://rlatjdtlr0609-max.github.io/jipsonbom-preview/confirm-email.html';
 const wait=()=>AbortSignal.timeout(12000);
 const validJwt=t=>typeof t==='string'&&/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(t);
 const validRefresh=t=>typeof t==='string'&&t.length>=12&&t.length<=4096;
@@ -43,7 +44,9 @@ export function createWork391Auth({
     const code=data?.error_code??data?.code;
     const credentialRejection=path==='/token?grant_type=password' &&
      [400,401,403,422].includes(resp.status) && code==='invalid_credentials';
-    return {data:null,error:credentialRejection?{code:'invalid_credentials'}:asError(),status:resp.status};
+    const signup=path.startsWith('/signup?')&&method==='POST';
+    const signupCode=signup&&(['email_address_not_authorized','over_email_send_rate_limit','email_rate_limit_exceeded','over_request_rate_limit'].includes(code)?code:resp.status===429?'over_email_send_rate_limit':null);
+    return {data:null,error:credentialRejection?{code:'invalid_credentials'}:signupCode?{code:signupCode}:asError(),status:resp.status};
    }
    return {data,error:null,status:resp.status};
   }catch{
@@ -56,13 +59,14 @@ export function createWork391Auth({
    clear();
    const attempt=revision;
    // Email confirmation may be triggered ONLY by the explicit browser form.
-   const res=await request('/signup',{method:'POST',payload:{email,password}});
+   const res=await request('/signup?redirect_to='+encodeURIComponent(WORK407_CONFIRM_EMAIL),{method:'POST',payload:{email,password}});
    // GoTrue returns a bare User while email confirmation is pending, or a
    // flat token response on immediate login. Keep SDK-shaped fixtures compatible.
    const data=res.data;
    const user=data?.user??data;
-   if(revision!==attempt||res.error||!validUser(user))
-    return {data:null,error:asError()};
+   if(revision!==attempt)return {data:null,error:asError()};
+   if(res.error)return {data:null,error:res.error};
+   if(!validUser(user))return {data:null,error:asError()};
    const issued=data.session??(Object.hasOwn(data,'access_token')?data:null);
    const newSession=issued?sessionOf(issued):null;
    if(issued && (!newSession||newSession.user.id!==user.id))return {data:null,error:asError()};
