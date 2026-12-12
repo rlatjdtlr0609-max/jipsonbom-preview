@@ -1,4 +1,4 @@
-import {createWork376Client} from './work376/workflow-client.mjs';
+import {createWork376Client} from './work376/workflow-client.mjs?v=work404';
 import {createWork391Auth} from './work391/dev-auth-rest.mjs';
 import {createWork391DevController} from './work391/dev-controller.mjs';
 import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './work391/dev-public-config.mjs';
@@ -54,6 +54,12 @@ const humanError=e=>{
   BOOKING_POLICY_PENDING:'예약·가상캐시 보류 정책 검증이 완료되지 않았습니다.',
   QUOTE_UNAVAILABLE:'견적의 유효기간이 지났거나 승인할 수 없는 상태입니다.',
   WORKER_INELIGIBLE:'관리자 승인과 활동지역 조건을 충족한 기사만 진행할 수 있습니다.',
+  PHOTO_NOT_READY:'승인된 사진 검역 서버 및 정책 연결이 필요합니다.',
+  INVALID_PAYMENT_REPORT:'신고 UUID·금액·방식·실제 발생 일시를 확인하세요.',
+  INVALID_PHOTO_INPUT:'예약, 증빙 UUID와 검토 내용을 확인하세요.',
+  INVALID_PHOTO_FILE:'8MB 이하 JPEG 또는 PNG 파일을 선택하세요.',
+  PHOTO_REQUEST_FAILED:'사진 서버 처리 결과를 확인할 수 없습니다.',
+  PHOTO_SCANNER_OR_POLICY_NOT_READY:'실제 사진 서비스가 잠겨 있습니다.',
   DEV_EVIDENCE_SCOPE_DENIED:'승인된 DEV 시험 예약 및 등록·검토 계정에서만 사용할 수 있습니다.',
   INVALID_DEV_EVIDENCE:'합성 증빙 입력값을 확인하세요.',
   ACCESS_DENIED:'해당 계정에는 이 작업을 수행할 권한이 없습니다.',
@@ -121,7 +127,7 @@ async function guarded(id,fn,before='처리 중'){
   if(['WORK391_LOGIN_REQUIRED','WORK391_IDENTITY_MISMATCH',
       'WORK392_SESSION_CHANGED','LOGIN_REQUIRED'].includes(e?.message))clearPrivateUI();
   const message=humanError(e);
-  const target=id==='repair-complete-form'?'repair-complete-message':id==='virtual-cash-read'?'virtual-cash-message':id==='dev-evidence-form'?'dev-evidence-message':id.startsWith('phone-otp-')?'phone-otp-message':
+  const target=id.startsWith('payment-read-')?'payment-report-message':id==='real-photo-form'?'real-photo-message':id==='repair-complete-form'?'repair-complete-message':id==='virtual-cash-read'?'virtual-cash-message':id==='dev-evidence-form'?'dev-evidence-message':id.startsWith('phone-otp-')?'phone-otp-message':
    id==='health-button'?'health-message':
    id.includes('intake')?'intake-message':
    id.includes('login')||id.includes('signup')||id.includes('logout')||id.includes('profile')?'auth-message':
@@ -139,9 +145,11 @@ async function guarded(id,fn,before='처리 중'){
 function clearPrivateUI(){
  viewRevision++;detailRequest++;
  evidenceAttempt=null;repairAttempt=null;
+ if(typeof clearPhotoView==='function')clearPhotoView();
  $('repair-complete-form')?.reset();
  $('virtual-cash-facts')?.replaceChildren();
  if($('virtual-cash-message'))status('virtual-cash-message','승인된 기사 시험계정으로 로그인 후 조회하세요.');
+ if($('payment-report-message'))status('payment-report-message','예약 선택 후 신고 요약을 조회하세요.');
  if($('repair-complete-message'))status('repair-complete-message','시험 계정 로그인 후 사용하세요.');
  $('dev-evidence-form')?.reset();
  if($('dev-evidence-message'))status('dev-evidence-message','시험 계정 로그인 후 사용하세요.');
@@ -399,7 +407,7 @@ async function listBookings(role){
    ' · '+(x.slot_start??'')+' ~ '+(x.slot_end??'')+' · 버전 '+(x.version??'미확인'),()=>{
    if(!validId.test(x.booking_id)||!Number.isInteger(x.version))return;
    for(const id of ['dev-evidence-form','repair-complete-form']){const f=$(id); f.elements.booking.value=x.booking_id;f.elements.version.value=String(x.version);}
-   evidenceAttempt=null;repairAttempt=null;
+   evidenceAttempt=null;repairAttempt=null;photoAttempt=null;clearPhotoView();photoForm.elements.booking.value=x.booking_id;
   });
  status('workflow-message',role+' 예약 목록 읽기 전용 조회 완료 · 실제 예약확정은 서버 결과로만 판단');
 }
@@ -451,6 +459,11 @@ $('repair-complete-form').addEventListener('submit',e=>{
    const visit_krw=String(d.get('visit')),work_krw=String(d.get('work')),discount_krw=String(d.get('discount')),reference=String(d.get('reference')).trim();
    if(!/^[0-9]{1,12}$/.test(visit_krw)||!/^[1-9][0-9]{0,11}$/.test(work_krw)||!/^[0-9]{1,12}$/.test(discount_krw)||!reference||reference.length>250)throw Error('INVALID_REPAIR_COMMAND');
    data={visit_krw,work_krw,discount_krw,reference};
+  }else if(op==='payment_report'){
+   const report_key=String(d.get('reportKey')||'').trim(),amount_krw=String(d.get('paidAmount')||'').trim(),method=String(d.get('paidMethod')||''),reference=String(d.get('paidReference')||'').trim(),date=new Date(String(d.get('paidAt')||''));
+   if(!validId.test(report_key)||!/^(0|[1-9][0-9]{0,11})$/.test(amount_krw)||!['CASH','TRANSFER','OTHER','UNPAID'].includes(method)||(amount_krw==='0')!==(method==='UNPAID')||!reference||reference.length>250||!Number.isFinite(date.getTime()))throw Error('INVALID_PAYMENT_REPORT');
+   if(!window.confirm('실제 송금·카드승인 없이 DEV 직접 결제 신고 기록만 남깁니다. 진행하시겠습니까?'))return;
+   data={report_key,amount_krw,method,reference,occurred_at:date.toISOString()};
   }else if(!['depart','arrive','start','worker_done'].includes(op))throw Error('INVALID_REPAIR_COMMAND');
   const sig=JSON.stringify([account,id,v,op,data]);
   if(!repairAttempt||repairAttempt.sig!==sig)repairAttempt={sig,command:client.prepareRepairCommand(id,op,v,data)};
@@ -463,3 +476,74 @@ $('repair-complete-form').addEventListener('submit',e=>{
 $('intake-submit').disabled=true;
 health().catch(()=>status('health-message','DEV API 접속 상태 확인 불가'));
 checkSignupReadiness();
+
+// WORK404 real photo workflow. All files go through the existing private WORK11 server.
+// Readiness never opens a synthetic or unconfigured scanner path.
+const realPhotoEndpoint=WORK391_SUPABASE_ORIGIN+'/functions/v1/jsb-work404-photo';
+let realPhotoReady=false,photoAttempt=null;
+const photoForm=$('real-photo-form');
+function clearPhotoView(){photoAttempt=null;photoForm.reset();$('real-photo-list').replaceChildren();$('real-photo-message').textContent='로그인 및 실제 검역 서비스 준비가 필요합니다.';}
+function photoText(value){$('real-photo-message').textContent=value;}
+async function photoReadiness(){
+ realPhotoReady=false;$('real-photo-fields').disabled=true;
+ try{
+  const r=await fetch(realPhotoEndpoint+'/readiness',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+  const d=await r.json();if(r.status!==200||d.ready!==true)throw Error('PHOTO_NOT_READY');
+  realPhotoReady=true;$('real-photo-fields').disabled=false;
+  status('real-photo-state','비공개 사진 검역 서비스 연결 확인 · 로그인 후 이용');
+ }catch{status('real-photo-state','실제 사진 업로드 잠금 · 승인된 검역 서버 및 파일 정책 연결 필요');}
+}
+$('real-photo-readiness').addEventListener('click',photoReadiness);
+photoForm.addEventListener('submit',e=>{
+ e.preventDefault();guarded('real-photo-form',async()=>{
+  if(!realPhotoReady)throw Error('PHOTO_NOT_READY');if(!account)throw Error('LOGIN_REQUIRED');
+  const stamp=viewRevision,d=new FormData(photoForm),booking=String(d.get('booking')||'').trim(),phase=String(d.get('phase')),op=String(d.get('action')),fileId=String(d.get('fileId')||'').trim();
+  if(!validId.test(booking)||!['BEFORE','AFTER'].includes(phase)||!['upload','list','file','review-file','review'].includes(op))throw Error('INVALID_PHOTO_INPUT');
+  if(['file','review-file','review'].includes(op)&&!validId.test(fileId))throw Error('INVALID_PHOTO_INPUT');
+  const {data,error}=await supabase.auth.getSession();stableView(stamp);if(error||typeof data?.session?.access_token!=='string')throw Error('LOGIN_REQUIRED');
+  let method='GET',body,headers={authorization:'Bearer '+data.session.access_token};
+  const path='/photo/'+phase+'/'+booking+'/'+op+(['file','review-file','review'].includes(op)?'/'+fileId:'');
+  if(op==='upload'){
+   const file=photoForm.elements.photo.files?.[0],ext=file?.name.split('.').pop().toLowerCase();
+   if(!file||file.size<1||file.size>8*1024*1024||!({'image/jpeg':['jpg','jpeg'],'image/png':['png']}[file.type]?.includes(ext)))throw Error('INVALID_PHOTO_FILE');
+   if(!photoAttempt||photoAttempt.file!==file||photoAttempt.booking!==booking||photoAttempt.phase!==phase)photoAttempt={file,booking,phase,key:crypto.randomUUID()};
+   method='POST';body=file;Object.assign(headers,{'content-type':file.type,'x-file-extension':ext,'idempotency-key':photoAttempt.key});
+  }else if(op==='review'){
+   const decision=String(d.get('decision')),reference=String(d.get('reference')||'').trim();
+   if(!['VERIFIED','REJECTED'].includes(decision)||!reference||reference.length>300)throw Error('INVALID_PHOTO_INPUT');
+   if(!window.confirm('실제 사진 내용을 독립적으로 확인했고 검토 결과를 기록하시겠습니까?'))return;
+   method='POST';body=JSON.stringify({decision,reference});headers['content-type']='application/json';
+  }
+  photoText(op==='upload'?'전송 및 악성코드·파일 구조 검역 중':'서버 확인 중');
+  const r=await fetch(realPhotoEndpoint+path,{method,headers,...(body?{body}:{}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(135000)});
+  stableView(stamp);if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(j.error||'PHOTO_REQUEST_FAILED');}
+  if(op==='file'||op==='review-file'){
+   const b=await r.blob();stableView(stamp);if(!['image/jpeg','image/png'].includes(b.type)||b.size<1||b.size>8*1024*1024)throw Error('PHOTO_REQUEST_FAILED');
+   const a=document.createElement('a'),href=URL.createObjectURL(b);a.href=href;a.download='evidence.'+(b.type==='image/png'?'png':'jpg');a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);photoText('권한 확인된 사진 파일 다운로드 완료');return;
+  }
+  const j=await r.json();stableView(stamp);
+  if(op==='list'){
+   if(!Array.isArray(j)||j.length>50)throw Error('PHOTO_REQUEST_FAILED');
+   const list=$('real-photo-list');list.replaceChildren();for(const item of j){if(!validId.test(item.id||''))continue;const li=document.createElement('li');li.textContent=item.id+' · '+String(item.state||'');list.append(li);}
+   photoText('서버의 사진 등록 목록 조회 완료');return;
+  }
+  if(op==='upload'){
+   if(!validId.test(j.id||'')||!['ACCEPTED','QUARANTINED','REJECTED','VALIDATING','UPLOADED_PENDING'].includes(j.state))throw Error('PHOTO_REQUEST_FAILED');
+   photoForm.elements.fileId.value=j.id;
+   photoText('서버 검역 결과: '+j.state+' · '+j.id+(j.state==='ACCEPTED'?' · 독립 검토 대기':' · 완료 증빙 미인정'));return;
+  }
+  if(j.file_id!==fileId||!['VERIFIED','REJECTED'].includes(j.decision))throw Error('PHOTO_REQUEST_FAILED');
+  photoText('독립 검토 서버 기록: '+j.decision+' · '+j.file_id+' · 예약 상세 동기화 후 다음 단계 진행');
+ });
+});
+photoReadiness();
+
+$('payment-new-key').addEventListener('click',()=>{if(!account)return;const f=$('repair-complete-form');if(!f.elements.reportKey.value||window.confirm('신고 UUID를 새로 생성합니까? 양측은 동일한 신고 UUID를 사용해야 합니다.'))f.elements.reportKey.value=crypto.randomUUID();});
+async function readPayment(role){
+ const stamp=viewRevision;if(!account)throw Error('LOGIN_REQUIRED');const id=$('repair-complete-form').elements.booking.value.trim();if(!validId.test(id))throw Error('INVALID_IDENTIFIER');
+ const r=await client.bookingDetails(role,id);stableView(stamp);if(r?.booking?.booking_id!==id||!r.direct_payment)throw Error('WORKFLOW_API_FAILED');
+ const p=r.direct_payment;status('payment-report-message','서버 신고 상태 '+p.status+' · 고객 신고 '+(p.customer_reported_krw??'없음')+'원 · 기사 신고 '+(p.worker_reported_krw??'없음')+'원 · '+(p.reported_amount_disputed?'불일치 검토 필요':'신고 기록 (실제 결제 아님)'));
+ if(Number.isInteger(r.booking.version))$('repair-complete-form').elements.version.value=String(r.booking.version);
+}
+$('payment-read-customer').addEventListener('click',()=>guarded('payment-read-customer',()=>readPayment('customer')));
+$('payment-read-worker').addEventListener('click',()=>guarded('payment-read-worker',()=>readPayment('worker')));
