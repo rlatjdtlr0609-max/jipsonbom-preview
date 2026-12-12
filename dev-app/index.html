@@ -95,5 +95,14 @@
 <label>증빙 UUID (검토 시)<input name="evidence" autocomplete="off"></label>
 <button type="submit">DEV 증빙 처리</button></form>
 <p id="dev-evidence-message" class="message" role="status" aria-live="polite">시험 예약으로 로그인하고 서버에서 조회된 UUID·버전을 입력하세요.</p></section>
+<section class="panel" aria-labelledby="payment-title"><h2 id="payment-title">5. 결제 · 가상캐시 정산 (DEV 전용)</h2>
+<p class="helper">실제 고객 결제·카드결제·현금 충전은 차단되어 있습니다. 기사 가상 이용료는 승인된 공식단가의 10%이며 예약에서 보류하고 수리 정상완료 시 서버에서 한 번만 차감합니다.</p>
+<div class="actions"><button type="button" id="virtual-cash-read" class="outline">기사 가상캐시 조회</button></div><dl id="virtual-cash-facts" class="facts"></dl><p id="virtual-cash-message" class="message" role="status" aria-live="polite">승인된 기사 시험계정으로 로그인 후 조회하세요.</p>
+<form id="repair-complete-form"><h3>수리 진행 · 완료 확인</h3><p class="helper">위 예약 목록에서 선택하거나 서버의 예약 UUID와 최신 버전을 사용하세요. 기존 기사·고객 권한, 사진 검토, 체크리스트, 최종금액 동의 검사를 서버가 그대로 적용합니다.</p>
+<div class="two"><label>예약 UUID<input name="booking" required autocomplete="off"></label><label>예약 버전<input name="version" type="number" min="0" step="1" required></label></div>
+<label>처리 단계<select name="operation"><option value="depart">기사 출발</option><option value="arrive">기사 도착</option><option value="start">수리 시작</option><option value="check">체크리스트 확인</option><option value="labor_offer">기사 최종 수리비 제안</option><option value="labor_agree">고객 최종 수리비 동의</option><option value="worker_done">기사 수리 완료</option><option value="customer_confirm">고객 완료 승인 · 가상캐시 정산</option></select></label>
+<details><summary>체크리스트 · 최종금액 입력 (해당 처리에만 사용)</summary><label>체크리스트 항목<input name="item" maxlength="120"></label><label class="check"><input type="checkbox" name="passed"> 체크리스트 통과</label>
+<div class="two"><label>출장비(원)<input name="visit" inputmode="numeric" pattern="[0-9]{1,12}" value="0"></label><label>작업비(원)<input name="work" inputmode="numeric" pattern="[0-9]{1,12}"></label><label>할인(원)<input name="discount" inputmode="numeric" pattern="[0-9]{1,12}" value="0"></label><label>산정 근거<input name="reference" maxlength="250"></label></div></details>
+<button type="submit">선택한 DEV 단계 처리</button></form><p id="repair-complete-message" class="message" role="status" aria-live="polite">실제 결제가 아닌 승인된 시험 예약에서만 사용하세요.</p></section>
 <footer>집손봄 집손봄 개발 기능검증 · 기존 Supabase DEV 연동 · 일반 고객용 운영 사이트가 아닙니다</footer>
 </main></body></html>

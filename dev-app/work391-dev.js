@@ -13,7 +13,7 @@ const dev=createWork391DevController({workflow:client,auth:supabase.auth});
 const $=id=>document.getElementById(id);
 const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let selected=null,account=null;
-let evidenceAttempt=null;
+let evidenceAttempt=null,repairAttempt=null;
 let viewRevision=0,detailRequest=0;
 let lastOtpRequest=0,otpRequestedFor=null;
 const stableView=stamp=>{if(stamp!==viewRevision)throw Error('WORK394_VIEW_CHANGED');};
@@ -121,7 +121,7 @@ async function guarded(id,fn,before='처리 중'){
   if(['WORK391_LOGIN_REQUIRED','WORK391_IDENTITY_MISMATCH',
       'WORK392_SESSION_CHANGED','LOGIN_REQUIRED'].includes(e?.message))clearPrivateUI();
   const message=humanError(e);
-  const target=id==='dev-evidence-form'?'dev-evidence-message':id.startsWith('phone-otp-')?'phone-otp-message':
+  const target=id==='repair-complete-form'?'repair-complete-message':id==='virtual-cash-read'?'virtual-cash-message':id==='dev-evidence-form'?'dev-evidence-message':id.startsWith('phone-otp-')?'phone-otp-message':
    id==='health-button'?'health-message':
    id.includes('intake')?'intake-message':
    id.includes('login')||id.includes('signup')||id.includes('logout')||id.includes('profile')?'auth-message':
@@ -138,7 +138,11 @@ async function guarded(id,fn,before='처리 중'){
 }
 function clearPrivateUI(){
  viewRevision++;detailRequest++;
- evidenceAttempt=null;
+ evidenceAttempt=null;repairAttempt=null;
+ $('repair-complete-form')?.reset();
+ $('virtual-cash-facts')?.replaceChildren();
+ if($('virtual-cash-message'))status('virtual-cash-message','승인된 기사 시험계정으로 로그인 후 조회하세요.');
+ if($('repair-complete-message'))status('repair-complete-message','시험 계정 로그인 후 사용하세요.');
  $('dev-evidence-form')?.reset();
  if($('dev-evidence-message'))status('dev-evidence-message','시험 계정 로그인 후 사용하세요.');
  lastOtpRequest=0;otpRequestedFor=null;
@@ -379,7 +383,11 @@ async function listBookings(role){
  if(!list.length)record(root,'해당 역할에서 조회되는 예약 없음');
  for(const x of list)
   record(root,role+' 예약 '+x.booking_id+' · '+(x.visit_status??'')+
-   ' · '+(x.slot_start??'')+' ~ '+(x.slot_end??''));
+   ' · '+(x.slot_start??'')+' ~ '+(x.slot_end??'')+' · 버전 '+(x.version??'미확인'),()=>{
+   if(!validId.test(x.booking_id)||!Number.isInteger(x.version))return;
+   for(const id of ['dev-evidence-form','repair-complete-form']){const f=$(id); f.elements.booking.value=x.booking_id;f.elements.version.value=String(x.version);}
+   evidenceAttempt=null;repairAttempt=null;
+  });
  status('workflow-message',role+' 예약 목록 읽기 전용 조회 완료 · 실제 예약확정은 서버 결과로만 판단');
 }
 $('load-customer-bookings').addEventListener('click',()=>guarded('load-customer-bookings',()=>listBookings('customer')));
@@ -402,6 +410,41 @@ $('dev-evidence-form').addEventListener('submit',e=>{
      !Number.isInteger(result.version)||result.version<=v)throw Error('WORKFLOW_API_FAILED');
   f.elements.version.value=String(result.version); f.elements.evidence.value=result.evidence_id;
   status('dev-evidence-message','서버 기록 확인 · 합성 증빙 '+result.evidence_id+' · 버전 '+result.version+(reg?' · 검토 대기':' · 검토 '+result.decision));
+ });
+});
+$('virtual-cash-read').addEventListener('click',()=>guarded('virtual-cash-read',async()=>{
+ const stamp=viewRevision;if(!account)throw Error('LOGIN_REQUIRED');
+ const d=await client.myVirtualCash();stableView(stamp);const c=d?.worker_cash;
+ if(d?.virtual_only!==true||c?.mode!=='DEV_VIRTUAL'||c.cash_sales_enabled!==false||c.real_pg_enabled!==false)throw Error('WORKFLOW_API_FAILED');
+ if(c.configured!==true){$('virtual-cash-facts').replaceChildren();status('virtual-cash-message','이 기사 계정에 승인된 DEV 가상캐시가 설정되지 않았습니다.');return;}
+ const money=n=>((typeof n==='number'&&Number.isSafeInteger(n)&&n>=0)||(typeof n==='string'&&/^[0-9]{1,15}$/.test(n)))?String(n)+'원':'미확인';
+ facts('virtual-cash-facts',[['가상 잔액',money(c.balance_krw)],['보류 금액',money(c.reserved_krw)],['사용 가능',money(c.spendable_krw)],['실결제','차단']]);
+ status('virtual-cash-message','실제 DEV 서버의 기사 가상캐시 조회 완료');
+}));
+$('repair-complete-form').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.currentTarget;const d=new FormData(f);
+ guarded('repair-complete-form',async()=>{
+  const stamp=viewRevision;if(!account)throw Error('LOGIN_REQUIRED');
+  const id=String(d.get('booking')).trim(),v=Number(d.get('version')),op=String(d.get('operation'));
+  if(!validId.test(id)||!String(d.get('version')).trim()||!Number.isInteger(v)||v<0||v>2147483647)throw Error('INVALID_IDENTIFIER');
+  let data={};
+  if(['customer_confirm','labor_agree'].includes(op)){
+   if(!window.confirm(op==='customer_confirm'?'해당 시험 예약의 수리 완료를 승인합니까? 기존 서버 정책에 따라 가상캐시만 정산됩니다.':'해당 시험 예약의 최종 수리비에 동의합니까? 실제 결제는 발생하지 않습니다.'))return;
+   data={confirmed:true};
+  }else if(op==='check'){
+   const item=String(d.get('item')).trim();if(!item||item.length>120)throw Error('INVALID_REPAIR_COMMAND');
+   data={item,passed:d.get('passed')!==null};
+  }else if(op==='labor_offer'){
+   const visit_krw=String(d.get('visit')),work_krw=String(d.get('work')),discount_krw=String(d.get('discount')),reference=String(d.get('reference')).trim();
+   if(!/^[0-9]{1,12}$/.test(visit_krw)||!/^[1-9][0-9]{0,11}$/.test(work_krw)||!/^[0-9]{1,12}$/.test(discount_krw)||!reference||reference.length>250)throw Error('INVALID_REPAIR_COMMAND');
+   data={visit_krw,work_krw,discount_krw,reference};
+  }else if(!['depart','arrive','start','worker_done'].includes(op))throw Error('INVALID_REPAIR_COMMAND');
+  const sig=JSON.stringify([account,id,v,op,data]);
+  if(!repairAttempt||repairAttempt.sig!==sig)repairAttempt={sig,command:client.prepareRepairCommand(id,op,v,data)};
+  const result=await repairAttempt.command.submit();stableView(stamp);
+  if(result.accepted!==true||result.booking_id!==id||result.action!==op||!Number.isInteger(result.version)||result.version<=v)throw Error('WORKFLOW_API_FAILED');
+  f.elements.version.value=String(result.version);
+  status('repair-complete-message','서버 처리 확인 · '+result.visit_status+' / '+result.work_status+' · 버전 '+result.version+' · 실제 결제 없음');
  });
 });
 $('intake-submit').disabled=true;
