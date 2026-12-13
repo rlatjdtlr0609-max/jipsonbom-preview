@@ -1,3 +1,7 @@
+import {createDevRpc} from './work413/dev-rpc.mjs';
+import {mountAftercare} from './work413/aftercare.mjs';
+import {mountTechnician} from './work413/technician.mjs';
+import {mountCompany} from './work413/company.mjs';
 import {createWork376Client} from './work376/workflow-client.mjs?v=work407';
 import {createWork391Auth} from './work391/dev-auth-rest.mjs?v=work407';
 import {createWork391DevController} from './work391/dev-controller.mjs';
@@ -13,6 +17,7 @@ const dev=createWork391DevController({workflow:client,auth:supabase.auth});
 const $=id=>document.getElementById(id);
 const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let selected=null,account=null,signupReady=false;
+const work413Resets=[];const resetWork413=()=>work413Resets.forEach(reset=>reset());
 let evidenceAttempt=null,repairAttempt=null;
 let viewRevision=0,detailRequest=0;
 let lastOtpRequest=0,otpRequestedFor=null;
@@ -99,7 +104,7 @@ function record(parent,text,onClick){
 }
 function trustedUUID(){const id=$('job-id').value.trim();if(!validId.test(id))throw Error('JOB_ID_INVALID');return id;}
 function showIdentity(p){
- account=p.account_id;
+ const priorAccount=account;account=p.account_id;if(priorAccount!==account)resetWork413();
  facts('identity-summary',[
   ['계정 UUID',p.account_id],
   ['이메일 인증',p.email_verified?'확인':'미완료'],
@@ -158,7 +163,7 @@ function clearPrivateUI(){
  if($('dev-evidence-message'))status('dev-evidence-message','시험 계정 로그인 후 사용하세요.');
  lastOtpRequest=0;otpRequestedFor=null;
  $('phone-otp-fields').disabled=true;
- selected=null;account=null;
+ selected=null;account=null;resetWork413();
  $('intake-submit').disabled=true;
  $('login-state').dataset.state='signed-out';
  status('login-state','로그인 전 · 시험계정 A/B의 이메일과 비밀번호로 로그인하세요.');
@@ -557,3 +562,6 @@ async function readPayment(role){
 }
 $('payment-read-customer').addEventListener('click',()=>guarded('payment-read-customer',()=>readPayment('customer')));
 $('payment-read-worker').addEventListener('click',()=>guarded('payment-read-worker',()=>readPayment('worker')));
+
+// WORK413 public DEV-only authenticated RPCs, no admin paths.
+if(typeof createDevRpc==="function"){const rpc=createDevRpc({supabase,origin:WORK391_SUPABASE_ORIGIN,publishableKey:WORK391_PUBLISHABLE_KEY,getAccount:()=>account,getEpoch:()=>viewRevision});for(const [id,mount] of [["aftercare-work413",mountAftercare],["technician-work413",mountTechnician],["company-work413",mountCompany]]){const root=$(id);if(root)work413Resets.push(mount({root,rpc,getAccount:()=>account}));}}
