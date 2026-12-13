@@ -9,7 +9,7 @@
  <meta name="referrer" content="no-referrer">
  <title>집손봄 관리자 통합 관제 | 개발 환경</title>
  <link rel="stylesheet" href="./admin.css?v=work161-fixed-1">
- <script defer src="./admin.js?v=work416-totp-opt-in"></script>
+ <script defer src="./admin-work420.js?v=work420"></script>
 <link rel="stylesheet" href="./work240-accessibility.css?v=240-1"><script src="./work240-accessibility.js?v=240-1" defer></script></head>
 <body>
  <header class="topbar">
@@ -47,7 +47,7 @@
      <input id="login-email" type="email" autocomplete="username" inputmode="email" maxlength="254" required placeholder="관리자 이메일">
      <label for="login-password">비밀번호</label>
      <input id="login-password" type="password" autocomplete="current-password" required minlength="1" placeholder="비밀번호">
-     <label for="setup-totp"><input id="setup-totp" type="checkbox"> 실제 관리자 이용을 위한 인증 앱 최초 등록</label>
+     <label for="setup-totp"><input id="setup-totp" type="checkbox"> 실제 관리자 이용을 위한 인증 앱 최초 등록 (QR 없이 수동 설정)</label>
      <button id="login-submit" class="primary-btn" type="submit">관리자 로그인</button>
      <button id="forgot-password" class="plain-btn" type="button">비밀번호 직접 설정·변경</button>
     </form>
@@ -82,11 +82,11 @@
     </form>
     <form id="enroll-form" hidden autocomplete="off">
      <h3>인증 앱 최초 등록</h3>
-     <p>등록된 인증 앱이 없습니다. Google Authenticator 등 인증 앱으로 QR을 등록하세요. 앱 등록과 관리자 권한 부여는 별개입니다.</p>
-     <button id="enroll-start" class="primary-btn" type="button">인증 앱 QR 생성</button>
-     <div id="enroll-qr-wrap" hidden>
-      <img id="enroll-qr" class="mfa-qr" alt="현재 계정의 TOTP 등록용 QR">
-      <p class="enroll-warning">QR에는 인증 비밀정보가 포함됩니다. 화면을 다른 사람과 공유하지 마세요.</p>
+     <p>등록된 인증 앱이 없습니다. 인증 앱에서 계정 추가 → 설정키 입력을 선택하여 직접 등록하세요. 계정 이름은 집손봄 관리자, 방식은 시간 기반입니다. 관리자 권한과는 별개입니다.</p>
+     <button id="enroll-start" class="primary-btn" type="button">수동 등록용 설정키 발급</button>
+     <div id="enroll-secret-wrap" hidden>
+      <p>등록 설정키 (본인에게만 표시)</p><p><code id="enroll-secret"></code></p>
+      <p class="enroll-warning">설정키는 비밀번호와 같은 비밀정보입니다. 채팅이나 다른 사람에게 공유하지 마세요.</p>
       <label for="enroll-code">인증 앱의 6자리 번호</label>
       <input id="enroll-code" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required placeholder="000000">
       <button id="enroll-verify" class="primary-btn" type="submit">등록 확인</button>
