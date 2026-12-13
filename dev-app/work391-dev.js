@@ -149,6 +149,7 @@ function clearPrivateUI(){
  evidenceAttempt=null;repairAttempt=null;
  if(typeof clearPhotoView==='function')clearPhotoView();
  $('repair-complete-form')?.reset();
+ $('cancel-form')?.reset();
  $('virtual-cash-facts')?.replaceChildren();
  if($('virtual-cash-message'))status('virtual-cash-message','승인된 기사 시험계정으로 로그인 후 조회하세요.');
  if($('payment-report-message'))status('payment-report-message','예약 선택 후 신고 요약을 조회하세요.');
@@ -367,6 +368,8 @@ $('quote-form').addEventListener('submit',e=>{
  guarded('quote-form',()=>act('submit_quote',{amount_krw:amount,duration_minutes:duration}));
 });
 $('quote-accept').addEventListener('click',()=>guarded('quote-accept',()=>act('accept_quote')));
+$('quote-reject').addEventListener('click',()=>guarded('quote-reject',async()=>{if(!account)throw Error('LOGIN_REQUIRED');if(!window.confirm('선택한 DEV 견적을 거절합니까?'))return;await act('reject_quote');}));
+$('cancel-form').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);guarded('cancel-form',async()=>{if(!account)throw Error('LOGIN_REQUIRED');const reason=String(d.get('reason')||'').trim();if(!reason||reason.length>500)throw Error('REASON_REQUIRED');if(!window.confirm('선택한 DEV 작업을 취소합니까? 실제 결제는 발생하지 않습니다.'))return;await act('cancel',{reason});});});
 $('slot-form').addEventListener('submit',e=>{
  e.preventDefault();const form=e.currentTarget,d=new FormData(form);
  const start=new Date(String(d.get('start'))),end=new Date(String(d.get('end')));
@@ -461,6 +464,11 @@ $('repair-complete-form').addEventListener('submit',e=>{
    const visit_krw=String(d.get('visit')),work_krw=String(d.get('work')),discount_krw=String(d.get('discount')),reference=String(d.get('reference')).trim();
    if(!/^[0-9]{1,12}$/.test(visit_krw)||!/^[1-9][0-9]{0,11}$/.test(work_krw)||!/^[0-9]{1,12}$/.test(discount_krw)||!reference||reference.length>250)throw Error('INVALID_REPAIR_COMMAND');
    data={visit_krw,work_krw,discount_krw,reference};
+  }else if(op==='visit_exception'){
+   const kind=String(d.get('exceptionKind')||''),reason=String(d.get('exceptionReason')||'').trim();
+   if(!['ACCESS_FAILED','CUSTOMER_NO_SHOW','WORKER_UNAVAILABLE','SAFETY_STOPPED','CANCELLED'].includes(kind)||!reason||reason.length>500)throw Error('INVALID_REPAIR_COMMAND');
+   if(!window.confirm('승인된 DEV 예약의 방문 예외 사유를 기록합니까?'))return;
+   data={kind,reason};
   }else if(op==='payment_report'){
    const report_key=String(d.get('reportKey')||'').trim(),amount_krw=String(d.get('paidAmount')||'').trim(),method=String(d.get('paidMethod')||''),reference=String(d.get('paidReference')||'').trim(),date=new Date(String(d.get('paidAt')||''));
    if(!validId.test(report_key)||!/^(0|[1-9][0-9]{0,11})$/.test(amount_krw)||!['CASH','TRANSFER','OTHER','UNPAID'].includes(method)||(amount_krw==='0')!==(method==='UNPAID')||!reference||reference.length>250||!Number.isFinite(date.getTime()))throw Error('INVALID_PAYMENT_REPORT');
