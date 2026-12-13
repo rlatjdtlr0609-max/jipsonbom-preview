@@ -5,9 +5,11 @@ const allowedStates={
  claim:['PUBLISHED'],
  submit_quote:['CLAIMED'],
  accept_quote:['CUSTOMER_APPROVAL_PENDING'],
+ reject_quote:['CUSTOMER_APPROVAL_PENDING'],
  propose_slot:['APPROVAL_PENDING_BOOKING'],
  accept_slot:['APPROVAL_PENDING_BOOKING']
 };
+const customerDecisions=new Set(['accept_quote','reject_quote','accept_slot']);
 const deny=msg=>{throw Error(msg);};
 const isInt=n=>Number.isSafeInteger(n)&&n>=1&&n<=999999999999;
 export function createWork391DevController({workflow,auth}={}){
@@ -103,13 +105,14 @@ export function createWork391DevController({workflow,auth}={}){
   return data;
  };
  const ensureDetails=async(id)=>{const v=await details(id);return v.job;};
- const command=async(id,action,data={})=>{
+ const command=async(id,action,data={},viewedVersion=null)=>{
   if(!UUID.test(id||'')||!Object.hasOwn(allowedStates,action))
    deny('WORKFLOW_ACTION_DENIED');
+  if(customerDecisions.has(action)&&(!Number.isInteger(viewedVersion)||viewedVersion<0))deny('CUSTOMER_VIEW_REQUIRED');
   await verify();
   const payload=JSON.parse(JSON.stringify(data));
   const account=identity.id,stamp=epoch;
-  const signature=account+'|'+id+'|'+action+'|'+JSON.stringify(payload);
+  const signature=JSON.stringify([account,id,action,payload,viewedVersion]);
   // Never interleave two different quote / booking commands under one UI
   // session. Identical double-clicks join one pending request.
   if(commandRunning){
@@ -122,6 +125,7 @@ export function createWork391DevController({workflow,auth}={}){
     const job=await ensureDetails(id);
     if(stamp!==epoch||identity?.id!==account)
      deny('WORK392_SESSION_CHANGED');
+    if(customerDecisions.has(action)&&job.version!==viewedVersion)deny('CUSTOMER_VIEW_STALE');
     if(!allowedStates[action].includes(job.state))
      deny('WORKFLOW_STATE_NOT_READY');
     commandAttempt={signature,version:job.version,

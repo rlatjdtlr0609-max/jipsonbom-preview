@@ -28,3 +28,10 @@
 .login-state{padding:13px 16px;margin:16px 0 10px;border-radius:10px;border:1px solid #d8d4e5;background:#f8f7fb;color:#33304b;font-size:15px;font-weight:750;line-height:1.6}
 .login-state[data-state="authenticated"]{border-color:#c4b2f2;background:#f3efff;color:#452a83}
 .login-state[data-state="failed"]{border-color:#d8c5a9;background:#fff7ee;color:#765024}
+
+/* WORK417: presentation-only customer mode; all server authorization remains unchanged. */
+.customer-view-only{display:none!important}
+html[data-view=customer] .customer-view-only{display:revert!important}
+html[data-view=customer] .full-dev-only{display:none!important}
+html[data-view=customer] nav.customer-view-only{display:flex!important;flex-wrap:wrap;gap:.5rem}
+html[data-view=customer] nav.customer-view-only a{padding:8px 10px;border-radius:8px;text-decoration:none;border:1px solid currentColor}

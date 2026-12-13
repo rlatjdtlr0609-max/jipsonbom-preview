@@ -4,8 +4,18 @@ import {mountTechnician} from './work413/technician.mjs';
 import {mountCompany} from './work413/company.mjs';
 import {createWork376Client} from './work376/workflow-client.mjs?v=work407';
 import {createWork391Auth} from './work391/dev-auth-rest.mjs?v=work407';
-import {createWork391DevController} from './work391/dev-controller.mjs';
+import {createWork391DevController} from './work391/dev-controller.mjs?v=work417';
 import {WORK391_SUPABASE_ORIGIN,WORK391_PUBLISHABLE_KEY} from './work391/dev-public-config.mjs';
+
+// WORK417: display mode only, never a permission grant.
+const customer=new URL(location.href).searchParams.get('view')==='customer';
+if(customer){
+ document.documentElement.dataset.view='customer';
+ const target=location.hash.slice(1);if(/^[a-z0-9-]+$/i.test(target))requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:'start'}));
+ const form=document.getElementById('repair-complete-form');
+ const select=form?.elements.operation;
+ if(select){const keep=new Set(['labor_agree','customer_confirm','payment_report']);for(const o of select.options){o.hidden=!keep.has(o.value);o.disabled=!keep.has(o.value);o.defaultSelected=o.value==='payment_report';}select.value='payment_report';}
+}
 
 const supabase=createWork391Auth();
 // Disabled unless the existing DEV project has an explicitly approved
@@ -19,7 +29,7 @@ const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let selected=null,account=null,signupReady=false;
 const work413Resets=[];const resetWork413=()=>work413Resets.forEach(reset=>reset());
 let evidenceAttempt=null,repairAttempt=null;
-let viewRevision=0,detailRequest=0;
+let viewRevision=0,detailRequest=0,paymentContext=0;
 let lastOtpRequest=0,otpRequestedFor=null;
 const stableView=stamp=>{if(stamp!==viewRevision)throw Error('WORK394_VIEW_CHANGED');};
 const status=(id,txt)=>{$(id).textContent=txt;};
@@ -27,6 +37,8 @@ const humanError=e=>{
  const code=typeof e?.message==='string'&&/^[A-Z0-9_]{3,75}$/.test(e.message)
   ?e.message:'DEV_OPERATION_FAILED';
  return ({
+  CUSTOMER_VIEW_REQUIRED:'본인 접수의 견적 또는 방문 일정을 먼저 조회하세요.',
+  CUSTOMER_VIEW_STALE:'조회 후 작업 내용이 변경되었습니다. 다시 조회하고 확인하세요.',
   WORK391_LOGIN_REQUIRED:'로그인 후 다시 이용하세요.',
   LOGIN_REQUIRED:'로그인 후 다시 이용하세요.',
   WORK391_IDENTITY_MISMATCH:'계정 정보가 일치하지 않습니다. 다시 로그인하세요.',
@@ -112,6 +124,8 @@ function showIdentity(p){
   ['회원 수리접수',p.intake_ready?'DEV 시험 가능':'인증 필요'],
   ['실제 결제','차단']]);
  $('intake-submit').disabled=!p.intake_ready;
+ $('intake-retry').disabled=!p.intake_ready; $('my-intakes').disabled=false;
+ status('intake-message',p.intake_ready?'인증 완료 · 합성 시험정보로 접수할 수 있습니다.':!p.email_verified?'이메일 인증이 완료되어야 합니다.':WORK396_PHONE_OTP_CONFIGURED?'휴대전화 본인확인을 완료하세요.':'휴대전화 문자 인증이 열리지 않아 신규 고객은 여기서 접수할 수 없습니다. 기존 승인 시험계정만 사용할 수 있습니다.');
  // Signed-in account versus phone verification are separate decisions.
  $('login-state').dataset.state='authenticated';
  status('login-state',p.email_verified
@@ -146,11 +160,12 @@ async function guarded(id,fn,before='처리 중'){
   }
   return null;
  }finally{
-  if(button)button.disabled=id==='intake-submit'? !dev.isIntakeReady():was;
+  if(button)button.disabled=['intake-submit','intake-retry'].includes(id)?!dev.isIntakeReady():id==='my-intakes'?!account:was;
  }
 }
 function clearPrivateUI(){
- viewRevision++;detailRequest++;
+ viewRevision++;detailRequest++;paymentContext++;
+ $('payment-booking-list')?.replaceChildren();if($('direct-payment-fields'))$('direct-payment-fields').open=false;
  evidenceAttempt=null;repairAttempt=null;
  if(typeof clearPhotoView==='function')clearPhotoView();
  $('repair-complete-form')?.reset();
@@ -164,7 +179,8 @@ function clearPrivateUI(){
  lastOtpRequest=0;otpRequestedFor=null;
  $('phone-otp-fields').disabled=true;
  selected=null;account=null;resetWork413();
- $('intake-submit').disabled=true;
+ $('intake-submit').disabled=true;$('intake-retry').disabled=true;$('my-intakes').disabled=true;
+ status('intake-message','이메일·휴대전화가 확인된 시험계정으로 로그인 후 접수할 수 있습니다.');
  $('login-state').dataset.state='signed-out';
  status('login-state','로그인 전 · 시험계정 A/B의 이메일과 비밀번호로 로그인하세요.');
  for(const id of ['identity-summary','job-summary','intake-list','booking-list',
@@ -253,7 +269,9 @@ async function loadJob(id){
 }
 async function act(action,data={}){
  const stamp=viewRevision,id=trustedUUID();
- const r=await dev.command(id,action,data);
+ const isDecision=['accept_quote','reject_quote','accept_slot'].includes(action);
+ if(isDecision&&(selected?.job?.id!==id||!Number.isInteger(selected.job.version)))throw Error('CUSTOMER_VIEW_REQUIRED');
+ const r=await dev.command(id,action,data,isDecision?selected.job.version:null);
  stableView(stamp);
  status('workflow-message','서버 명령 확인: '+r.command+' · 버전 '+r.version+' · 상태 '+(r.state??'확인 중'));
  await loadJob(id);
@@ -280,7 +298,7 @@ async function checkSignupReadiness(){
   const s=await r.json();
   if(r.status!==200||s.disable_signup!==false||s.external?.email!==true||s.mailer_autoconfirm!==false)throw Error('DEV_SIGNUP_NOT_READY');
   signupReady=true;fields.disabled=false;form.setAttribute('aria-disabled','false');
-  status('dev-signup-state','DEV 이메일 가입 가능 · 인증메일 확인 후 로그인하세요.');
+  status('dev-signup-state','DEV 가입 서버 연결 확인 · 인증메일 수신 여부는 확인되지 않았습니다. 기존 승인 시험계정은 로그인하세요.');
  }catch{status('dev-signup-state','DEV 이메일 인증 구성 확인 불가 · 회원가입 잠금');}
 }
 $('signup-form').addEventListener('submit',async e=>{
@@ -325,13 +343,14 @@ function intakeData(form){
   contactConfirmed:f.get('contactConfirmed')!=null};
 }
 async function submitIntake(){
+ if(!dev.isIntakeReady())return;
  const form=$('intake-form');if(!form.reportValidity())return;
  await guarded('intake-submit',async()=>{
   const stamp=viewRevision;
   const result=await dev.intake(intakeData(form));
   stableView(stamp);
   status('intake-message','서버 접수 저장 확인: '+result.id+' (DEV 시험 접수번호)');
-  await loadIntakes();
+  try{await loadIntakes();}catch{if(stamp===viewRevision)status('intake-message','서버 접수 저장 확인: '+result.id+' (DEV 시험 접수번호) · 목록을 새로 불러오지 못했습니다. 내 접수 조회에서 다시 확인하세요.');}
  });
 }
 async function loadIntakes(){
@@ -372,7 +391,7 @@ $('quote-form').addEventListener('submit',e=>{
  }
  guarded('quote-form',()=>act('submit_quote',{amount_krw:amount,duration_minutes:duration}));
 });
-$('quote-accept').addEventListener('click',()=>guarded('quote-accept',()=>act('accept_quote')));
+$('quote-accept').addEventListener('click',()=>guarded('quote-accept',()=>{if(window.confirm('조회한 DEV 견적을 승인합니까?'))return act('accept_quote');}));
 $('quote-reject').addEventListener('click',()=>guarded('quote-reject',async()=>{if(!account)throw Error('LOGIN_REQUIRED');if(!window.confirm('선택한 DEV 견적을 거절합니까?'))return;await act('reject_quote');}));
 $('cancel-form').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);guarded('cancel-form',async()=>{if(!account)throw Error('LOGIN_REQUIRED');const reason=String(d.get('reason')||'').trim();if(!reason||reason.length>500)throw Error('REASON_REQUIRED');if(!window.confirm('선택한 DEV 작업을 취소합니까? 실제 결제는 발생하지 않습니다.'))return;await act('cancel',{reason});});});
 $('slot-form').addEventListener('submit',e=>{
@@ -384,7 +403,7 @@ $('slot-form').addEventListener('submit',e=>{
  }
  guarded('slot-form',()=>act('propose_slot',{start:start.toISOString(),end:end.toISOString()}));
 });
-$('slot-accept').addEventListener('click',()=>guarded('slot-accept',()=>act('accept_slot')));
+$('slot-accept').addEventListener('click',()=>guarded('slot-accept',()=>{if(window.confirm('조회한 DEV 방문 일정을 확정합니까?'))return act('accept_slot');}));
 $('official-price-read').addEventListener('click',()=>guarded('official-price-read',async()=>{
  const stamp=viewRevision;
  const p=await dev.price(trustedUUID());
@@ -406,23 +425,30 @@ $('official-price-ack').addEventListener('click',()=>guarded('official-price-ack
  stableView(stamp);
  status('workflow-message','공식단가 동의 기록 확인 · 가상 이용료 '+result.platform_fee_krw+'원 · 실제 결제 없음');
 }));
-async function listBookings(role){
+function clearReportDraft(){const e=$('repair-complete-form').elements;for(const key of ['reportKey','paidAmount','paidAt','paidReference'])e[key].value='';e.paidMethod.value='TRANSFER';repairAttempt=null;paymentContext++;status('payment-report-message','현재 예약의 지급 신고를 작성하거나 기존 신고를 조회하세요.');}
+async function listBookings(role,payment=false){
  const stamp=viewRevision;
  const list=await dev.bookings(role);
  stableView(stamp);
- const root=$('booking-list');root.replaceChildren();
+ const root=$(payment?'payment-booking-list':'booking-list');root.replaceChildren();
  if(!list.length)record(root,'해당 역할에서 조회되는 예약 없음');
  for(const x of list)
   record(root,role+' 예약 '+x.booking_id+' · '+(x.visit_status??'')+
    ' · '+(x.slot_start??'')+' ~ '+(x.slot_end??'')+' · 버전 '+(x.version??'미확인'),()=>{
-   if(!validId.test(x.booking_id)||!Number.isInteger(x.version))return;
+   if(stamp!==viewRevision||!validId.test(x.booking_id)||!Number.isInteger(x.version))return;
+   const repair=$('repair-complete-form');
+   if(repair.elements.booking.value.trim()!==x.booking_id)clearReportDraft();
    for(const id of ['dev-evidence-form','repair-complete-form']){const f=$(id); f.elements.booking.value=x.booking_id;f.elements.version.value=String(x.version);}
-   evidenceAttempt=null;repairAttempt=null;photoAttempt=null;clearPhotoView();photoForm.elements.booking.value=x.booking_id;
+   evidenceAttempt=null;photoAttempt=null;clearPhotoView();photoForm.elements.booking.value=x.booking_id;
+   if(payment){repair.elements.operation.value='payment_report';$('direct-payment-fields').open=true;$('direct-payment-fields').querySelector('summary')?.focus();}
   });
- status('workflow-message',role+' 예약 목록 읽기 전용 조회 완료 · 실제 예약확정은 서버 결과로만 판단');
+ if(payment)status('payment-report-message',list.length?'내 예약을 선택하여 직접지급 신고를 작성하세요. 실제 송금은 실행하지 않습니다.':'현재 고객 계정으로 조회되는 예약이 없습니다.');
+ else status('workflow-message',role+' 예약 목록 읽기 전용 조회 완료 · 실제 예약확정은 서버 결과로만 판단');
 }
 $('load-customer-bookings').addEventListener('click',()=>guarded('load-customer-bookings',()=>listBookings('customer')));
 $('load-worker-bookings').addEventListener('click',()=>guarded('load-worker-bookings',()=>listBookings('worker')));
+$('payment-read-bookings')?.addEventListener('click',()=>guarded('payment-read-bookings',()=>listBookings('customer',true)));
+$('repair-complete-form').elements.booking.addEventListener('input',()=>{clearReportDraft();$('repair-complete-form').elements.version.value='';});
 $('dev-evidence-form').addEventListener('submit',e=>{
  e.preventDefault();
  guarded('dev-evidence-form',async()=>{
@@ -483,6 +509,7 @@ $('repair-complete-form').addEventListener('submit',e=>{
   const sig=JSON.stringify([account,id,v,op,data]);
   if(!repairAttempt||repairAttempt.sig!==sig)repairAttempt={sig,command:client.prepareRepairCommand(id,op,v,data)};
   const result=await repairAttempt.command.submit();stableView(stamp);
+  if(f.elements.booking.value.trim()!==id)throw Error('WORK394_VIEW_CHANGED');
   if(result.accepted!==true||result.booking_id!==id||result.action!==op||!Number.isInteger(result.version)||result.version<=v)throw Error('WORKFLOW_API_FAILED');
   f.elements.version.value=String(result.version);
   status('repair-complete-message','서버 처리 확인 · '+result.visit_status+' / '+result.work_status+' · 버전 '+result.version+' · 실제 결제 없음');
@@ -555,8 +582,10 @@ photoReadiness();
 
 $('payment-new-key').addEventListener('click',()=>{if(!account)return;const f=$('repair-complete-form');if(!f.elements.reportKey.value||window.confirm('신고 UUID를 새로 생성합니까? 양측은 동일한 신고 UUID를 사용해야 합니다.'))f.elements.reportKey.value=crypto.randomUUID();});
 async function readPayment(role){
- const stamp=viewRevision;if(!account)throw Error('LOGIN_REQUIRED');const id=$('repair-complete-form').elements.booking.value.trim();if(!validId.test(id))throw Error('INVALID_IDENTIFIER');
- const r=await client.bookingDetails(role,id);stableView(stamp);if(r?.booking?.booking_id!==id||!r.direct_payment)throw Error('WORKFLOW_API_FAILED');
+ const stamp=viewRevision,context=++paymentContext;if(!account)throw Error('LOGIN_REQUIRED');const id=$('repair-complete-form').elements.booking.value.trim();if(!validId.test(id))throw Error('INVALID_IDENTIFIER');
+ let r;try{r=await client.bookingDetails(role,id);}catch(e){if(stamp!==viewRevision||context!==paymentContext||$('repair-complete-form').elements.booking.value.trim()!==id)return;throw e;}
+ stableView(stamp);if(context!==paymentContext||$('repair-complete-form').elements.booking.value.trim()!==id)return;
+ if(r?.booking?.booking_id!==id||!r.direct_payment)throw Error('WORKFLOW_API_FAILED');
  const p=r.direct_payment;status('payment-report-message','서버 신고 상태 '+p.status+' · 고객 신고 '+(p.customer_reported_krw??'없음')+'원 · 기사 신고 '+(p.worker_reported_krw??'없음')+'원 · '+(p.reported_amount_disputed?'불일치 검토 필요':'신고 기록 (실제 결제 아님)'));
  if(Number.isInteger(r.booking.version))$('repair-complete-form').elements.version.value=String(r.booking.version);
 }
@@ -565,3 +594,76 @@ $('payment-read-worker').addEventListener('click',()=>guarded('payment-read-work
 
 // WORK413 public DEV-only authenticated RPCs, no admin paths.
 if(typeof createDevRpc==="function"){const rpc=createDevRpc({supabase,origin:WORK391_SUPABASE_ORIGIN,publishableKey:WORK391_PUBLISHABLE_KEY,getAccount:()=>account,getEpoch:()=>viewRevision});for(const [id,mount] of [["aftercare-work413",mountAftercare],["technician-work413",mountTechnician],["company-work413",mountCompany]]){const root=$(id);if(root)work413Resets.push(mount({root,rpc,getAccount:()=>account}));}}
+
+// WORK417 customer-only controls; existing server client remains authoritative.
+
+if ($('customer-workflow-message')) {
+ const p='customer-workflow-', node=s=>$(p+s), msg=s=>status(p+'message',s);
+ const decisions={'accept-quote':'accept_quote','reject-quote':'reject_quote','accept-slot':'accept_slot'};
+ const lists=['requests','quotes','proposals','reservations'];
+ let own=new Set(), shown=null, localEpoch=0, busy=false;
+ const fmt=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'});
+ const when=s=>Number.isFinite(Date.parse(s))?fmt.format(new Date(s)):'미확인';
+ const future=s=>Number.isFinite(Date.parse(s))&&Date.parse(s)>Date.now();
+ const amount=q=>{const x=q?.amount_krw;if(typeof x!=='number'&&(typeof x!=='string'||!/^[1-9][0-9]{0,11}$/.test(x)))return null;const n=Number(x);return Number.isSafeInteger(n)&&n>0&&n<=999999999999?n:null;};
+ const getQuote=d=>d?.quotes.find(q=>q.revision===d.job.quote_revision);
+ const getProposal=d=>d?.proposals.find(q=>q.revision===d.job.proposal_revision);
+ function available(op,d=shown){
+  if(!account||!d||!own.has(d.job.id))return false;
+  const q=getQuote(d),s=getProposal(d);
+  if(op==='accept_slot')return d.job.state==='APPROVAL_PENDING_BOOKING'&&q?.status==='APPROVED'&&s?.status==='PROPOSED'&&future(s.expires_at)&&future(s.slot_start)&&Date.parse(s.slot_end)>Date.parse(s.slot_start);
+  return d.job.state==='CUSTOMER_APPROVAL_PENDING'&&q?.status==='SENT'&&amount(q)!==null&&future(q.valid_until);
+ }
+ function buttons(){
+  node('intakes').disabled=node('bookings').disabled=busy;
+  for(const [id,op] of Object.entries(decisions))node(id).disabled=busy||!available(op);
+ }
+ function reset(){localEpoch++;busy=false;own=new Set();shown=null;for(const l of lists)node(l).replaceChildren();msg('DEV 시험 계정으로 로그인한 뒤 내 접수 또는 예약을 조회하세요.');buttons();}
+ function render(d){
+  shown=d;const q=getQuote(d),s=getProposal(d),b=d.booking;
+  const qroot=node('quotes'),sroot=node('proposals');qroot.replaceChildren();sroot.replaceChildren();
+  record(qroot,q?'견적 '+(amount(q)?.toLocaleString('ko-KR')??'미확인')+'원 · 예상 '+q.duration_minutes+'분 · '+q.status+' · 유효 '+when(q.valid_until)+' (한국시간)':'담당 기사가 제출한 견적이 아직 없습니다.');
+  record(sroot,s?'방문 제안 '+when(s.slot_start)+' ~ '+when(s.slot_end)+' · '+s.status+' · 유효 '+when(s.expires_at)+' (한국시간)':'방문 일정 제안이 아직 없습니다.');
+  if(b)record(sroot,'서버 예약 '+b.status+' · '+when(b.slot_start)+' ~ '+when(b.slot_end)+' (한국시간)');
+ }
+ async function run(work){
+  if(busy)return;if(!account){msg('먼저 DEV 시험 계정으로 로그인하세요.');return;}
+  const stamp=localEpoch,user=account;
+  const current=()=>stamp===localEpoch&&account===user;
+  busy=true;buttons();
+  try{await work(current);}catch(e){if(current()){
+   if(['STALE_VERSION','CUSTOMER_VIEW_STALE','WORKFLOW_STATE_NOT_READY','QUOTE_UNAVAILABLE','PROPOSAL_UNAVAILABLE'].includes(e?.message))shown=null;
+   msg(humanError(e));
+  }}finally{if(current()){busy=false;buttons();}}
+ }
+ function select(id){return run(async current=>{
+  if(!own.has(id))return;
+  shown=null;node('quotes').replaceChildren();node('proposals').replaceChildren();
+  const d=await dev.details(id);if(!current())return;
+  render(d);msg('선택한 본인 접수의 최신 견적과 방문 제안을 확인했습니다.');
+ });}
+ node('intakes').addEventListener('click',()=>run(async current=>{
+  const rows=await dev.myIntakes();if(!current())return;
+  own=new Set(rows.map(x=>x.id));shown=null;
+  for(const l of ['requests','quotes','proposals'])node(l).replaceChildren();
+  for(const x of rows)record(node('requests'),'접수 '+x.id+' · '+when(x.submitted_at),()=>select(x.id));
+  msg(rows.length?'조회된 내 접수에서 선택을 누르세요.':'조회된 내 접수 내역이 없습니다.');
+ }));
+ node('bookings').addEventListener('click',()=>run(async current=>{
+  const rows=await dev.bookings('customer');if(!current())return;
+  const target=node('reservations');target.replaceChildren();
+  for(const x of rows)record(target,'예약 '+x.booking_id+' · '+x.visit_status+' · '+when(x.slot_start)+' ~ '+when(x.slot_end)+' (한국시간)');
+  msg(rows.length?'서버에서 내 예약을 조회했습니다.':'서버에서 조회된 내 예약이 없습니다.');
+ }));
+ for(const [id,op] of Object.entries(decisions))node(id).addEventListener('click',()=>run(async current=>{
+  const d=shown;if(!available(op,d))return;
+  const q=getQuote(d),s=getProposal(d);
+  const what=op==='accept_slot'?'방문 '+when(s.slot_start)+' ~ '+when(s.slot_end)+' (한국시간) 예약을 확정':amount(q).toLocaleString('ko-KR')+'원 견적을 '+(op==='accept_quote'?'승인':'거절');
+  if(!window.confirm(what+'하시겠습니까? DEV 시험이며 실제 결제는 발생하지 않습니다.'))return;
+  await dev.command(d.job.id,op,{},d.job.version);if(!current())return;
+  shown=null;
+  try{const fresh=await dev.details(d.job.id);if(!current())return;render(fresh);msg(op==='accept_slot'&&fresh.booking?.status==='CONFIRMED'?'서버에서 DEV 방문예약 확정을 확인했습니다.':'서버 처리가 완료되었습니다. 최신 상태를 확인하세요.');}
+  catch(e){if(current())msg('서버가 요청을 처리했습니다. 내 접수에서 최신 결과를 다시 조회하세요.');}
+ }));
+ work413Resets.push(reset);reset();
+}
