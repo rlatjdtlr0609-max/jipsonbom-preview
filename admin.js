@@ -700,7 +700,7 @@
    // Do not trust unverified factors or any client-side role claims for admin access.
    const user=await authUser(token);
    // Only this exact confirmed test account is eligible for password-only UI preview.
-   if(user.id===PREVIEW_TEST_USER_ID && user.email_confirmed_at){
+   if(user.id===PREVIEW_TEST_USER_ID && user.email_confirmed_at && !select('setup-totp').checked){
     showPasswordOnlyPreview(user);
     return;
    }
@@ -755,7 +755,7 @@
    try{const data=await readSnapshot();showDashboard(data);}
    catch{
     emptySession();
-    showStatus('인증 앱 등록이 완료됐습니다. 관리자 업무권한이 아직 승인되지 않아 업무 화면은 열리지 않습니다.');
+    showStatus('인증 앱 등록이 완료됐습니다. 실제 관리자 업무 보안 로그인으로 이동하여 인증 앱과 함께 로그인하세요.');
    }
   }catch{showStatus('인증번호 검증에 실패했습니다. 새로운 6자리 번호로 다시 시도하세요.',true);}
   finally{guardBusy(false);}

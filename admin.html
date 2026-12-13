@@ -9,7 +9,7 @@
  <meta name="referrer" content="no-referrer">
  <title>집손봄 관리자 통합 관제 | 개발 환경</title>
  <link rel="stylesheet" href="./admin.css?v=work161-fixed-1">
- <script defer src="./admin.js?v=work415-legacy-preview-only"></script>
+ <script defer src="./admin.js?v=work416-totp-opt-in"></script>
 <link rel="stylesheet" href="./work240-accessibility.css?v=240-1"><script src="./work240-accessibility.js?v=240-1" defer></script></head>
 <body>
  <header class="topbar">
@@ -47,6 +47,7 @@
      <input id="login-email" type="email" autocomplete="username" inputmode="email" maxlength="254" required placeholder="관리자 이메일">
      <label for="login-password">비밀번호</label>
      <input id="login-password" type="password" autocomplete="current-password" required minlength="1" placeholder="비밀번호">
+     <label for="setup-totp"><input id="setup-totp" type="checkbox"> 실제 관리자 이용을 위한 인증 앱 최초 등록</label>
      <button id="login-submit" class="primary-btn" type="submit">관리자 로그인</button>
      <button id="forgot-password" class="plain-btn" type="button">비밀번호 직접 설정·변경</button>
     </form>
