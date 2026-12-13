@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://ohwkywomdqgcnptsnhwk.supabase.co; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>집손봄 DEV | 회원·접수·견적·예약 연결검증</title>
 <link rel="stylesheet" href="./work391-dev.css">
-<script type="module" src="./work391-dev.js?v=work417"></script>
+<script type="module" src="./work391-dev.js?v=work418"></script>
 </head><body>
 <header class="top"><div class="wrap hero">
 <div><a class="dev-back-link" href="../index.html" aria-label="집손봄 공개 홈페이지로 돌아가기">← 집손봄 공개 홈페이지</a><div class="brand">⌂ 집손봄 <span>DEV 연결검증</span></div><h1>수리접수부터 방문예약까지 · DEV 시험</h1>
@@ -16,7 +16,7 @@
 <button type="button" id="health-button" class="outline">개발 API 상태 확인</button></div>
 </div></header>
 <main class="wrap">
-<nav class="actions customer-view-only" aria-label="고객 업무 바로가기"><a class="outline" href="#signup-form">회원가입</a><a class="outline" href="#intake-form">수리접수</a><a class="outline" href="#customer-quote-title">견적</a><a class="outline" href="#customer-booking-title">예약</a><a class="outline" href="#customer-direct-payment">직접지급 신고</a><a class="subtle" href="./?release=work417">전체 DEV 업무</a></nav>
+<nav class="actions customer-view-only" aria-label="고객 업무 바로가기"><a class="outline" href="#signup-form">회원가입</a><a class="outline" href="#intake-form">수리접수</a><a class="outline" href="#customer-quote-title">견적</a><a class="outline" href="#customer-booking-title">예약</a><a class="outline" href="#customer-direct-payment">직접지급 신고</a><a class="subtle" href="./?release=work418">전체 DEV 업무</a></nav>
 <div class="notice"><b>안전 안내</b> 회원가입은 DEV 이메일 인증을 통해 시험용으로만 진행합니다. 실제 개인정보·고객 정보는 입력하지 마세요. 이 화면에서는 실제 서비스 접수·결제 운영을 시작하지 않습니다. 휴대전화 SMS 인증, 실제 PG·현금성 캐시는 비활성입니다. 실제 사진은 승인된 비공개 검역 서비스 연결 시에만 등록할 수 있습니다.</div>
 <section class="panel" aria-labelledby="auth-title"><h2 id="auth-title">1. 회원가입 · 로그인</h2>
 <p class="helper"><a href="#login-form">이미 승인된 시험계정으로 로그인</a></p>
@@ -68,7 +68,7 @@
 <h2 id="customer-quote-title">3. 고객 견적 확인·승인</h2>
 <p class="helper">본인 접수를 선택하고 서버에서 받은 최신 견적을 확인한 후 직접 승인 또는 거절하세요. 다른 고객의 접수는 서버에서 접근을 차단합니다.</p>
 <button id="customer-workflow-intakes" type="button" class="outline">내 접수·견적 조회</button>
-<div id="customer-workflow-requests" class="records"></div><div id="customer-workflow-quotes" class="records"></div>
+<div id="customer-workflow-requests" class="records"></div><div id="customer-workflow-recommendations" class="records" aria-live="polite"></div><div id="customer-workflow-quotes" class="records"></div>
 <div class="actions"><button type="button" id="customer-workflow-accept-quote" disabled>확인한 견적 승인</button><button type="button" id="customer-workflow-reject-quote" class="outline" disabled>확인한 견적 거절</button></div>
 <h2 id="customer-booking-title">4. 고객 방문예약</h2><p><a href="#customer-workflow-intakes">예약할 내 접수 먼저 선택</a></p>
 <p class="helper">선택한 접수의 기사 방문 제안을 직접 확인하고 승인합니다. 이미 확정된 내 예약은 예약목록에서 확인하세요.</p>

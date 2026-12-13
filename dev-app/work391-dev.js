@@ -1,7 +1,7 @@
-import {createDevRpc} from './work413/dev-rpc.mjs';
+import {createDevRpc} from './work413/dev-rpc.mjs?v=work418';
 import {mountAftercare} from './work413/aftercare.mjs';
 import {mountTechnician} from './work413/technician.mjs';
-import {mountCompany} from './work413/company.mjs';
+import {mountCompany} from './work413/company.mjs?v=work418';
 import {createWork376Client} from './work376/workflow-client.mjs?v=work407';
 import {createWork391Auth} from './work391/dev-auth-rest.mjs?v=work407';
 import {createWork391DevController} from './work391/dev-controller.mjs?v=work417';
@@ -26,7 +26,7 @@ const client=createWork376Client({supabase,phoneOtpEnabled:WORK396_PHONE_OTP_CON
 const dev=createWork391DevController({workflow:client,auth:supabase.auth});
 const $=id=>document.getElementById(id);
 const validId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-let selected=null,account=null,signupReady=false;
+let selected=null,account=null,signupReady=false,work418Rpc=null;
 const work413Resets=[];const resetWork413=()=>work413Resets.forEach(reset=>reset());
 let evidenceAttempt=null,repairAttempt=null;
 let viewRevision=0,detailRequest=0,paymentContext=0;
@@ -593,15 +593,15 @@ $('payment-read-customer').addEventListener('click',()=>guarded('payment-read-cu
 $('payment-read-worker').addEventListener('click',()=>guarded('payment-read-worker',()=>readPayment('worker')));
 
 // WORK413 public DEV-only authenticated RPCs, no admin paths.
-if(typeof createDevRpc==="function"){const rpc=createDevRpc({supabase,origin:WORK391_SUPABASE_ORIGIN,publishableKey:WORK391_PUBLISHABLE_KEY,getAccount:()=>account,getEpoch:()=>viewRevision});for(const [id,mount] of [["aftercare-work413",mountAftercare],["technician-work413",mountTechnician],["company-work413",mountCompany]]){const root=$(id);if(root)work413Resets.push(mount({root,rpc,getAccount:()=>account}));}}
+if(typeof createDevRpc==="function"){const rpc=createDevRpc({supabase,origin:WORK391_SUPABASE_ORIGIN,publishableKey:WORK391_PUBLISHABLE_KEY,getAccount:()=>account,getEpoch:()=>viewRevision});work418Rpc=rpc;for(const [id,mount] of [["aftercare-work413",mountAftercare],["technician-work413",mountTechnician],["company-work413",mountCompany]]){const root=$(id);if(root)work413Resets.push(mount({root,rpc,getAccount:()=>account}));}}
 
 // WORK417 customer-only controls; existing server client remains authoritative.
 
 if ($('customer-workflow-message')) {
  const p='customer-workflow-', node=s=>$(p+s), msg=s=>status(p+'message',s);
  const decisions={'accept-quote':'accept_quote','reject-quote':'reject_quote','accept-slot':'accept_slot'};
- const lists=['requests','quotes','proposals','reservations'];
- let own=new Set(), shown=null, localEpoch=0, busy=false;
+ const lists=['requests','quotes','proposals','reservations','recommendations'];
+ let own=new Set(), shown=null, localEpoch=0, recEpoch=0, busy=false;
  const fmt=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'});
  const when=s=>Number.isFinite(Date.parse(s))?fmt.format(new Date(s)):'미확인';
  const future=s=>Number.isFinite(Date.parse(s))&&Date.parse(s)>Date.now();
@@ -619,8 +619,9 @@ if ($('customer-workflow-message')) {
   for(const [id,op] of Object.entries(decisions))node(id).disabled=busy||!available(op);
  }
  function reset(){localEpoch++;busy=false;own=new Set();shown=null;for(const l of lists)node(l).replaceChildren();msg('DEV 시험 계정으로 로그인한 뒤 내 접수 또는 예약을 조회하세요.');buttons();}
+ async function loadRecommendations(id){const seq=++recEpoch,user=account,root=node('recommendations');root.replaceChildren();if(!work418Rpc)return;try{const r=await work418Rpc('jsb_w418_recommendation',{p_action:'customer_list',p_org:null,p_job:id,p_membership:null});if(seq!==recEpoch||account!==user||shown?.job.id!==id)return;if(r?.assignment_changed!==false||!Array.isArray(r.recommendations))throw Error('SHAPE');record(root,'업체 추천은 참고 정보이며 기사 자율 선택·고객 최종 견적 승인을 바꾸지 않습니다.');for(const x of r.recommendations.slice(0,50))if(validId.test(x?.recommendation_id||'')&&typeof x.company_name==='string')record(root,'추천 업체 '+x.company_name.slice(0,100)+' · '+(x.worker_selected?'추천 기사가 작업 선택함':'기사 자율 선택 대기'));if(!r.recommendations.length)record(root,'현재 유효한 업체 추천이 없습니다.');}catch{if(seq===recEpoch&&account===user&&shown?.job.id===id)record(root,'업체 추천 조회 불가 · 기존 견적 및 예약은 그대로 이용 가능합니다.');}}
  function render(d){
-  shown=d;const q=getQuote(d),s=getProposal(d),b=d.booking;
+  shown=d;void loadRecommendations(d.job.id);const q=getQuote(d),s=getProposal(d),b=d.booking;
   const qroot=node('quotes'),sroot=node('proposals');qroot.replaceChildren();sroot.replaceChildren();
   record(qroot,q?'견적 '+(amount(q)?.toLocaleString('ko-KR')??'미확인')+'원 · 예상 '+q.duration_minutes+'분 · '+q.status+' · 유효 '+when(q.valid_until)+' (한국시간)':'담당 기사가 제출한 견적이 아직 없습니다.');
   record(sroot,s?'방문 제안 '+when(s.slot_start)+' ~ '+when(s.slot_end)+' · '+s.status+' · 유효 '+when(s.expires_at)+' (한국시간)':'방문 일정 제안이 아직 없습니다.');
@@ -638,14 +639,14 @@ if ($('customer-workflow-message')) {
  }
  function select(id){return run(async current=>{
   if(!own.has(id))return;
-  shown=null;node('quotes').replaceChildren();node('proposals').replaceChildren();
+  shown=null;recEpoch++;node('quotes').replaceChildren();node('proposals').replaceChildren();node('recommendations').replaceChildren();
   const d=await dev.details(id);if(!current())return;
   render(d);msg('선택한 본인 접수의 최신 견적과 방문 제안을 확인했습니다.');
  });}
  node('intakes').addEventListener('click',()=>run(async current=>{
   const rows=await dev.myIntakes();if(!current())return;
   own=new Set(rows.map(x=>x.id));shown=null;
-  for(const l of ['requests','quotes','proposals'])node(l).replaceChildren();
+  for(const l of ['requests','quotes','proposals','recommendations'])node(l).replaceChildren();
   for(const x of rows)record(node('requests'),'접수 '+x.id+' · '+when(x.submitted_at),()=>select(x.id));
   msg(rows.length?'조회된 내 접수에서 선택을 누르세요.':'조회된 내 접수 내역이 없습니다.');
  }));

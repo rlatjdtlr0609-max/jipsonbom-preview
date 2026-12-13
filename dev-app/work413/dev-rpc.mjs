@@ -16,6 +16,7 @@ const allowed=(name,a,actor)=>{
  case 'jsb_w06_submit_preferences':return own(a,['p_target','p_version','p_key','p_data'])&&a.p_target===actor&&ver(a.p_version)&&uuid(a.p_key)&&data(a.p_data);
  case 'jsb_w09_read':return own(a,['p_role','p_booking','p_evidence'])&&['customer','worker'].includes(a.p_role)&&nullableId(a.p_booking)&&a.p_evidence===null;
  case 'jsb_w09_command':return own(a,['p_booking','p_action','p_version','p_key','p_data'])&&uuid(a.p_booking)&&['aftercare','case_note','case_worker_update'].includes(a.p_action)&&ver(a.p_version)&&uuid(a.p_key)&&data(a.p_data);
+ case 'jsb_w418_recommendation':return own(a,['p_action','p_org','p_job','p_membership'])&&((a.p_action==='company_candidates'&&uuid(a.p_org)&&a.p_job===null&&a.p_membership===null)||(a.p_action==='recommend'&&uuid(a.p_org)&&uuid(a.p_job)&&uuid(a.p_membership))||(a.p_action==='customer_list'&&a.p_org===null&&uuid(a.p_job)&&a.p_membership===null));
  case 'jsb_w10_provider_read':return own(a,['p_domain','p_view','p_target'])&&a.p_domain==='repair'&&a.p_view==='self'&&nullableId(a.p_target);
  case 'jsb_w10_provider_command':return own(a,['p_domain','p_action','p_target','p_data','p_key'])&&a.p_domain==='repair'&&['profile','submit_document','invite','respond_invite','withdraw_invite','end_membership','region_add','region_remove'].includes(a.p_action)&&(a.p_action==='profile'?a.p_target===null:uuid(a.p_target))&&uuid(a.p_key)&&data(a.p_data);
  default:return false;
