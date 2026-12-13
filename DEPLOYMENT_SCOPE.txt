@@ -1,30 +1,12 @@
-집손봄 공개 고정링크 V15.4.0 | WORK393 정적 기능·안내 페이지 배포
-최상위 기준: 집손봄 V15 MASTER_11 (2026-11-14)
-사용자 승인: 2026-12-10 현재 고정링크에 배포 가능한 안전 기능 전체 배포 지시
-고정주소: https://rlatjdtlr0609-max.github.io/jipsonbom-preview/
-원본 백업: backup/work393-public-before-safe-guides-20261210
-기존 디자인/사진형 AI 시연 이미지 9개/폰트/검색·FAQ 로직과 원본 코드 보존.
+집손봄 고정 공개 홈페이지 | WORK419 최종 공개 기준 분리 (2026-12-13)
+최상위 기준: MASTER_11. 사용자가 고정 홈페이지에는 최종 완료된 기능만 반영하라고 명시.
+고정 공개 주소: https://rlatjdtlr0609-max.github.io/jipsonbom-preview/
+개발 전용 업무 모음: https://rlatjdtlr0609-max.github.io/jipsonbom-preview/dev-workbench.html
+개발 전용 실제 API 화면: https://rlatjdtlr0609-max.github.io/jipsonbom-preview/dev-app/
+기존 관리자 개발 미리보기 admin.html 및 비공개 관리자 인증 주소는 별도 유지.
 
-배포 대상:
-- 기존 메인 홈페이지 8개 수리분야 검색·동의어·전체보기·카드 필터·FAQ 유지
-- 고객 이용안내 customer-guide.html: 회원·비회원 접수, 견적승인, 예약, A/S 절차, 로컬 체크리스트
-- 수리기사 이용안내 technician-guide.html: 기사 승인·작업선택·견적, 공식단가 10%, 캐시 보류/최종 차감 정책 설명
-- 수리업체 이용안내 company-guide.html: 업체 승인·소속기사 관리·일정·배정·정산 절차
-- 서비스 준비현황 service-status.html: 실제 공개 기능과 비활성 회원가입/접수/예약/결제 구분
-- PC·모바일 메뉴/센터 카드/하단 배너/푸터의 실제 공개 안내 바로가기
-- 실제 접수처럼 보이는 카테고리/FAQ 문구 수정, 접근성/반응형 보완
+공개 root는 완료된 정적 서비스 안내, 수리분야 검색/FAQ, 이용방법, 비용안내 및 기존 안내 페이지를 유지. 미완료 고객 가입·접수·견적·예약·결제·사진검역과 기타 DEV 시험 버튼 및 서버 상태 표시를 root에서 제외한다. 기존 기능 코드/DB/시험기록은 삭제하지 않고 DEV 페이지에서 그대로 계승한다.
+공개 root CSP connect-src 'none', form-action 'none', AI 시연 사진은 실제 시공실적으로 표시하지 않음.
 
-고정링크에서 여전히 금지:
-실제 회원가입·로그인, 비회원/회원 접수, 개인정보/사진·동영상 입력,
-기사 매칭·견적·방문예약, 현금성 기사 캐시·PG, 관리자 관제/기능지도 노출.
-고객 수리비와 기사 플랫폼 수수료는 분리. 공식단가의 10% 기준만 설명.
-비공개 개발 DB·Supabase Edge·운영 DNS·수리기사 정보·비밀키 변경 없음.
-
-보안: 기존 공개 메인의 connect-src 'none' / form-action 'none' 유지,
-안내 하위 페이지의 script-src 'none' / connect-src 'none' / form-action 'none',
-noindex, 외부 네트워크·개인정보 제출·영구저장 없음.
-AI 시연 이미지는 실제 시공실적으로 표시하지 않음.
-실제 GitHub Pages 배포 성공은 merge 후 actions 검사 및 URL 확인 결과로 별도 판정.
-
-주의: 본 배포는 정보 제공용 공개 페이지 확장이며 실제 서비스/결제 운영 개시가 아님.
-이전 v15.3.1 WORK385 원본은 백업 브랜치와 이전 커밋에 보존.
+최종 공개 가능 판정: 사용자 승인된 운영환경에서 인증·소유권·업무 DB/E2E·보안·실제 승인 정책 및 데이터 검증을 통과하고, 정식 공개 승인을 받은 기능만 root에 연결한다. DEV 화면 접근, API 응답, 합성시험 또는 배포 성공을 상용 운영 완료로 해석하지 않는다. 고객 직접 지급 정책과 기사 캐시 분리 유지. 비용·실결제·운영 데이터 변경 신규 승인 없이는 금지.
+이전 공개 작업 상태는 commit 583d98496cc79b71181f6ae57722ea99e39c6efe에 보존.
