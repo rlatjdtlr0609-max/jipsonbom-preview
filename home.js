@@ -31,7 +31,7 @@
   if(query)query.value='';
   for(const card of cards)card.hidden=false;
   resetSelection();
-  tell('전체 수리분야 '+categories.size+'개를 표시합니다. 현재는 서비스 안내 페이지이며 실제 접수는 제공하지 않습니다.');
+  tell('전체 수리분야 '+categories.size+'개를 표시합니다. 수리 문의는 비회원 수리접수 메뉴를 이용하세요.');
  };
  const filter=()=>{
   const term=clean(query?.value).slice(0,80);
@@ -44,7 +44,7 @@
    card.hidden=!visible;
    if(visible)matched.add(label);
   }
-  tell(!term?'전체 수리분야 '+categories.size+'개를 표시합니다. 실제 접수는 아직 준비 중입니다.':
+  tell(!term?'전체 수리분야 '+categories.size+'개를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
    matched.size?'검색 결과: '+matched.size+'개 수리분야. 선택하면 해당 분야의 안내를 볼 수 있습니다.':
    '일치하는 수리분야가 없습니다. 다른 검색어를 입력하거나 전체 보기를 선택하세요.');
   if(clearButton)clearButton.disabled=!term;
@@ -81,14 +81,14 @@
     else card.removeAttribute('aria-pressed');
    }
    if(clearButton)clearButton.disabled=alreadySelected;
-   tell(alreadySelected?'전체 수리분야를 표시합니다. 실제 접수는 아직 준비 중입니다.':
-    selected+' 분야를 선택했습니다. 아래 수리 서비스 안내를 확인하세요. 실제 접수·예약은 아직 제공하지 않습니다.');
+   tell(alreadySelected?'전체 수리분야를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
+    selected+' 분야를 선택했습니다. 아래 수리 서비스 안내를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
    status?.scrollIntoView({block:'nearest',behavior:'auto'});
    return;
   }
   if(target.hasAttribute('data-public-notice')){
    event.preventDefault();
-   tell('현재는 메인 서비스 안내 페이지입니다. 실제 회원가입·사진접수·견적·예약·결제는 제공하지 않습니다.');
+   tell('현재는 메인 서비스 안내 페이지입니다. 비회원 문의 접수는 전용 화면에서 가능하며 회원가입·사진접수·견적·예약·결제는 준비 중입니다.');
    status?.scrollIntoView({block:'nearest',behavior:'auto'});
    return;
   }
