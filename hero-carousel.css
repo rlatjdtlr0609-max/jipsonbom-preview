@@ -1,0 +1,38 @@
+/* WORK451: Photo rotation only; existing hero geometry and service routes remain unchanged. */
+.jsb-public-home .hy-hero-corner[data-hero-carousel] {
+  display:flex; align-items:center; gap:6px; bottom:14px; right:14px;
+  padding:3px 6px 3px 12px; border-radius:14px; background:#fffffff2;
+  min-height:44px; z-index:4;
+}
+.hero-carousel-count {font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.hero-carousel-dots {display:flex; align-items:center}
+.hero-carousel-dots button,.hero-carousel-toggle {
+  display:grid; place-items:center; appearance:none; padding:0; border:0; background:transparent;
+  color:#4d326e; min-width:40px; min-height:44px; border-radius:10px; cursor:pointer;
+}
+.hero-carousel-dots button::after {content:""; width:9px; height:9px; border-radius:50%; background:#aca3ba}
+.hero-carousel-dots button[aria-pressed="true"]::after {width:17px; height:9px; border-radius:6px; background:#7040d3}
+.hero-carousel-toggle {font-size:17px;font-weight:800}
+.hero-carousel-dots button:hover,.hero-carousel-toggle:hover { background:#f0eaf8 }
+.jsb-public-home .hy-hero-img.carousel-transition {animation:jsb-hero-reveal .24s ease-out}
+@keyframes jsb-hero-reveal {from {opacity:.66} to {opacity:1}}
+@media(max-width:900px){
+ .jsb-public-home .hy-hero-corner[data-hero-carousel]{bottom:7px;right:7px;min-height:46px;padding:0 4px 0 9px}
+ .hero-carousel-dots button,.hero-carousel-toggle {min-width:44px;min-height:44px}
+ .hero-carousel-count {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .jsb-public-home .hy-hero-img.carousel-transition {animation:none}
+}
+/* On the narrow stacked layout, controls get their own compact row rather
+   than obscuring the face, hands or repair work in the photo. */
+@media(max-width:720px){
+ .jsb-public-home .hy-hero-primary .hy-hero-img{
+  height:clamp(150px,48vw,220px); object-position:76% 50%;
+ }
+ .jsb-public-home .hy-hero-corner[data-hero-carousel]{
+  position:relative;inset:auto;order:2;justify-content:center;
+  width:100%;border-inline:0;border-bottom:0;border-radius:0;
+  box-shadow:none;min-height:44px;padding:0;background:#fff;
+ }
+}
