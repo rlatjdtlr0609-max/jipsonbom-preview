@@ -1,0 +1,25 @@
+/* WORK449: Restore the previously owner-approved representative photo composition.
+   Keep WORK432's compact stacked mobile layout and all current service functions. */
+@media(min-width:901px){
+  .jsb-public-home .hy-hero-primary .hy-hero-img{
+    width:100%!important;
+    right:0;
+    object-position:50% 42%;
+    filter:saturate(.94) contrast(1.015);
+  }
+  .jsb-public-home .hy-hero-primary .hy-hero-body{max-width:56%!important}
+  .jsb-public-home .hy-hero-primary .hy-hero-body h1{word-break:keep-all;overflow-wrap:normal}
+}
+@media(min-width:721px) and (max-width:900px){
+  .jsb-public-home .hy-hero-primary .hy-hero-img{
+    object-position:78% 44%;
+    filter:saturate(.94) contrast(1.015);
+  }
+}
+@media(max-width:720px){
+  .jsb-public-home .hy-hero-primary .hy-hero-img{
+    object-position:77% 20%;
+    height:clamp(116px,32vw,170px);
+    filter:saturate(.94) contrast(1.015);
+  }
+}
