@@ -521,20 +521,56 @@ checkSignupReadiness();
 
 // WORK404 real photo workflow. All files go through the existing private WORK11 server.
 // Readiness never opens a synthetic or unconfigured scanner path.
+// WORK485_BATCH_START
+function planPhotoBatch(files,booking,phase,prior,newKey) {
+ if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('PHOTO_COUNT_INVALID');
+ const entries=files.map(file=>{
+  const ext=file?.name.split('.').pop().toLowerCase();
+  if(!file||file.size<1||file.size>8*1024*1024||!({'image/jpeg':['jpg','jpeg'],'image/png':['png']}[file.type]?.includes(ext)))throw Error('INVALID_PHOTO_FILE');
+  return {file,ext};
+ });
+ if(prior?.booking===booking&&prior.phase===phase&&prior.entries.length===entries.length&&entries.every((entry,i)=>entry.file===prior.entries[i].file))return prior;
+ return {booking,phase,entries:entries.map(x=>({...x,key:newKey(),result:null}))};
+}
+async function runPhotoBatch(batch,ensureReady,send,progress) {
+ if(batch.entries.every(x=>x.result))return batch.entries.map(x=>x.result);
+ await ensureReady();
+ for(let i=0;i<batch.entries.length;i++){
+  const entry=batch.entries[i];
+  if(!entry.result){entry.result=await send(entry);progress(batch.entries,i);}
+ }
+ return batch.entries.map(x=>x.result);
+}
+// WORK485_BATCH_END
 const realPhotoEndpoint=WORK391_SUPABASE_ORIGIN+'/functions/v1/jsb-work404-photo';
 let realPhotoReady=false,photoAttempt=null;
 const photoForm=$('real-photo-form');
 function clearPhotoView(){photoAttempt=null;photoForm.reset();$('real-photo-list').replaceChildren();$('real-photo-message').textContent='로그인 및 실제 검역 서비스 준비가 필요합니다.';}
 function photoText(value){$('real-photo-message').textContent=value;}
+async function checkPhotoService(){
+ const r=await fetch(realPhotoEndpoint+'/readiness',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+ const d=await r.json();
+ // The existing DEV proxy independently verifies all scanner, storage and policy flags before returning ready:true.
+ if(r.status!==200||d.ready!==true)throw Error('PHOTO_NOT_READY');
+}
 async function photoReadiness(){
  realPhotoReady=false;$('real-photo-fields').disabled=true;
  try{
-  const r=await fetch(realPhotoEndpoint+'/readiness',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
-  const d=await r.json();if(r.status!==200||d.ready!==true)throw Error('PHOTO_NOT_READY');
+  await checkPhotoService();
   realPhotoReady=true;$('real-photo-fields').disabled=false;
   status('real-photo-state','비공개 사진 검역 서비스 연결 확인 · 로그인 후 이용');
- }catch{status('real-photo-state','실제 사진 업로드 잠금 · 승인된 검역 서버 및 파일 정책 연결 필요');}
+ }catch{status('real-photo-state','실제 사진 업로드 잠금 · 사진 파일 선택만 가능');}
 }
+function photoSelection(){
+ const f=photoForm.elements.photo,count=f.files?.length??0;
+ photoAttempt=null;
+ if(count>3){
+   f.value='';
+   photoText('한 번에 최대 3장만 선택할 수 있습니다. 사진은 전송되지 않았습니다.');
+ }else if(count)photoText(count+'장 선택됨 · 아직 전송되지 않았습니다.');
+ else photoText('선택한 사진 없음');
+}
+photoForm.elements.photo.addEventListener('change',photoSelection);
 $('real-photo-readiness').addEventListener('click',photoReadiness);
 photoForm.addEventListener('submit',e=>{
  e.preventDefault();guarded('real-photo-form',async()=>{
@@ -546,17 +582,57 @@ photoForm.addEventListener('submit',e=>{
   let method='GET',body,headers={authorization:'Bearer '+data.session.access_token};
   const path='/photo/'+phase+'/'+booking+'/'+op+(['file','review-file','review'].includes(op)?'/'+fileId:'');
   if(op==='upload'){
-   const file=photoForm.elements.photo.files?.[0],ext=file?.name.split('.').pop().toLowerCase();
-   if(!file||file.size<1||file.size>8*1024*1024||!({'image/jpeg':['jpg','jpeg'],'image/png':['png']}[file.type]?.includes(ext)))throw Error('INVALID_PHOTO_FILE');
-   if(!photoAttempt||photoAttempt.file!==file||photoAttempt.booking!==booking||photoAttempt.phase!==phase)photoAttempt={file,booking,phase,key:crypto.randomUUID()};
-   method='POST';body=file;Object.assign(headers,{'content-type':file.type,'x-file-extension':ext,'idempotency-key':photoAttempt.key});
+   const files=Array.from(photoForm.elements.photo.files??[]);
+   try{photoAttempt=planPhotoBatch(files,booking,phase,photoAttempt,()=>crypto.randomUUID());}
+   catch(e){photoText(e.message==='PHOTO_COUNT_INVALID'?'한 번에 1~3장을 선택하세요.':'모든 사진은 JPEG 또는 PNG, 장당 8MB 이하여야 합니다.');return;}
+   const batch=photoAttempt;
+   const selectionStill=()=>{
+    stableView(stamp);
+    if(photoAttempt!==batch||!realPhotoReady||photoForm.elements.booking.value.trim()!==booking||photoForm.elements.phase.value!==phase||photoForm.elements.action.value!=='upload')throw Error('PHOTO_REQUEST_FAILED');
+   };
+   function renderProgress(entries){
+    const done=entries.filter(p=>p.result);
+    $('real-photo-list').replaceChildren();
+    entries.forEach((p,i)=>{
+     const li=document.createElement('li');
+     const label={ACCEPTED:'검역 완료 · 독립 검토 대기',QUARANTINED:'격리됨 · 완료 증빙 미인정',REJECTED:'반려됨 · 완료 증빙 미인정',VALIDATING:'검역 진행 중',UPLOADED_PENDING:'검역 대기'};
+     li.textContent=(i+1)+'번 사진 · '+(p.result?label[p.result.state]:'미전송');
+     $('real-photo-list').append(li);
+    });
+    const last=done.at(-1);if(last)photoForm.elements.fileId.value=last.result.id;
+    photoText(done.length+'/'+entries.length+'장 서버 결과 확인');
+   }
+   try{
+    await runPhotoBatch(batch,async()=>{await checkPhotoService();selectionStill();},async entry=>{
+     selectionStill();
+     const u=await fetch(realPhotoEndpoint+path,{method:'POST',headers:{...headers,'content-type':entry.file.type,'x-file-extension':entry.ext,'idempotency-key':entry.key},body:entry.file,cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(135000)});
+     selectionStill();
+     const j=await u.json().catch(()=>null);
+     selectionStill();
+     if(!u.ok)throw Error(u.status===503?'PHOTO_NOT_READY':'PHOTO_REQUEST_FAILED');
+     if(!validId.test(j?.id||'')||!['ACCEPTED','QUARANTINED','REJECTED','VALIDATING','UPLOADED_PENDING'].includes(j.state))throw Error('PHOTO_REQUEST_FAILED');
+     return j;
+    },renderProgress);
+    selectionStill();renderProgress(batch.entries);
+   }catch(err){
+    if(stamp!==viewRevision||photoAttempt!==batch)return;
+    renderProgress(batch.entries);
+    if(err.message==='PHOTO_NOT_READY'){
+     realPhotoReady=false;$('real-photo-fields').disabled=true;
+     status('real-photo-state','실제 사진 업로드 잠금 · 승인된 검역 서버 및 파일 정책 연결 필요');
+     photoText(batch.entries.filter(x=>x.result).length+'/'+batch.entries.length+'장 결과 확인 · 검사 서버가 준비되지 않아 다음 사진은 보내지 않았습니다.');
+    }else{
+     photoText(batch.entries.filter(x=>x.result).length+'/'+batch.entries.length+'장 결과 확인 · 같은 파일 선택을 유지하고 다시 누르면 확인된 사진은 보내지 않습니다.');
+    }
+   }
+   return;
   }else if(op==='review'){
    const decision=String(d.get('decision')),reference=String(d.get('reference')||'').trim();
    if(!['VERIFIED','REJECTED'].includes(decision)||!reference||reference.length>300)throw Error('INVALID_PHOTO_INPUT');
    if(!window.confirm('실제 사진 내용을 독립적으로 확인했고 검토 결과를 기록하시겠습니까?'))return;
    method='POST';body=JSON.stringify({decision,reference});headers['content-type']='application/json';
   }
-  photoText(op==='upload'?'전송 및 악성코드·파일 구조 검역 중':'서버 확인 중');
+  photoText('서버 확인 중');
   const r=await fetch(realPhotoEndpoint+path,{method,headers,...(body?{body}:{}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(135000)});
   stableView(stamp);if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(j.error||'PHOTO_REQUEST_FAILED');}
   if(op==='file'||op==='review-file'){
@@ -568,11 +644,6 @@ photoForm.addEventListener('submit',e=>{
    if(!Array.isArray(j)||j.length>50)throw Error('PHOTO_REQUEST_FAILED');
    const list=$('real-photo-list');list.replaceChildren();for(const item of j){if(!validId.test(item.id||''))continue;const li=document.createElement('li');li.textContent=item.id+' · '+String(item.state||'');list.append(li);}
    photoText('서버의 사진 등록 목록 조회 완료');return;
-  }
-  if(op==='upload'){
-   if(!validId.test(j.id||'')||!['ACCEPTED','QUARANTINED','REJECTED','VALIDATING','UPLOADED_PENDING'].includes(j.state))throw Error('PHOTO_REQUEST_FAILED');
-   photoForm.elements.fileId.value=j.id;
-   photoText('서버 검역 결과: '+j.state+' · '+j.id+(j.state==='ACCEPTED'?' · 독립 검토 대기':' · 완료 증빙 미인정'));return;
   }
   if(j.file_id!==fileId||!['VERIFIED','REJECTED'].includes(j.decision))throw Error('PHOTO_REQUEST_FAILED');
   photoText('독립 검토 서버 기록: '+j.decision+' · '+j.file_id+' · 예약 상세 동기화 후 다음 단계 진행');
@@ -668,3 +739,4 @@ if ($('customer-workflow-message')) {
  }));
  work413Resets.push(reset);reset();
 }
+
