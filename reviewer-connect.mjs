@@ -7,14 +7,14 @@ const STATUS='/rest/v1/rpc/jsb_provider_reviewer_enrollment_status';
 export function mount(doc=document,win=window,transport=fetch) {
  const el=k=>doc.getElementById(k), show=(k,on)=>el(k).hidden=!on, set=(k,s)=>{el(k).textContent=s}, value=(k)=>el(k).value;
  const msg=s=>set('message',s);
- let token=null, email=null, stage=null, factor=null, selection=null, busy=false, epoch=0, timer, lifetime=0;
+ let token=null, email=null, stage=null, factor=null, selection=null, busy=false, epoch=0, timer, lifetime=0, resendAfter=0;
  async function req(path,body,t,keepalive=false) {
   const h={apikey:KEY,accept:'application/json'};
   if(t)h.authorization='Bearer '+t;
   if(body!==undefined)h['content-type']='application/json';
   const r=await transport(ORIGIN+path,{method:body===undefined?'GET':'POST',headers:h,body:body===undefined?undefined:JSON.stringify(body),
    credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(11000),keepalive});
-  if(!r.ok)throw Error('DENIED');return r.status===204?null:await r.json();
+  if(!r.ok)throw Object.assign(Error('DENIED'),{status:r.status});return r.status===204?null:await r.json();
  }
  function clearSecrets(){for(const k of ['password','invitation','code','recipient'])el(k).value='';set('setup-key','');set('issued','');show('setup',false);show('issued-wrap',false);}
  function close(text='처음 화면으로 돌아왔습니다.') {
@@ -32,7 +32,7 @@ export function mount(doc=document,win=window,transport=fetch) {
  async function run(fn){if(busy)return;busy=true;const g=epoch;
   try{await fn(g);}catch{if(g===epoch)close('처리하지 못했습니다. 권한, 입력값 및 만료 여부를 확인해 다시 시도해 주세요. 코드를 만든 뒤 오류가 났다면 목록을 먼저 확인하세요.');}
   finally{busy=false;}}
- function beginCode(which,message) {stage=which;show('account',false);show('code-form',true);show('exit',true);set('prompt',message);el('code').focus();}
+ function beginCode(which,message) {stage=which;show('account',false);show('code-form',true);show('resend',which==='email');show('exit',true);set('prompt',message);el('code').focus();}
  async function reviewer(g,t) {
   const s=await req(STATUS,{},t);live(g,t);
   if(s?.enrolled!==true||s.customerAccess!==false||typeof s.factorReady!=='boolean'||typeof s.assigned!=='boolean')throw Error('REVIEWER');
@@ -67,18 +67,19 @@ export function mount(doc=document,win=window,transport=fetch) {
   msg(d.accepting?(d.cases.length?'기사 신청과 별도 심사자의 등록 여부를 확인하세요.':'배정할 기사 신청이 없습니다.'):'초대 코드 발급은 잠겨 있습니다. 기존 배정 상태만 확인할 수 있습니다.');
  }
  el('mode').addEventListener('change',()=>{
-  const signup=value('mode')==='enroll';show('invitation-wrap',signup);el('invitation').required=signup;el('invitation').value='';
+  const signup=value('mode')==='enroll', needsPassword=value('mode')!=='resume';show('password-wrap',needsPassword);el('password').required=needsPassword;el('password').value='';show('invitation-wrap',signup);el('invitation').required=signup;el('invitation').value='';
   el('password').autocomplete=signup?'new-password':'current-password';el('password').minLength=signup?12:1;
  });
  el('account').addEventListener('submit',e=>{e.preventDefault();void run(async g=>{
   const mode=value('mode'),pw=value('password');email=value('email').trim().toLowerCase();
-  if(!['login','operator','enroll'].includes(mode)||!email||!pw||new TextEncoder().encode(pw).length>72)throw Error('INPUT');
+  if(!['login','operator','enroll','resume'].includes(mode)||!email||(mode!=='resume'&&!pw)||new TextEncoder().encode(pw).length>72)throw Error('INPUT');
   const invite=value('invitation');clearSecrets();
+  if(mode==='resume'){beginCode('email','이미 받은 이메일 인증번호를 입력하거나 이메일을 다시 받으세요.');return;}
   if(mode==='enroll') {
    if(!INV.test(invite)||pw.length<12)throw Error('INPUT');
    const x=await req('/auth/v1/signup',{email,password:pw,data:{jsb_reviewer_invite:invite}});
    live(g,null);if(x?.access_token){token=x.access_token;throw Error('EMAIL_CONFIRMATION');}
-   beginCode('email','이메일로 받은 6자리 인증번호를 입력하세요. 메일함과 스팸함을 확인해 주세요.');return;
+   resendAfter=Date.now()+60000;beginCode('email','이메일로 받은 6자리 인증번호를 입력하세요. 메일함과 스팸함을 확인해 주세요.');return;
   }
   const a=await req('/auth/v1/token?grant_type=password',{email,password:pw});live(g,null);session(a);
   const t=token;
@@ -97,7 +98,10 @@ export function mount(doc=document,win=window,transport=fetch) {
  el('code-form').addEventListener('submit',e=>{e.preventDefault();void run(async g=>{
   const c=value('code'),t=token;el('code').value='';live(g,t);if(!CODE.test(c))throw Error('CODE');
   if(stage==='email'){
-   const a=await req('/auth/v1/verify',{email,token:c,type:'email'});live(g,t);session(a);await reviewer(g,token);return;
+   let a;
+   try{a=await req('/auth/v1/verify',{email,token:c,type:'email'});}
+   catch(error){live(g,t);if([400,403,422,429].includes(error.status)){msg('인증번호를 확인해 주세요. 번호가 만료됐거나 받지 못했다면 이메일을 다시 요청하세요.');el('code').focus();return;}throw error;}
+   live(g,t);session(a);await reviewer(g,token);return;
   }
   const step=stage;if(!['operator','new-totp'].includes(step)||!UUID.test(factor??''))throw Error('MFA');
   const path='/auth/v1/factors/'+factor;const ch=await req(path+'/challenge',{},t);live(g,t);if(!UUID.test(ch?.id??''))throw Error('MFA');
@@ -112,6 +116,14 @@ export function mount(doc=document,win=window,transport=fetch) {
   if(r?.issued!==true||r.notified!==false||r.assigned!==false||r.customerAccess!==false)throw Error('INVITE');
   await list(g,t);live(g,t);set('issued',key);show('issued-wrap',true);msg('코드를 만들었습니다. 자동 발송되지 않았습니다.');
  });});
+ el('resend').addEventListener('click',()=>void run(async g=>{
+  if(stage!=='email'||!email||token)throw Error('STATE');
+  if(Date.now()<resendAfter){msg('재발송은 1분 간격으로 요청할 수 있습니다.');return;}
+  resendAfter=Date.now()+60000;
+  try{await req('/auth/v1/resend',{email,type:'signup'});}
+  catch(error){if(![400,403,422,429].includes(error.status))throw error;}
+  live(g,null);msg('등록된 이메일이면 인증 메일을 다시 받을 수 있습니다. 받은 편지함과 스팸함을 확인하세요.');
+ }));
  el('refresh').addEventListener('click',()=>void run(g=>list(g,token)));
  el('exit').addEventListener('click',()=>close());
  win.addEventListener('pagehide',()=>close(''));
