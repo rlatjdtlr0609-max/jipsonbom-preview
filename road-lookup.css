@@ -1,0 +1,4 @@
+#road-widget:not(:empty){height:min(30rem,68vh);min-height:16rem;max-width:38rem;outline:1px solid #dcd4e9;overflow:hidden}
+#road-widget iframe{max-width:100%;border:0}
+#road-result:not(:empty){font-weight:700;overflow-wrap:anywhere}
+#close-road[hidden]{display:none}
