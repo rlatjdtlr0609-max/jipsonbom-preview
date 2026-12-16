@@ -1,0 +1,8 @@
+.jsb-public-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding-block:.35rem}
+[data-jsb-share] [hidden]{display:none}
+[data-jsb-share] input,.jsb-address-row input{max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #7155a5;border-radius:.55rem;padding:.65rem .7rem;font:inherit}
+[data-jsb-share] [role=status]:empty{display:none}
+.jsb-address-row{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.35rem}
+.jsb-address-row input{flex:0 1 23rem;min-height:2.75rem}
+#address-results{padding:0;display:grid;list-style:none;gap:.4rem;justify-items:start}
+#address-results button{text-align:left;white-space:normal}
