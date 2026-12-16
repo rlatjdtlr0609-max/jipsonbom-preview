@@ -14,11 +14,21 @@
 <div id="setup" hidden><p>인증 앱에 아래 키를 시간 기반(TOTP)으로 직접 입력한 뒤 6자리 번호를 확인하세요. 이 키는 다른 사람에게 보내지 마세요.</p><output id="setup-key"></output></div>
 <label>인증번호 <input id="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}"></label>
 <button type="submit">인증 확인</button><button id="resend" type="button" hidden>이메일 다시 받기</button></form>
-<div id="reviewer" hidden><button id="totp" type="button" hidden>인증 앱 처음 연결</button><a id="go" hidden href="https://jipsonbom-staging.pages.dev/provider-review">배정된 기사 심사 화면으로</a></div>
+<div id="reviewer" hidden><button id="qnet-start" type="button" hidden>Q-Net 진위 확인 기록</button><button id="totp" type="button" hidden>인증 앱 처음 연결</button><a id="go" hidden href="https://jipsonbom-staging.pages.dev/provider-review">배정된 기사 심사 화면으로</a></div>
+<section id="qnet" hidden aria-labelledby="qnet-title">
+<h2 id="qnet-title">Q-Net 자격증·확인서 진위 확인 기록</h2>
+<p>심사자가 Q-Net에서 직접 확인한 결과만 기록합니다. 성명, 관리번호, 문서확인번호, 증빙 원본을 이 화면이나 채팅에 입력하지 마세요. 결과 기록만으로 기사 승인이나 고객 자료 접근이 열리지 않습니다.</p>
+<p><a href="https://www.q-net.or.kr/qlf006.do?gId=&amp;gSite=Q&amp;id=qlf00601" target="_blank" rel="noopener noreferrer">Q-Net 자격증 진위 확인</a> <a href="https://www.q-net.or.kr/iss004.do?gSite=Q&amp;id=iss00401" target="_blank" rel="noopener noreferrer">Q-Net 확인서 진위 확인</a></p>
+<div id="qnet-cases"></div>
+<form id="qnet-form" hidden><h3 id="qnet-case"></h3><p id="qnet-history" role="status"></p>
+<label>확인 방법 <select id="qnet-method"><option value="QNET_CERT">상장형 자격증</option><option value="QNET_STATEMENT">자격취득사항 확인서</option></select></label>
+<label>확인 결과 <select id="qnet-result" required><option value="">선택해 주세요</option><option value="MATCHED">진위와 신청자·자격 일치</option><option value="MISMATCH">불일치</option><option value="UNVERIFIED">확인되지 않음</option></select></label>
+<label><input id="qnet-checked" type="checkbox" required> 공식 화면에서 직접 조회했고 결과를 그대로 기록합니다.</label>
+<button type="submit">확인 결과 기록</button></form></section>
 <section id="operator" hidden aria-labelledby="op-title"><h2 id="op-title">기사 심사 배정</h2><p>신청 정보와 고객 사진을 표시하지 않습니다. 코드를 만든 뒤 별도 연락으로 직접 전달하세요. 자동 발송되지 않습니다.</p>
 <button id="refresh" type="button">목록 새로고침</button><div id="cases"></div>
 <form id="invite-form" hidden><h3 id="chosen"></h3><label>별도 심사자 이메일 <input id="recipient" type="email" maxlength="254" required autocomplete="off"></label>
 <label><input id="confirm" type="checkbox" required> 신청자 및 운영 담당자와 다른 사람이며, 맡길 신청 건과 자격 검토 범위를 확인했습니다.</label>
 <button type="submit">일회용 초대 코드 만들기</button></form>
 <p id="issued-wrap" hidden>초대 코드는 24시간 동안 한 번만 사용할 수 있습니다. 심사자에게 이 화면 주소와 아래 코드를 비공개로 전달하세요. <output id="issued"></output></p>
-</section><button id="exit" type="button" hidden>처음으로</button></main><script type="module" src="./reviewer-connect.mjs"></script></body></html>
+</section><button id="exit" type="button" hidden>처음으로</button></main><script type="module" src="./reviewer-connect-qnet.mjs"></script></body></html>
