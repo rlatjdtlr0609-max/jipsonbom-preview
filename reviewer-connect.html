@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://krcfrvwiasbgttdprptd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>집손봄 기사 심사자 연결</title><link rel="stylesheet" href="./reviewer-connect.css"></head>
+<body><main><h1>집손봄 기사 심사자 연결</h1><p>기사 신청자와 운영 담당자가 아닌 별도의 심사자만 등록할 수 있습니다. 고객 사진을 볼 수 있는 계정은 아닙니다.</p>
+<p role="status" id="message" aria-live="polite">이메일과 비밀번호를 입력해 주세요.</p>
+<noscript>브라우저에서 자바스크립트를 켜야 이용할 수 있습니다.</noscript>
+<form id="account"><label>구분 <select id="mode"><option value="login">심사자 로그인</option><option value="enroll">초대 코드로 심사자 등록</option><option value="operator">운영 담당자 로그인</option></select></label>
+<label>이메일 <input id="email" type="email" required autocomplete="username" maxlength="254"></label>
+<label>비밀번호 <input id="password" type="password" required maxlength="72" autocomplete="current-password"></label>
+<label hidden id="invitation-wrap">일회용 초대 코드 <input id="invitation" type="password" autocomplete="off" maxlength="64" pattern="[a-f0-9]{64}"></label>
+<button type="submit">계속</button></form>
+<form id="code-form" hidden><p id="prompt"></p>
+<div id="setup" hidden><p>인증 앱에 아래 키를 시간 기반(TOTP)으로 직접 입력한 뒤 6자리 번호를 확인하세요. 이 키는 다른 사람에게 보내지 마세요.</p><output id="setup-key"></output></div>
+<label>인증번호 <input id="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}"></label>
+<button type="submit">인증 확인</button></form>
+<div id="reviewer" hidden><button id="totp" type="button" hidden>인증 앱 처음 연결</button><a id="go" hidden href="https://jipsonbom-staging.pages.dev/provider-review">배정된 기사 심사 화면으로</a></div>
+<section id="operator" hidden aria-labelledby="op-title"><h2 id="op-title">기사 심사 배정</h2><p>신청 정보와 고객 사진을 표시하지 않습니다. 코드를 만든 뒤 별도 연락으로 직접 전달하세요. 자동 발송되지 않습니다.</p>
+<button id="refresh" type="button">목록 새로고침</button><div id="cases"></div>
+<form id="invite-form" hidden><h3 id="chosen"></h3><label>별도 심사자 이메일 <input id="recipient" type="email" maxlength="254" required autocomplete="off"></label>
+<label><input id="confirm" type="checkbox" required> 신청자 및 운영 담당자와 다른 사람이며, 맡길 신청 건과 자격 검토 범위를 확인했습니다.</label>
+<button type="submit">일회용 초대 코드 만들기</button></form>
+<p id="issued-wrap" hidden>초대 코드는 24시간 동안 한 번만 사용할 수 있습니다. 심사자에게 이 화면 주소와 아래 코드를 비공개로 전달하세요. <output id="issued"></output></p>
+</section><button id="exit" type="button" hidden>처음으로</button></main><script type="module" src="./reviewer-connect.mjs"></script></body></html>
