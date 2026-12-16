@@ -29,10 +29,14 @@
 <label><input id="approve-identity" type="checkbox" required> 신청자 본인과 공식 자격의 명의가 맞는지 확인했습니다.</label>
 <label><input id="approve-scope" type="checkbox" required> 해당 자격이 신청한 수리 분야의 기준을 충족하는지 직접 확인했습니다.</label>
 <button type="submit">자격 승인 기록</button></form></section>
-<section id="operator" hidden aria-labelledby="op-title"><h2 id="op-title">기사 심사 배정</h2><p>신청 정보와 고객 사진을 표시하지 않습니다. 코드를 만든 뒤 별도 연락으로 직접 전달하세요. 자동 발송되지 않습니다.</p>
+<section id="operator" hidden aria-labelledby="op-title"><h2 id="op-title">기사 심사 배정</h2>
+<section aria-labelledby="release-title"><h3 id="release-title">기사 운영 준비 확인</h3>
+<p>자격 승인, 실제 활동, 적용 요금은 별도로 확인합니다. 조회만 하며 변경하지 않습니다.</p>
+<button type="button" id="check-readiness">현재 준비 상태 조회</button>
+<p id="readiness" role="status" aria-live="polite"></p></section><p>신청 정보와 고객 사진을 표시하지 않습니다. 코드를 만든 뒤 별도 연락으로 직접 전달하세요. 자동 발송되지 않습니다.</p>
 <button id="refresh" type="button">목록 새로고침</button><div id="cases"></div>
 <form id="invite-form" hidden><h3 id="chosen"></h3><label>별도 심사자 이메일 <input id="recipient" type="email" maxlength="254" required autocomplete="off"></label>
 <label><input id="confirm" type="checkbox" required> 신청자 및 운영 담당자와 다른 사람이며, 맡길 신청 건과 자격 검토 범위를 확인했습니다.</label>
 <button type="submit">일회용 초대 코드 만들기</button></form>
 <p id="issued-wrap" hidden>초대 코드는 24시간 동안 한 번만 사용할 수 있습니다. 심사자에게 이 화면 주소와 아래 코드를 비공개로 전달하세요. <output id="issued"></output></p>
-</section><button id="exit" type="button" hidden>처음으로</button></main><script type="module" src="./reviewer-connect-approval.mjs"></script></body></html>
+</section><button id="exit" type="button" hidden>처음으로</button></main><script type="module" src="./reviewer-connect-readiness.mjs"></script></body></html>
