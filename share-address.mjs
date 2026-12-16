@@ -1,5 +1,6 @@
 const base='https://rlatjdtlr0609-max.github.io/jipsonbom-preview/';
 const allowed=Object.freeze({
+ main:['','집손봄'],
  customer:['customer-guide.html','집손봄 고객 이용안내'],
  guest:['guest-repair.html','집손봄 비회원 수리접수 안내'],
  technician:['technician-apply.html','집손봄 개인 수리기사 가입 안내'],
@@ -14,21 +15,21 @@ export function mountPublicShare(root=document,win=window){
   const btn=group.querySelector('button'),feedback=group.querySelector('[role=status]'),manual=group.querySelector('input');
   if(!btn||!feedback||!manual)continue;
   group.dataset.jsbShareMounted='1';
-  const [page,title]=allowed[kind],url=new URL(page,base).href;
+  const title='집손봄',url=base;
   const doc=group.ownerDocument;
   const kakao=doc.createElement('button');kakao.type='button';
   kakao.className=btn.className;kakao.dataset.jsbKakao='true';kakao.textContent='카카오톡 공유';
   const copyButton=doc.createElement('button');copyButton.type='button';
   copyButton.className=btn.className;copyButton.textContent='링크 복사';
-  copyButton.hidden=true;btn.after(kakao,copyButton);
+  btn.after(kakao,copyButton);
   let busy=false,copyForKakao=false;
   function reset(){
-   manual.hidden=true;manual.value='';copyButton.hidden=true;feedback.textContent='';copyForKakao=false;
+   manual.hidden=true;manual.value='';feedback.textContent='';copyForKakao=false;
   }
   async function copy(forKakao){
    try{
     await win.navigator.clipboard.writeText(url);
-    feedback.textContent=forKakao?'공개 링크를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.':'공개 안내 링크를 복사했습니다.';
+    feedback.textContent=forKakao?'집손봄 메인 링크를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.':'집손봄 메인 링크를 복사했습니다.';
     return;
    }catch{}
    manual.value=url;manual.hidden=false;manual.focus();manual.select();
@@ -63,7 +64,7 @@ export function mountPublicShare(root=document,win=window){
    try{await copy(copyForKakao);}finally{busy=false;}
   });
   win.addEventListener('pagehide',reset);
-  btn.hidden=false;
+  if(kind!=='main')btn.hidden=false;
  }
 }
 if(typeof document!=='undefined')mountPublicShare();

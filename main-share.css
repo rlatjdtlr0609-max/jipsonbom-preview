@@ -1,0 +1,4 @@
+.jsb-public-home .hy-hero-actions > [data-jsb-share=main]{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;width:100%}
+.jsb-public-home .hy-hero-actions > [data-jsb-share=main] > button{width:auto;min-height:44px}
+.jsb-public-home .hy-hero-actions > [data-jsb-share=main] > [role=status],.jsb-public-home .hy-hero-actions > [data-jsb-share=main] > input{flex-basis:100%;min-width:0;max-width:100%}
+[data-jsb-share=main] [hidden],[data-jsb-share=main] [role=status]:empty{display:none!important}
