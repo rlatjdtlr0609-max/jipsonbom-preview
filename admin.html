@@ -10,7 +10,7 @@
  <title>집손봄 관리자 통합 관제 | 개발 환경</title>
  <link rel="stylesheet" href="./admin.css?v=work161-fixed-1">
  <script defer src="./admin-work420.js?v=work420"></script>
-<link rel="stylesheet" href="./work240-accessibility.css?v=240-1"><script src="./work240-accessibility.js?v=240-1" defer></script></head>
+<link rel="stylesheet" href="./work240-accessibility.css?v=240-1"><script src="./work240-accessibility.js?v=240-1" defer></script><link rel="stylesheet" href="./admin-live-links.css"></head>
 <body>
  <header class="topbar">
   <a class="brand" href="./index.html#home" aria-label="집손봄 메인 홈페이지">
@@ -24,6 +24,18 @@
   </div>
  </header>
  <main>
+    <section class="release-links" aria-labelledby="live-release-links-title">
+     <h2 id="live-release-links-title">운영 배포 기능 확인</h2>
+     <p>배포된 화면을 확인하는 링크입니다. 고객 이름·연락처·사진은 이 고정 화면에서 불러오지 않습니다.</p>
+     <ul>
+      <li><a href="./photo-guide.html">사진 가이드 이미지 보기</a><span>수리 분야별 전체·근접·다른 각도 예시</span></li>
+      <li><a href="https://jipsonbom-staging.pages.dev/guest-intake" rel="noopener noreferrer">비회원 접수·조회와 문의 진행표</a><span>기존 조회 코드로 확인. 추가 사진 요청이 있으면 같은 접수에서 첨부 가능 여부 확인</span></li>
+      <li><a href="https://jipsonbom-staging.pages.dev/member-auth/login" rel="noopener noreferrer">회원 문의와 진행표</a><span>고객 회원 로그인 후 본인 문의 확인</span></li>
+      <li><a href="https://jipsonbom-staging.pages.dev/provider-auth?mode=login" rel="noopener noreferrer">기사 신청 진행표</a><span>기사 로그인 후 본인 신청 상태 확인</span></li>
+      <li><a href="https://jipsonbom-staging.pages.dev/intake-review" rel="noopener noreferrer">비회원 접수·사진 운영 검토</a><span>권한이 있는 운영 계정 인증 필요</span></li>
+      <li><a href="./service-status.html">운영 중인 서비스 확인</a><span>현재 공개 범위와 이용 조건</span></li>
+     </ul>
+    </section>
   <div class="auth-layout" id="auth-layout">
    <section class="auth-intro" aria-label="관리자 환경 소개">
     <span class="eyebrow">집손봄 통합 운영센터</span>
