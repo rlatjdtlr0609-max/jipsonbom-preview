@@ -7,7 +7,7 @@
  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://ohwkywomdqgcnptsnhwk.supabase.co; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'">
  <meta name="referrer" content="no-referrer">
- <title>집손봄 관리자 통합 관제 | 개발 환경</title>
+ <title>집손봄 관리자 통합 관제</title>
  <link rel="stylesheet" href="./admin.css?v=work161-fixed-1">
  <script defer src="./admin-work420.js?v=work420"></script>
 <link rel="stylesheet" href="./work240-accessibility.css?v=240-1"><script src="./work240-accessibility.js?v=240-1" defer></script><link rel="stylesheet" href="./admin-live-links.css"></head>
@@ -18,13 +18,26 @@
    <span><strong>집손봄</strong><small>ADMIN OPERATIONS</small></span>
   </a>
   <div class="topbar-right">
-   <span class="env">DEV · 개발용</span>
+   <span class="env">운영 관제 안내</span>
    <span id="session-label" class="session-label" hidden>인증된 관리자</span>
    <button id="logout" class="plain-btn" type="button" hidden>로그아웃</button>
   </div>
  </header>
  <main>
-    <section class="release-links" aria-labelledby="live-release-links-title">
+    <section class="release-links" aria-labelledby="operating-console-title">
+     <h1 id="operating-console-title">집손봄 관리자 통합 관제</h1>
+     <p><a class="primary-btn" href="https://jipsonbom-staging.pages.dev/intake-review#operations" rel="noopener noreferrer">실제 관리자 통합 관제 열기</a></p>
+     <p>운영 계정과 인증 앱으로 로그인하면 담당 권한에 따라 실제 업무가 열립니다. 아래 24개 상세 미리보기는 운영 데이터와 별개입니다.</p>
+     <ul>
+       <li><a href="https://jipsonbom-staging.pages.dev/intake-review#ops-requests">고객 접수 검토</a><span>회원·비회원 접수</span></li>
+       <li><a href="https://jipsonbom-staging.pages.dev/intake-review#ops-workers">수리기사 심사</a><span>신청·자격 확인·활성화</span></li>
+       <li><a href="https://jipsonbom-staging.pages.dev/intake-review#ops-prices">공임·운영 정책</a><span>공식 단가 및 고객 공임표</span></li>
+       <li><a href="https://jipsonbom-staging.pages.dev/intake-review#ops-matching">기사 선택·견적·예약</a><span>같은 접수 건에 연결</span></li>
+       <li><a href="https://jipsonbom-staging.pages.dev/intake-review#ops-aftercare">작업 완료·A/S</a><span>방문 작업과 담당기사 업무번호</span></li>
+       <li><a href="https://jipsonbom-staging.pages.dev/intake-review#ops-photo">사진 검사·보관</a><span>보호된 사진·접수 상태 관리</span></li>
+     </ul>
+   </section>
+   <section class="release-links" aria-labelledby="live-release-links-title">
      <h2 id="live-release-links-title">운영 배포 기능 확인</h2>
      <p>배포된 화면을 확인하는 링크입니다. 고객 이름·연락처·사진은 이 고정 화면에서 불러오지 않습니다.</p>
      <ul>
@@ -51,7 +64,7 @@
    <section class="auth-card" aria-label="관리자 로그인">
     <div class="card-head">
      <div class="mini-icon" aria-hidden="true">⌁</div>
-     <h2>관리자 보안 로그인</h2>
+     <h2>개발용 24개 화면 미리보기</h2>
      <p>테스트 계정은 비밀번호로 로그인하면 24개 관제 화면을 둘러볼 수 있습니다. 실제 DB·업무 기능은 별도 인증이 필요합니다.</p>
     </div>
     <form id="login-form" autocomplete="on">
@@ -107,7 +120,7 @@
     </form>
     <p id="auth-status" class="auth-status" role="status" aria-live="polite">관리자 권한이 부여된 계정만 이용할 수 있습니다.</p>
     <p><a class="primary-btn" href="https://jipsonbom-admin-dev.pages.dev/" rel="noopener noreferrer">실제 관리자 업무 보안 로그인</a></p>
-    <p><a class="primary-btn" href="https://jipsonbom-staging.pages.dev/intake-review" rel="noopener noreferrer">비회원 접수 검토·내부 견적 초안 (관리자 인증)</a></p>
+    <p><a class="primary-btn" href="https://jipsonbom-staging.pages.dev/intake-review" rel="noopener noreferrer">실제 운영 관제 (관리자 인증)</a></p>
     <p><a class="primary-btn" href="./reviewer-connect.html" rel="noopener noreferrer">독립 기사 심사자 초대·배정 (운영 담당자 인증)</a></p>
     <p class="auth-disclaimer">비회원 접수 검토와 심사자 초대·배정은 각각 운영 계정과 인증 앱 확인이 필요합니다. 기사에게 고객 요청을 배정하는 기능, 예약, 결제는 아직 잠겨 있습니다.</p>
     <div class="auth-note">개발용 테스트 계정의 비밀번호 로그인은 화면 미리보기만 허용합니다. 실제 관리자 DB 조회·업무 실행은 위 비공개 보안 로그인에서만 진행하며, 별도 회원가입이나 권한부여 기능은 제공하지 않습니다.</div>
