@@ -546,6 +546,15 @@
    const box=create('section','nav-group');
    box.append(create('h3','',group.title));
    for(const [id,label] of group.entries){
+    if(id==='applications'){
+     const link=create('a','nav-link',label);
+     link.href='https://jipsonbom-staging.pages.dev/intake-review#ops-workers';
+     link.rel='noopener noreferrer';
+     link.style.display='block';
+     link.style.textDecoration='none';
+     box.append(link);
+     continue;
+    }
     const b=create('button','nav-link',label);
     b.type='button';b.dataset.screenId=id;
     b.addEventListener('click',()=>{
