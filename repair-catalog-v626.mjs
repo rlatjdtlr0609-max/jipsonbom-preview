@@ -83,7 +83,7 @@ async function start(root,{feed=null,guide=null}={}){
      const note=card.querySelector('small');if(note)note.textContent=floor(c,major(c));
     }
    }
-   root.append(q(d,'p','같은 방문의 출장비는 한 번만 적용됩니다. 고객이 금액·날짜·시간을 확인한 뒤 예약을 확정합니다.'));
+   root.append(q(d,'p','같은 방문의 출장비는 한 번만 적용됩니다. 고객이 견적과 방문 시간을 승인한 뒤, 견적을 보낸 기사가 최종 수락해야 방문이 확정됩니다.'));
   }
   if(owner||guest){
    const hint=root.dataset.repairHint||takeRepairHint(win),c=cat.categories.find(x=>x.id===hint);
