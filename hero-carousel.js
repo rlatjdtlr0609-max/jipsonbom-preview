@@ -9,8 +9,8 @@
  const toggle=controls.querySelector('.hero-carousel-toggle');
  const photos=[
    {src:img.getAttribute('src'),alt:img.alt},
-   {src:'./assets/hero-female-faucet-realistic-20261214.webp',alt:'밝은 집 주방에서 수전을 수리하는 여성 기사 · AI 생성 시연 사진'},
-   {src:'./assets/hero-male-door-realistic-20261214.webp',alt:'밝은 집 안에서 문 경첩을 수리하는 남성 기사 · AI 생성 시연 사진'}
+   {src:'./assets/work855-team-female.jpeg',alt:'실내 벽 브래킷 작업 여성 기사 · 시안용 예시 사진'},
+   {src:'./assets/work855-hero-led.jpeg',alt:'조명 작업 남성 기사 · 시안용 예시 사진'}
  ];
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const preloaded=photos.map(p=>{const image=new Image();image.src=p.src;return image;});

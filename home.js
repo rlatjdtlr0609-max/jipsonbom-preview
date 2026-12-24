@@ -64,7 +64,24 @@
   }
   resultList.hidden=false;
  };
+ const estimateTitle=document.getElementById('estimate-title'),estimateItem=document.getElementById('w855-estimate-item'),estimatePrice=document.getElementById('w855-estimate-price'),estimateLink=document.getElementById('w855-estimate-link'),estimateDetail=document.getElementById('w855-estimate-detail');
+ const renderEstimate=(label='')=>{
+  if(!estimateTitle||!estimateItem||!estimatePrice||!estimateLink||!estimateDetail)return;
+  const details=[...catalogRoot?.querySelectorAll('details.jsb-catalog-detail[id]')||[]];
+  const detail=label?details.find(x=>x.querySelector('summary')?.textContent.replace(/^\d+\.\s*/,'').trim()===officialLabel(label)):details[0];
+  if(!detail||!/^repair-[a-z][a-z0-9-]{1,23}$/.test(detail.id)){
+   estimateTitle.textContent=label||'수리 분야를 선택해 주세요';estimateItem.textContent='확인된 공임 목록을 불러오는 중이거나 표시할 항목이 없습니다.';estimatePrice.textContent='공임 확인';estimateLink.href='https://jipsonbom-staging.pages.dev/guest-intake';estimateDetail.href='#price-guide';return;
+  }
+  const name=detail.querySelector('summary').textContent.replace(/^\d+\.\s*/,'').trim();
+  const li=[...detail.querySelectorAll('li')].find(x=>x.querySelector('strong')&&x.querySelector('span')?.textContent.includes('원'))||detail.querySelector('li:has(strong)');
+  estimateTitle.textContent=name;estimateItem.textContent=li?.querySelector('strong')?.textContent||'작업 범위 확인';
+  estimatePrice.textContent=li?.querySelector('span')?.textContent.replace(/^\s*·\s*/,'')||'별도 견적';
+  estimateDetail.href='#'+detail.id;estimateLink.href='https://jipsonbom-staging.pages.dev/guest-intake?repair='+encodeURIComponent(detail.id.slice(7));
+ };
+ estimateDetail?.addEventListener('click',()=>{const a=document.getElementById(estimateDetail.hash.slice(1));if(a?.tagName==='DETAILS')a.open=true;});
+ for(const b of document.querySelectorAll('[data-w855-query]'))b.addEventListener('click',()=>{if(query){query.value=b.dataset.w855Query;filter();query.focus();}});
  const renderChosen=()=>{
+  renderEstimate(selectedCategory);
   if(!selectedCategory)return;
   const label=officialLabel(selectedCategory);
   renderResults(catalogMatches(tokens(label)).filter(x=>x.label===label));
@@ -76,11 +93,11 @@
   selectedCategory='';
   if(query)query.value='';
   for(const card of cards)card.hidden=false;
-  resetSelection();clearResults();
+  resetSelection();clearResults();renderEstimate();
   tell('전체 수리분야 '+categories.size+'개를 표시합니다. 수리 문의는 비회원 수리접수 메뉴를 이용하세요.');
  };
  const filter=()=>{
-  selectedCategory='';
+  selectedCategory='';renderEstimate();
   const words=tokens(query?.value),term=words.length>0;
   resetSelection();
   const catalog=catalogMatches(words),catalogLabels=new Set(catalog.map(x=>x.label));
@@ -111,7 +128,7 @@
   });
   clearButton?.addEventListener('click',()=>{allCategories();filter();query.focus();});
   if(catalogRoot&&typeof MutationObserver==='function'){
-   const observer=new MutationObserver(()=>{if(tokens(query.value).length)filter();else if(selectedCategory)renderChosen();});
+   const observer=new MutationObserver(()=>{if(tokens(query.value).length)filter();else renderChosen();});
    observer.observe(catalogRoot,{childList:true,subtree:true});
   }
  }
@@ -144,7 +161,6 @@
    if(clearButton)clearButton.disabled=alreadySelected;
    tell(alreadySelected?'전체 수리분야를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
     selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 예상 공임 링크를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
-   status?.scrollIntoView({block:'nearest',behavior:'auto'});
    return;
   }
   if(target.hasAttribute('data-public-notice')){
