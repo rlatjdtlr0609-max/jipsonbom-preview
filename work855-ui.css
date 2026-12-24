@@ -214,3 +214,9 @@
 }
 
 .w855 .jsb856-hint{grid-column:1/-1;margin:0 0 5px;font-size:13px;line-height:1.55;color:#4e5968}.w855 .jsb856-hint a{font-weight:700;color:#225dbc}
+
+/* WORK858: same 16:9 image frame for all three carousel slides, including mobile.
+   Crop each source non-destructively; no stretch or layout shift. */
+.w855 .hy-hero-primary .hy-hero-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 26%;background:#e9edf1}
+.w855 .hy-hero-primary .hy-hero-img[data-hero-slide="1"]{object-position:76% 50%}
+.w855 .hy-hero-primary .hy-hero-img[data-hero-slide="2"]{object-position:50% 42%}

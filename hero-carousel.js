@@ -10,7 +10,7 @@
  const photos=[
    {src:img.getAttribute('src'),alt:img.alt},
    {src:'./assets/work855-team-female.jpeg',alt:'실내 벽 브래킷 작업 여성 기사 · 시안용 예시 사진'},
-   {src:'./assets/work855-hero-led.jpeg',alt:'조명 작업 남성 기사 · 시안용 예시 사진'}
+   {src:'./assets/work858-hero-led-young.jpeg',alt:'조명 작업 남성 기사 · 시안용 예시 사진'}
  ];
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const preloaded=photos.map(p=>{const image=new Image();image.src=p.src;return image;});
@@ -33,7 +33,7 @@
   try{
    await preloaded[index].decode();
    if(index!==active){
-    img.src=photos[index].src;img.alt=photos[index].alt;
+    img.src=photos[index].src;img.alt=photos[index].alt;img.dataset.heroSlide=String(index);
     active=index;
     counter.textContent=String(active+1).padStart(2,'0')+' / 03';
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
