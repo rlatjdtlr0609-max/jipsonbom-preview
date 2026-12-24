@@ -182,3 +182,35 @@
 }
 @media(max-width:375px){.w855-headlinks{gap:5px}.w855-headlinks a{font-size:12px}.w855-brand{font-size:21px}.w855-brand span{width:30px;height:30px}.w855-menu summary{font-size:12px}.w855 .wrap{padding-inline:14px}.w855 .w855-headrow{gap:6px}.w855 .hy-category strong{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.w855 *,.jsb-public-guide *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* WORK856 · all 19 live cards, home only. */
+.w855 .jsb856-controls{display:grid;grid-template-columns:1fr minmax(190px,280px);gap:9px 20px;align-items:center;margin:20px 0 6px;scroll-margin-top:94px}
+.w855 .jsb856-controls h3{font-size:clamp(20px,2.6vw,27px);color:#191f28;letter-spacing:-.045em;margin:0}
+.w855 .jsb856-controls input{width:100%;font:inherit;font-size:15px;min-height:46px;padding:11px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#191f28}
+.w855 .jsb856-results{font-size:13px;color:#4e5968;margin:0;grid-column:1/-1}
+.w855 .jsb-catalog-all.jsb856-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch;padding:0;scroll-margin-top:94px}
+.w855 .jsb856-card{order:var(--jsb856-order);appearance:none;font:inherit;text-align:left;min-width:0;min-height:126px;background:#fff;color:#191f28;border:1px solid #dce4ef;border-radius:15px;padding:12px 14px;display:flex;flex-direction:column;align-items:stretch;gap:4px;box-shadow:0 2px 5px #2335490a;cursor:pointer;overflow-wrap:anywhere}
+.w855 .jsb856-card:hover,.w855 .jsb856-card:focus-visible,.w855 .jsb856-card[aria-expanded=true]{border-color:#3182f6;box-shadow:0 0 0 1px #3182f6,0 4px 14px #3182f61c;outline:none}
+.w855 .jsb856-cardtop{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.w855 .jsb856-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;line-height:1;font-size:19px}
+.w855 .jsb856-icon-0{background:#e6f2ff}.w855 .jsb856-icon-1{background:#e7f6ef}.w855 .jsb856-icon-2{background:#fff1d7}.w855 .jsb856-icon-3{background:#f0e9ff}.w855 .jsb856-icon-4{background:#ffebea}.w855 .jsb856-icon-5{background:#e1f5f9}
+.w855 .jsb856-number{font-size:11px;color:#66758b;font-weight:750}
+.w855 .jsb856-card-title{color:#191f28;font-size:17px;line-height:1.4;letter-spacing:-.025em;margin-top:2px}
+.w855 .jsb856-item{font-size:13px;line-height:1.35;color:#4e5968;overflow-wrap:anywhere}
+.w855 .jsb856-amount{margin-top:auto;padding-top:3px;color:#1769d5;font-weight:800;font-size:20px;line-height:1.3;letter-spacing:-.025em;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.w855 .jsb856-quote{font-size:16px;color:#586475}.w855 .jsb856-arrow{color:#8291a6;font-size:23px;font-weight:400;line-height:1}
+.w855 .jsb856-grid .jsb-catalog-detail{grid-column:1/-1;order:var(--jsb856-order-pc);margin:0;padding:16px 20px;background:#fff;border:1px solid #b8d3f5;border-radius:15px;scroll-margin-top:100px;box-shadow:0 4px 16px #3182f610}
+.w855 .jsb856-grid .jsb-catalog-detail:not([open]){display:none}
+.w855 .jsb856-grid .jsb-catalog-detail summary{font-size:19px;padding:4px 0;min-height:40px;color:#191f28}
+.w855 .jsb856-grid .jsb-catalog-detail ul{padding-left:1.3em}.w855 .jsb856-grid .jsb-catalog-detail li{padding:7px 0;border-bottom:1px solid #eef0f3}
+.w855 .jsb856-card[hidden],.w855 .jsb856-empty[hidden]{display:none!important}
+.w855 .jsb856-empty{grid-column:1/-1;order:10000;padding:32px;text-align:center;color:#4e5968}
+@media(max-width:759px){
+ .w855 .jsb856-controls{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .w855 .jsb-catalog-all.jsb856-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;scroll-margin-top:76px}
+ .w855 .jsb856-card{padding:10px;min-height:112px}.w855 .jsb856-card-title{font-size:15px}.w855 .jsb856-item{font-size:12px}.w855 .jsb856-amount{font-size:17px}.w855 .jsb856-quote{font-size:14px}
+ .w855 .jsb856-grid .jsb-catalog-detail{order:var(--jsb856-order-mobile);padding:12px;scroll-margin-top:76px}
+ .w855 .jsb856-grid .jsb-catalog-detail summary{font-size:17px}.w855 .jsb856-grid .jsb-catalog-detail li{overflow-wrap:anywhere}
+}
+
+.w855 .jsb856-hint{grid-column:1/-1;margin:0 0 5px;font-size:13px;line-height:1.55;color:#4e5968}.w855 .jsb856-hint a{font-weight:700;color:#225dbc}
