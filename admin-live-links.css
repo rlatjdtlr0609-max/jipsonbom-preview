@@ -5,4 +5,8 @@
 .release-links a,.release-links span{display:block;overflow-wrap:anywhere}
 .release-links a{color:#15436e;font-weight:700;text-decoration:underline}
 .release-links span{font-size:.9rem;margin-top:.2rem}
+/* The primary link must win over the generic link color above. */
+.release-links a.primary-btn,.release-links a.primary-btn:visited{display:inline-flex;align-items:center;justify-content:center;min-height:46px;height:auto;padding:.65rem 1rem;color:#fff;background:#563d98;text-decoration:none;line-height:1.5;max-width:100%;text-align:center}
+.release-links a.primary-btn:hover,.release-links a.primary-btn:focus-visible{color:#fff;background:#44317f}
+
 .release-links{width:min(1120px,calc(100% - 2rem));margin-inline:auto;box-sizing:border-box}

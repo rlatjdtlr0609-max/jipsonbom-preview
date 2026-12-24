@@ -35,6 +35,17 @@ export function takeRepairHint(w=window,clean=false){
 async function start(root,{feed=null,guide=null}={}){
  const d=root.ownerDocument,win=d.defaultView,where=root.dataset.jsbRepairCatalog;
  const main=where==='home',owner=where==='member',guest=where==='guest';
+ // This is the same public, conditional pilot-price RPC used by guest intake.
+ // The public price table is a reference, never a region-wide price promise.
+ if(main&&!feed){
+  const pilotNotice=d.getElementById('local-pilot-price');
+  if(pilotNotice)void get('jsb_first_sink_pilot_price').then(v=>{
+   if(!price(v)||!pilotNotice.isConnected)return;
+   const notice=d.createTextNode('예상 공임표는 일반 참고 기준입니다. 광명시 일직동 싱크대 수전 교체는 시범 기준 공임 '+won(v)+' (출장 1회 포함, 제품·부품비 별도). 해당 지역·작업 항목의 접수 화면에 시범 기준 공임이 표시될 때 적용되며 방문 예약은 확정되지 않습니다. 시범 작업 A/S 기준은 30일이며 온라인 A/S 기능은 준비 중입니다. ');
+   const check=q(d,'a','지역과 작업 항목을 선택하여 실제 적용 기준 확인');check.href=W+'/guest-intake?repair=faucet';check.rel='noopener';
+   pilotNotice.replaceChildren(notice,check);
+  }).catch(()=>{});
+ }
  const pending=q(d,'p','수리 분야와 예상 공임을 불러오는 중입니다.');root.append(pending);
  const inp=(sel,txt)=>{const p=q(d,'p',txt);p.setAttribute('data-repair-price-hint','');(sel.closest('label')??sel).after(p);return p;};
  const link=(u,s)=>Object.assign(q(d,'a',s),{href:u,rel:'noopener'});
