@@ -6,6 +6,8 @@
  const query=document.getElementById('hyQuery');
  const status=document.getElementById('work365-public-status');
  const clearButton=document.getElementById('work385-search-clear');
+ const resultList=document.getElementById('work850-search-results');
+ const catalogRoot=document.querySelector('[data-jsb-repair-catalog="home"]');
  const faqButton=document.getElementById('work385-faq-toggle');
  const faqItems=[...document.querySelectorAll('#help-center .jsb-faq details')];
  const cards=[...document.querySelectorAll('#screen [data-screen="home"] [data-cat]')]
@@ -23,31 +25,64 @@
   '전문 기사':['기사','작업자','전문가']
  };
  const clean=s=>String(s||'').normalize('NFKC').toLocaleLowerCase('ko-KR').trim();
+ const tokens=value=>clean(value).slice(0,80).split(/[\s,·/]+/u).filter(Boolean);
+ // Require every search token in the same category or same catalog-item context.
+ // Matching against a single concatenated string incorrectly rejects ordinary multiword searches.
+ const matches=(words,fields)=>words.every(word=>fields.some(field=>clean(field).includes(word)));
  const tell=message=>{if(status)status.textContent=message;};
+ const clearResults=()=>{
+  if(resultList){resultList.replaceChildren();resultList.hidden=true;}
+ };
+ const catalogMatches=words=>{
+  if(!words.length||!catalogRoot)return [];
+  return [...catalogRoot.querySelectorAll('details.jsb-catalog-detail[id]')].flatMap(detail=>{
+   const label=detail.querySelector('summary')?.textContent?.replace(/^\d+\.\s*/,'').trim();
+   if(!label||!/^repair-[a-z][a-z0-9-]{1,23}$/.test(detail.id))return [];
+   const fields=[label,...(aliases[label]||[])];
+   const itemNames=[...detail.querySelectorAll('li strong')].map(item=>item.textContent.trim()).filter(Boolean);
+   const items=itemNames.filter(item=>matches(words,[...fields,item]));
+   return (matches(words,fields)||items.length)?[{detail,label,items}]:[];
+  });
+ };
+ const renderResults=matches=>{
+  clearResults();
+  if(!resultList||!matches.length)return;
+  for(const {detail,label,items} of matches){
+   const li=document.createElement('li'),a=document.createElement('a');
+   a.href='#'+detail.id;a.textContent=label+' 예상 공임 보기'+(items.length?' · '+items.slice(0,2).join(' / '):'');
+   a.addEventListener('click',()=>{detail.open=true;});
+   li.append(a);resultList.append(li);
+  }
+  resultList.hidden=false;
+ };
  const resetSelection=()=>{
   for(const card of cards){card.classList.remove('work385-selected');card.removeAttribute('aria-pressed');}
  };
  const allCategories=()=>{
   if(query)query.value='';
   for(const card of cards)card.hidden=false;
-  resetSelection();
+  resetSelection();clearResults();
   tell('전체 수리분야 '+categories.size+'개를 표시합니다. 수리 문의는 비회원 수리접수 메뉴를 이용하세요.');
  };
  const filter=()=>{
-  const term=clean(query?.value).slice(0,80);
+  const words=tokens(query?.value),term=words.length>0;
   resetSelection();
+  const catalog=catalogMatches(words),catalogLabels=new Set(catalog.map(x=>x.label));
   const matched=new Set();
   for(const card of cards){
    const label=card.dataset.cat;
-   const fields=[label,card.textContent,...(aliases[label]||[])].map(clean);
-   const visible=!term||fields.some(field=>field.includes(term));
+   const fields=[label,card.textContent,...(aliases[label]||[])];
+   const visible=!term||catalogLabels.has(label)||matches(words,fields);
    card.hidden=!visible;
-   if(visible)matched.add(label);
+   if(term&&visible)matched.add(label);
   }
-  tell(!term?'전체 수리분야 '+categories.size+'개를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
-   matched.size?'검색 결과: '+matched.size+'개 수리분야. 선택하면 해당 분야의 안내를 볼 수 있습니다.':
+  renderResults(catalog);
+  const found=new Set([...matched,...catalogLabels]);
+  tell(!term?'전체 대표 수리분야 '+categories.size+'개를 표시합니다. 아래 전체 19개 수리 분야 및 예상 공임도 확인하세요.':
+   found.size?'검색 결과: '+found.size+'개 수리분야. 해당 분야의 안내와 예상 공임을 확인하세요.':
+   catalogRoot&&!catalogRoot.querySelector('details.jsb-catalog-detail')?'대표 수리 분야에는 일치 항목이 없습니다. 상세 공임 목록이 준비되면 검색 결과를 다시 확인할 수 있습니다.':
    '일치하는 수리분야가 없습니다. 다른 검색어를 입력하거나 전체 보기를 선택하세요.');
-  if(clearButton)clearButton.disabled=!term;
+  if(clearButton)clearButton.disabled=!clean(query?.value);
  };
  if(search&&query&&status){
   search.addEventListener('submit',event=>{event.preventDefault();filter();});
@@ -56,6 +91,10 @@
    if(event.key==='Escape'){event.preventDefault();allCategories();filter();}
   });
   clearButton?.addEventListener('click',()=>{allCategories();filter();query.focus();});
+  if(catalogRoot&&typeof MutationObserver==='function'){
+   const observer=new MutationObserver(()=>{if(tokens(query.value).length)filter();});
+   observer.observe(catalogRoot,{childList:true,subtree:true});
+  }
  }
  faqButton?.addEventListener('click',()=>{
   if(!faqItems.length)return;
@@ -72,6 +111,7 @@
    const selected=target.dataset.cat;
    if(!categories.has(selected))return;
    if(query)query.value='';
+   clearResults();
    const alreadySelected=target.classList.contains('work385-selected');
    for(const card of cards){
     const match=card.dataset.cat===selected;
