@@ -220,3 +220,9 @@
 .w855 .hy-hero-primary .hy-hero-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 26%;background:#e9edf1}
 .w855 .hy-hero-primary .hy-hero-img[data-hero-slide="1"]{object-position:76% 50%}
 .w855 .hy-hero-primary .hy-hero-img[data-hero-slide="2"]{object-position:50% 42%}
+
+/* WORK860: the eight representative repair cards use the same 4:3 photo area, no contain letterboxing. */
+.w855 .hy-category-grid .hy-category-pic{width:100%;aspect-ratio:4/3;flex-shrink:0;overflow:hidden}
+.w855 .hy-category-grid .hy-category-pic img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.w855 .hy-category-grid .hy-category[data-cat="가구·설치"] .hy-category-pic img{object-position:77% center}
+.w855 .hy-category-grid .hy-category[data-cat="수전·배관"] .hy-category-pic img{object-position:48% 40%}
