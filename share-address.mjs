@@ -15,7 +15,10 @@ export function mountPublicShare(root=document,win=window){
   const btn=group.querySelector('button'),feedback=group.querySelector('[role=status]'),manual=group.querySelector('input');
   if(!btn||!feedback||!manual)continue;
   group.dataset.jsbShareMounted='1';
-  const title='집손봄',url=base;
+  const page=allowed[kind];
+  const technicianGuide=kind==='technician'&&win.location?.pathname==='/jipsonbom-preview/technician-guide.html';
+  const title=technicianGuide?'집손봄 수리기사 이용안내':page[1];
+  const url=base+(technicianGuide?'technician-guide.html':page[0]);
   const doc=group.ownerDocument;
   const kakao=doc.createElement('button');kakao.type='button';
   kakao.className=btn.className;kakao.dataset.jsbKakao='true';kakao.textContent='카카오톡 공유';
@@ -27,9 +30,13 @@ export function mountPublicShare(root=document,win=window){
    manual.hidden=true;manual.value='';feedback.textContent='';copyForKakao=false;
   }
   async function copy(forKakao){
+   // Keep the manual option visible even if permission prompts or the clipboard API stalls.
+   manual.value=url;manual.hidden=false;
+   feedback.textContent=forKakao?'아래 링크를 복사해 카카오톡 채팅방에 붙여넣어 주세요.':'아래 공개 링크를 복사해 주세요.';
    try{
     await win.navigator.clipboard.writeText(url);
-    feedback.textContent=forKakao?'집손봄 메인 링크를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.':'집손봄 메인 링크를 복사했습니다.';
+    manual.hidden=true;manual.value='';
+    feedback.textContent=forKakao?'이 페이지 링크를 복사했습니다. 카카오톡 채팅방에 붙여넣어 보내세요.':'이 페이지 링크를 복사했습니다.';
     return;
    }catch{}
    manual.value=url;manual.hidden=false;manual.focus();manual.select();
@@ -39,6 +46,7 @@ export function mountPublicShare(root=document,win=window){
    if(busy)return;busy=true;reset();copyForKakao=forKakao;
    try{
     const data={title,url};
+    feedback.textContent=forKakao?'카카오톡을 선택할 수 있는 공유 창을 확인합니다.':'공유 방법을 확인합니다.';
     let native=typeof win.navigator.share==='function';
     if(native&&typeof win.navigator.canShare==='function'){
      try{native=win.navigator.canShare(data);}catch{native=false;}
@@ -50,9 +58,9 @@ export function mountPublicShare(root=document,win=window){
      }
      try{
       await win.navigator.share(data);
-      feedback.textContent=forKakao?'카카오톡을 선택한 경우, 카카오톡에서 받을 사람을 정해 전송하세요.':'공유 창을 닫았습니다.';
+      feedback.textContent=forKakao?'공유 창을 닫았습니다. 카카오톡이 목록에 없으면 링크 복사를 이용하세요.':'공유 창을 닫았습니다.';
       return;
-     }catch(e){if(e?.name==='AbortError')return;}
+     }catch(e){if(e?.name==='AbortError'){feedback.textContent='공유를 취소했습니다. 필요하면 링크 복사를 이용하세요.';return;}}
     }
     await copy(forKakao);
    }finally{busy=false;}

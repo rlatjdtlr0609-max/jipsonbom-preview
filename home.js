@@ -13,6 +13,7 @@
  const cards=[...document.querySelectorAll('#screen [data-screen="home"] [data-cat]')]
   .filter(card=>card.dataset.cat!=='전문 기사'); // separately linked technician guide; eight public repair categories
  const categories=new Set(cards.map(card=>card.dataset.cat));
+ let selectedCategory='';
  const aliases={
   '수전·배관':['수도','수도꼭지','누수','수전','싱크대','배수'],
   '욕실·변기':['화장실','변기','막힘','욕실'],
@@ -55,16 +56,23 @@
   }
   resultList.hidden=false;
  };
+ const renderChosen=()=>{
+  if(!selectedCategory)return;
+  const label=selectedCategory==='배관 점검'?'배수·누수 점검':selectedCategory;
+  renderResults(catalogMatches(tokens(label)).filter(x=>x.label===label));
+ };
  const resetSelection=()=>{
   for(const card of cards){card.classList.remove('work385-selected');card.removeAttribute('aria-pressed');}
  };
  const allCategories=()=>{
+  selectedCategory='';
   if(query)query.value='';
   for(const card of cards)card.hidden=false;
   resetSelection();clearResults();
   tell('전체 수리분야 '+categories.size+'개를 표시합니다. 수리 문의는 비회원 수리접수 메뉴를 이용하세요.');
  };
  const filter=()=>{
+  selectedCategory='';
   const words=tokens(query?.value),term=words.length>0;
   resetSelection();
   const catalog=catalogMatches(words),catalogLabels=new Set(catalog.map(x=>x.label));
@@ -78,10 +86,12 @@
   }
   renderResults(catalog);
   const found=new Set([...matched,...catalogLabels]);
+  // An unmatched search must not leave the representative service area blank.
+  if(term&&!found.size)for(const card of cards)card.hidden=false;
   tell(!term?'전체 대표 수리분야 '+categories.size+'개를 표시합니다. 아래 전체 19개 수리 분야 및 예상 공임도 확인하세요.':
    found.size?'검색 결과: '+found.size+'개 수리분야. 해당 분야의 안내와 예상 공임을 확인하세요.':
-   catalogRoot&&!catalogRoot.querySelector('details.jsb-catalog-detail')?'대표 수리 분야에는 일치 항목이 없습니다. 상세 공임 목록이 준비되면 검색 결과를 다시 확인할 수 있습니다.':
-   '일치하는 수리분야가 없습니다. 다른 검색어를 입력하거나 전체 보기를 선택하세요.');
+   catalogRoot&&!catalogRoot.querySelector('details.jsb-catalog-detail')?'대표 검색 결과는 없지만 아래 대표 분야는 계속 표시됩니다. 상세 공임 목록이 준비되면 검색 결과를 다시 확인할 수 있습니다.':
+   '일치하는 수리분야가 없습니다. 아래 대표 분야는 계속 표시됩니다. 다른 검색어를 입력하거나 전체 보기를 선택하세요.');
   if(clearButton)clearButton.disabled=!clean(query?.value);
  };
  if(search&&query&&status){
@@ -92,7 +102,7 @@
   });
   clearButton?.addEventListener('click',()=>{allCategories();filter();query.focus();});
   if(catalogRoot&&typeof MutationObserver==='function'){
-   const observer=new MutationObserver(()=>{if(tokens(query.value).length)filter();});
+   const observer=new MutationObserver(()=>{if(tokens(query.value).length)filter();else if(selectedCategory)renderChosen();});
    observer.observe(catalogRoot,{childList:true,subtree:true});
   }
  }
@@ -115,20 +125,22 @@
    const alreadySelected=target.classList.contains('work385-selected');
    for(const card of cards){
     const match=card.dataset.cat===selected;
-    card.hidden=!alreadySelected&&!match;
+    card.hidden=false;
     card.classList.toggle('work385-selected',!alreadySelected&&match);
     if(!alreadySelected&&match)card.setAttribute('aria-pressed','true');
     else card.removeAttribute('aria-pressed');
    }
+   selectedCategory=alreadySelected?'':selected;
+   renderChosen();
    if(clearButton)clearButton.disabled=alreadySelected;
    tell(alreadySelected?'전체 수리분야를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
-    selected+' 분야를 선택했습니다. 아래 수리 서비스 안내를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
+    selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 예상 공임 링크를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
    status?.scrollIntoView({block:'nearest',behavior:'auto'});
    return;
   }
   if(target.hasAttribute('data-public-notice')){
    event.preventDefault();
-   tell('현재는 메인 서비스 안내 페이지입니다. 비회원 문의 접수는 전용 화면에서 가능하며 회원가입·사진접수·견적·예약·결제는 준비 중입니다.');
+   tell('현재는 메인 서비스 안내 페이지입니다. 수리 문의 및 고객 가입은 전용 화면에서 이용할 수 있습니다. 사진 첨부는 표시된 조건에 따르며 견적·예약·결제는 준비 중입니다.');
    status?.scrollIntoView({block:'nearest',behavior:'auto'});
    return;
   }

@@ -1,8 +1,8 @@
 import {buildAddressIndex,findAddresses} from './address-index.mjs';
-const copy=document.getElementById('address-copy');
+const copy=document.getElementById('address-copy'),intake=document.getElementById('address-intake');
 const doc=document,form=doc.getElementById('address-form'),query=doc.getElementById('address-query'),results=doc.getElementById('address-results'),feedback=doc.getElementById('address-feedback');
 let index,loading,composing=false,cycle=0,selected=null,editRev=0;
-function clearSelection(){selected=null;editRev++;copy.hidden=true;copy.disabled=false;}
+function clearSelection(){selected=null;editRev++;copy.hidden=true;copy.disabled=false;intake.hidden=true;intake.removeAttribute('href');}
 copy.addEventListener('click',async()=>{
  const value=selected, rev=editRev;
  if(!value||query.value!==value||copy.hidden||copy.disabled)return;
@@ -19,7 +19,7 @@ function show(){
  const rows=findAddresses(index,q);feedback.textContent=rows.length?'검색 결과 '+rows.length+'개. 해당 지역을 눌러 선택하세요.':'일치하는 지역이 없습니다. 시·군·구 또는 읍·면·동 이름을 확인하세요.';
  for(const row of rows){
   const li=doc.createElement('li'),btn=doc.createElement('button');btn.type='button';btn.textContent=row.label;btn.className='guide-link secondary';
-  btn.addEventListener('click',()=>{selected=row.label;editRev++;query.value=selected;results.replaceChildren();copy.hidden=false;copy.disabled=false;feedback.textContent='선택한 지역: '+selected;query.focus();});li.append(btn);results.append(li);
+  btn.addEventListener('click',()=>{selected=row.label;editRev++;query.value=selected;results.replaceChildren();copy.hidden=false;copy.disabled=false;intake.href='https://jipsonbom-staging.pages.dev/guest-intake#region='+row.id;intake.hidden=false;feedback.textContent='선택한 지역: '+selected;query.focus();});li.append(btn);results.append(li);
  }
 }
 async function load(){

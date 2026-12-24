@@ -6,3 +6,5 @@
 .jsb-address-row input{flex:0 1 23rem;min-height:2.75rem}
 #address-results{padding:0;display:grid;list-style:none;gap:.4rem;justify-items:start}
 #address-results button{text-align:left;white-space:normal}
+
+#address-intake[hidden],#address-copy[hidden]{display:none!important}
