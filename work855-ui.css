@@ -309,3 +309,14 @@
  .w855 .jsb-catalog-links>a+span{display:none}
 }
 @media(max-width:799px){.w855 .w855-menu nav{gap:10px}}
+
+/* WORK866: desktop only, measured button separation */
+
+@media(min-width:800px){
+ .w855 .hero-carousel-dots{gap:10px}
+ .w855 .hy-hero-corner{gap:10px}
+ .w855 .jsb-catalog-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+ .w855 .jsb-catalog-links>span:first-child{flex:1 1 100%}
+ .w855 .jsb-catalog-links>a+span{display:none}
+ .w855 .jsb-catalog-links>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid #cbd5e1;border-radius:10px;text-align:center}
+}

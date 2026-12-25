@@ -55,3 +55,12 @@
 @media(max-width:800px){.guide-header-inner{align-items:flex-start;flex-direction:column;padding-top:15px;padding-bottom:12px;gap:8px}.guide-nav{gap:2px}.guide-hero-inner{grid-template-columns:minmax(0,1fr)}.guide-hero img{max-height:220px}.guide-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.guide-wrap{padding-inline:16px}.guide-hero{padding:28px 0 20px}.guide-grid,.guide-grid.three{grid-template-columns:1fr}.guide-card{padding:19px}.guide-nav a{font-size:12px;padding:8px;min-height:42px}.guide-hero h1{font-size:clamp(26px,7vw,33px)}.guide-hero figcaption{text-align:left}.guide-table th,.guide-table td{padding:11px;font-size:12px}.guide-actions a{flex:1 1 140px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* WORK866: desktop only, measured button separation */
+
+@media(min-width:800px){
+ .jsb-public-guide .guide-nav{gap:10px}
+ .jsb-public-guide .guide-nav a{min-height:44px}
+ .jsb-public-guide .guide-actions{gap:12px}
+ .jsb-public-guide article.guide-card:has(>a.guide-link+a.guide-link)>a.guide-link{margin-block:4px;margin-inline-end:10px}
+}
