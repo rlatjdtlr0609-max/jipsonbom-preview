@@ -289,3 +289,23 @@
  .w855 .w855-service-list a{padding:10px;font-size:15px}
 }
 @media(max-width:799px){.w855 .jsb856-grid .jsb-catalog-detail>summary{min-height:48px;min-block-size:48px;padding-block:10px;box-sizing:border-box}}
+
+/* WORK865: measured spacing between adjacent touch controls. */
+
+@media(max-width:799px){
+ .w855 .hero-carousel-dots{gap:8px}
+ .w855 .hero-carousel-dots button,.w855 .hero-carousel-toggle{width:44px;height:44px;min-width:44px;min-height:44px}
+ .w855 .hy-hero-corner{gap:8px}
+ .w855 .w855-headlinks{gap:8px}
+ .w855 .w855-headlinks a{padding-inline:3px}
+ .w855-bottomnav{gap:8px}
+ .w855-bottomnav a{background:#f7f9fc;border-radius:10px}
+ .jsb-public-guide article.guide-card:has(>a.guide-link+a.guide-link)>a.guide-link{display:flex;width:100%;justify-content:center;margin-block:8px 0;text-align:center}
+}
+@media(max-width:359px){.w855 .w855-headlinks{gap:8px}.w855 .w855-headlinks a{padding-inline:1px}}
+@media(max-width:799px){
+ .w855 .jsb-catalog-links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .w855 .jsb-catalog-links>a{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;text-align:center;line-height:1.4}
+ .w855 .jsb-catalog-links>a+span{display:none}
+}
+@media(max-width:799px){.w855 .w855-menu nav{gap:10px}}

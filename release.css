@@ -826,3 +826,7 @@ input::placeholder,textarea::placeholder{color:#6c788a;opacity:1}
  :where(dialog,[role=dialog]){max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
  :where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #1768d5;outline-offset:2px}
 }
+
+/* WORK865: measured spacing between adjacent touch controls. */
+
+@media(max-width:799px){.hy-disclaimer:has(>a.hy-outline){display:grid;gap:10px;justify-items:stretch}.hy-disclaimer:has(>a.hy-outline)>a{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;white-space:normal}}
