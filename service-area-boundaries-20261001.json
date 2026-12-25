@@ -1,0 +1,109 @@
+{
+  "version": "20261001",
+  "catalog_version": "MOIS-20261111",
+  "source_sha256": "843ece3a0b3429742cd4a1b699cc13987a88b5e5401f382e7fdaaa194ea5e605",
+  "source_git_blob": "877acdc676ee332414cd0d6dd0a2b143dbfbd7d7",
+  "source": "https://github.com/vuski/admdongkor/tree/master/ver20261001",
+  "license": "CC BY 4.0 / KOGL Type 1 origin SGIS",
+  "approximation_margin_m": 60,
+  "unmatched": 1,
+  "degenerate": 0,
+  "files": [
+    {
+      "file": "service-area-geo-11.b64",
+      "rows": 427,
+      "sha256": "af944a9ca30450b50ce02556900ac97020efce91fe0add55fea9abd724e494cc",
+      "bytes": 35400
+    },
+    {
+      "file": "service-area-geo-12.b64",
+      "rows": 393,
+      "sha256": "47143afe5ff5ad5ef2c20fe8b67be89dfc486ea6a732219bba836007a94e2db7",
+      "bytes": 188400
+    },
+    {
+      "file": "service-area-geo-26.b64",
+      "rows": 206,
+      "sha256": "5c31ae3d80e43daf03d78ca53aaa46cab5793cef9e0f4896f5c43c94dea1e0a3",
+      "bytes": 25412
+    },
+    {
+      "file": "service-area-geo-27.b64",
+      "rows": 150,
+      "sha256": "d3fc4636d95eea5d625097fdc4079abc21771b222e417e92ea52f01c25036f96",
+      "bytes": 22588
+    },
+    {
+      "file": "service-area-geo-28.b64",
+      "rows": 158,
+      "sha256": "66bf144121ce36e1875381654614fdea8856b32125ab1e40ae14ff3c8b6eb14c",
+      "bytes": 29536
+    },
+    {
+      "file": "service-area-geo-30.b64",
+      "rows": 82,
+      "sha256": "b290d1f7ffda1b1d570877c6e758484cc491db467cbbf9f30552fffa3c3f667e",
+      "bytes": 12008
+    },
+    {
+      "file": "service-area-geo-31.b64",
+      "rows": 55,
+      "sha256": "b7596ca6e30b789b0a90c6aa8d1bad28c1d768fcd25312b302ff8fe7fb02963f",
+      "bytes": 14752
+    },
+    {
+      "file": "service-area-geo-36.b64",
+      "rows": 25,
+      "sha256": "ea3a4b501604fef305f4a4982dac329f52e7f3fcf14c49f2698dd1e15e1875ed",
+      "bytes": 8116
+    },
+    {
+      "file": "service-area-geo-41.b64",
+      "rows": 601,
+      "sha256": "791c7918b1d4185834a1557b5019fa5e5636ee6776eb0079a37b9781887288f7",
+      "bytes": 137272
+    },
+    {
+      "file": "service-area-geo-43.b64",
+      "rows": 153,
+      "sha256": "8758a7319dc2135841286072b500f3dddbc3f9cd3a7753724c14f94d369d70bd",
+      "bytes": 68660
+    },
+    {
+      "file": "service-area-geo-44.b64",
+      "rows": 208,
+      "sha256": "2138f4b527dfadd1425d105d394e7b3520d44a88335f145891f804fd0f7dd25b",
+      "bytes": 92672
+    },
+    {
+      "file": "service-area-geo-47.b64",
+      "rows": 321,
+      "sha256": "0931db1c3dc586edb5a723dc926d598c834d55a988f32692ff7adc31be6838b5",
+      "bytes": 155684
+    },
+    {
+      "file": "service-area-geo-48.b64",
+      "rows": 305,
+      "sha256": "12879bc3c457f1990a4d826a9f62db44b259dd8c2ae7a7b9929d208e2eeda258",
+      "bytes": 127032
+    },
+    {
+      "file": "service-area-geo-50.b64",
+      "rows": 43,
+      "sha256": "f43625090d63e3db506a1b7b784fba90f49e72d0db1083d98d2ee878b2d49d8a",
+      "bytes": 18640
+    },
+    {
+      "file": "service-area-geo-51.b64",
+      "rows": 188,
+      "sha256": "6cccd3b0dd1f6d376635d4ebeffec8910ccd642796156adf59803e9f63fbb3f2",
+      "bytes": 101804
+    },
+    {
+      "file": "service-area-geo-52.b64",
+      "rows": 243,
+      "sha256": "80d0838daa5301725d7cc991ed25e98541eb52f40cf1228c71b242f90dd91b27",
+      "bytes": 87776
+    }
+  ]
+}
