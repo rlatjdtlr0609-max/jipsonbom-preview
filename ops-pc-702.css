@@ -1,1 +1,21 @@
 :root{--purple:#6935c9;--lilac:#f4efff;--ink:#211735;--muted:#665973;--border:#eae5f1}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:#fbfafc;font:15px/1.5 system-ui,-apple-system,'Malgun Gothic',sans-serif}header{position:sticky;top:0;background:white;border-bottom:1px solid var(--border);z-index:1}h1,h2,p{margin:0}a{text-decoration:none;color:#5227a1}button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a66bed;outline-offset:3px}.wrap{max-width:1570px;padding:0 clamp(16px,3vw,37px);margin:auto}.head,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.head{padding-block:13px}.brand{display:flex;gap:10px;align-items:center}.brand strong{font-size:23px;letter-spacing:-.06em}.brand small{display:block;color:var(--muted)}.mark{display:grid;place-items:center;width:42px;height:42px;background:var(--purple);border-radius:12px;color:white;font-size:24px}.btn{display:inline-block;min-height:38px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:white;color:#532a9f;font-weight:740;cursor:pointer}.btn.primary{background:var(--purple);color:white;border-color:var(--purple)}button:disabled{opacity:.55}.hero{padding:21px;margin:20px 0;border:1px solid var(--border);border-radius:20px;background:linear-gradient(110deg,#f4eeff,#fff)}.hero h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.065em}.hero p:not(.kicker),.dim{color:var(--muted)}.kicker{font-size:12px;font-weight:800;color:#6639b4;letter-spacing:.06em}.box,.metric{border:1px solid var(--border);background:white;border-radius:16px;padding:16px;margin:0 0 12px;box-shadow:0 10px 35px #37294b09}.box h2,.bar h2{font-size:18px}.auth{max-width:510px}.auth p{margin:7px 0;color:var(--muted)}form,label{display:grid;gap:7px}form{gap:11px}input{width:100%;border:1px solid #dcd6e7;padding:9px;border-radius:9px;background:white}#notice{min-height:1.5em;margin:12px 0;color:#563889}#workspace{display:grid;grid-template-columns:205px minmax(0,1fr);gap:15px}.rail{position:sticky;top:86px;align-self:start}.rail a{display:block;margin-top:6px;border-radius:10px;padding:8px;background:var(--lilac)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.metric{margin:0}.metric b{display:block;font-size:25px;color:var(--purple)}ul{padding-left:1.4rem}li{margin:7px 0}.dim{font-size:13px}@media(max-width:750px){#workspace{grid-template-columns:1fr}.rail{position:static}.rail a{display:inline-block}.metrics{grid-template-columns:1fr}}
+/* WORK864 mobile only: touch sizing, layout and accessible focus. */
+
+@media(max-width:799px){
+ :where(button,[role=button],input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;font-size:max(1rem,16px);min-block-size:48px;touch-action:manipulation}
+ :where(button,[role=button]){min-inline-size:44px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+ :where(summary){min-block-size:44px;box-sizing:border-box;cursor:pointer;line-height:1.5;padding-block:10px;overflow-wrap:anywhere}
+ :where(form,fieldset,section,article,main,aside,nav,details){min-inline-size:0;max-inline-size:100%}
+ :where(pre,output,code){max-inline-size:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+ :where(img,video,canvas,iframe):not(.jsb-photo-crop>img){max-inline-size:100%}
+ :where(dialog,[role=dialog]){max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+ :where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #1768d5;outline-offset:2px}
+}
+
+@media(max-width:799px){
+ .btn{min-height:48px;display:inline-flex;justify-content:center;align-items:center;white-space:normal}
+ input{min-height:48px;font-size:16px}
+ .head,.bar{gap:10px}.rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .rail a{display:flex;align-items:center;min-height:48px;margin:0;line-height:1.4;overflow-wrap:anywhere}
+ .hero{padding:16px}.box{padding:14px}
+}

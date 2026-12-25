@@ -11,3 +11,12 @@
 .jsb-road-picker .guide-header-inner{min-height:48px}
 .jsb-road-picker .guide-actions{margin:12px 0}
 .jsb-road-picker #road-widget:not(:empty){max-width:none}
+
+/* WORK864 mobile only: touch sizing, layout and accessible focus. */
+
+@media(max-width:799px){
+ #road-widget:not(:empty){height:clamp(19rem,62dvh,32rem);min-height:19rem;overscroll-behavior:contain}
+ #road-widget iframe{min-height:19rem}
+ #road-choices{gap:8px;justify-items:stretch}
+ #road-choices :is(a,button){width:100%;min-height:48px;line-height:1.45;overflow-wrap:anywhere}
+}

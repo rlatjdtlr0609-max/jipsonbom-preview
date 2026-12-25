@@ -35,3 +35,25 @@ html[data-view=customer] .customer-view-only{display:revert!important}
 html[data-view=customer] .full-dev-only{display:none!important}
 html[data-view=customer] nav.customer-view-only{display:flex!important;flex-wrap:wrap;gap:.5rem}
 html[data-view=customer] nav.customer-view-only a{padding:8px 10px;border-radius:8px;text-decoration:none;border:1px solid currentColor}
+
+/* WORK864 mobile only: touch sizing, layout and accessible focus. */
+
+@media(max-width:799px){
+ :where(button,[role=button],input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;font-size:max(1rem,16px);min-block-size:48px;touch-action:manipulation}
+ :where(button,[role=button]){min-inline-size:44px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+ :where(summary){min-block-size:44px;box-sizing:border-box;cursor:pointer;line-height:1.5;padding-block:10px;overflow-wrap:anywhere}
+ :where(form,fieldset,section,article,main,aside,nav,details){min-inline-size:0;max-inline-size:100%}
+ :where(pre,output,code){max-inline-size:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+ :where(img,video,canvas,iframe):not(.jsb-photo-crop>img){max-inline-size:100%}
+ :where(dialog,[role=dialog]){max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+ :where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #1768d5;outline-offset:2px}
+}
+
+@media(max-width:799px){
+ .two,.grid3{grid-template-columns:minmax(0,1fr);gap:12px}.actions{gap:10px}
+ form{gap:12px}form label{min-width:0;overflow-wrap:anywhere}
+ input:not([type=checkbox]):not([type=radio]),textarea,select{width:100%;min-height:48px;font-size:16px}
+ select{padding:10px;border:1px solid #d0d4e0;border-radius:9px;background:#fff;color:#11213b}
+ .record button{min-height:48px}.actions a{min-height:44px;padding:10px;display:inline-flex;align-items:center}
+ .panel{min-width:0}
+}

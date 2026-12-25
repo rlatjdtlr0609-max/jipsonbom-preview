@@ -235,3 +235,57 @@
 .w855 .jsb863-toggle:focus-visible{outline:2px solid #3182f6;outline-offset:3px}
 .w855 .jsb863-toggle[hidden]{display:none!important}
 @media(max-width:759px){.w855 #jsb856-catalog-title{scroll-margin-top:76px}}
+
+/* WORK864 mobile only: touch sizing, layout and accessible focus. */
+
+@media(max-width:799px){
+ :where(button,[role=button],input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;font-size:max(1rem,16px);min-block-size:48px;touch-action:manipulation}
+ :where(button,[role=button]){min-inline-size:44px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+ :where(summary){min-block-size:44px;box-sizing:border-box;cursor:pointer;line-height:1.5;padding-block:10px;overflow-wrap:anywhere}
+ :where(form,fieldset,section,article,main,aside,nav,details){min-inline-size:0;max-inline-size:100%}
+ :where(pre,output,code){max-inline-size:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+ :where(img,video,canvas,iframe):not(.jsb-photo-crop>img){max-inline-size:100%}
+ :where(dialog,[role=dialog]){max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+ :where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #1768d5;outline-offset:2px}
+}
+
+@media(max-width:760px){
+ .w855 .w855-menu:not([open]) nav{display:none}
+ .w855 .w855-menu summary{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:44px;padding:6px}
+ .w855 .w855-menu nav{top:100%;max-height:calc(100dvh - 148px);overflow:auto;overscroll-behavior:contain;gap:6px}
+ .w855 .w855-menu nav a{min-height:48px}
+ .w855 .w855-headlinks{gap:8px;flex-wrap:wrap;justify-content:flex-end}
+ .w855 .w855-headlinks a{min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
+ .w855 .hero-carousel-dots{gap:4px}
+ .w855 .hero-carousel-dots button,.w855 .hero-carousel-toggle{width:44px;height:44px;min-width:44px;min-height:44px}
+ .w855 .hy-search input,.w855 .hy-search button{min-height:48px;font-size:16px}
+ .w855 .hy-search button{min-width:56px}
+ .w855 .w855-keywords{gap:8px;flex-wrap:wrap}
+ .w855 .w855-keywords button,.w855 .hy-outline,.w855 .btn.soft{min-height:48px}
+ .w855 .w855-footerlinks{gap:10px 14px}
+ .w855 .w855-footerlinks a{display:inline-flex;align-items:center;min-height:44px}
+ .w855 .w855-section-heading{align-items:center;flex-wrap:wrap;gap:8px}
+ .w855 .w855-section-heading>a{min-height:44px;display:inline-flex;align-items:center}
+ .w855 .hy-hero-corner{max-width:calc(100% - 10px)}
+ .w855 .w855-service-list a{min-height:72px}
+ .w855 .jsb-info-grid{gap:12px}
+ .w855 .w855-share,.jsb-public-guide [data-jsb-share]{gap:8px}
+ .w855 .w855-share button,.jsb-public-guide [data-jsb-share] button{min-height:48px}
+ .w855,.jsb-public-guide:has(.w855-bottomnav){padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+ .w855-bottomnav{gap:4px;z-index:90}
+ .w855-bottomnav a{min-height:48px;border-radius:8px}
+ .jsb-public-guide select{display:block;width:100%;min-height:48px;font:inherit;font-size:16px;margin-block:8px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#191f28}
+ .jsb-public-guide [data-jsb-photo-guide]>summary{min-height:44px}
+ .jsb-public-guide .guide-actions{gap:10px}
+ .jsb-public-guide .guide-actions :is(a,button){min-height:48px;line-height:1.4;min-width:0;white-space:normal}
+ .jsb-public-guide .guide-card{padding:15px}
+ .jsb-public-guide .guide-footer a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:359px){
+ .w855 .w855-headrow{min-height:64px;gap:4px;padding-inline:10px}
+ .w855 .w855-headlinks{gap:2px}.w855 .w855-headlinks a{padding-inline:2px;font-size:12px}
+ .w855 .w855-brand{font-size:20px;gap:4px}
+ .w855 .w855-service-list{gap:8px}
+ .w855 .w855-service-list a{padding:10px;font-size:15px}
+}
+@media(max-width:799px){.w855 .jsb856-grid .jsb-catalog-detail>summary{min-height:48px;min-block-size:48px;padding-block:10px;box-sizing:border-box}}

@@ -154,3 +154,31 @@
  .jsb-public-home .hy-hero-body>p{overflow-wrap:normal}
  .jsb-public-guide .guide-card[id]{scroll-margin-top:12px}
 }
+
+/* WORK864 mobile only: touch sizing, layout and accessible focus. */
+
+@media(max-width:799px){
+ :where(button,[role=button],input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;font-size:max(1rem,16px);min-block-size:48px;touch-action:manipulation}
+ :where(button,[role=button]){min-inline-size:44px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+ :where(summary){min-block-size:44px;box-sizing:border-box;cursor:pointer;line-height:1.5;padding-block:10px;overflow-wrap:anywhere}
+ :where(form,fieldset,section,article,main,aside,nav,details){min-inline-size:0;max-inline-size:100%}
+ :where(pre,output,code){max-inline-size:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+ :where(img,video,canvas,iframe):not(.jsb-photo-crop>img){max-inline-size:100%}
+ :where(dialog,[role=dialog]){max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+ :where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #1768d5;outline-offset:2px}
+}
+
+@media(max-width:799px){
+ .jsb-public-guide .guide-nav{gap:8px}
+ .jsb-public-guide .guide-nav a{min-height:48px;padding:8px 5px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+ .jsb-public-guide .guide-actions{gap:10px}
+ .jsb-public-guide .guide-actions :is(a,button){min-height:48px;min-width:0;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+ .jsb-public-guide :is(input:not([type=checkbox]),select,textarea){width:100%;min-height:48px;font-size:16px;padding:10px;border-radius:10px}
+ .jsb-public-guide label{line-height:1.5}
+ .jsb-public-guide :is(.guide-faq summary,[data-jsb-photo-guide]>summary){min-height:44px;padding-block:10px}
+ .jsb-public-guide [data-jsb-share]{gap:8px;align-items:start}
+ .jsb-public-guide:has(.w855-bottomnav){padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+ .jsb-public-guide .guide-section{margin-block:18px}
+}
+@media(max-width:359px){.jsb-public-guide .guide-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.jsb-public-guide .guide-actions{grid-template-columns:1fr}}
+@media(max-width:799px){.jsb-public-guide .guide-nav a{min-width:44px}}

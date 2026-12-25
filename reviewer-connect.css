@@ -1,1 +1,20 @@
 :root{color-scheme:light;font:16px/1.55 system-ui,sans-serif;color:#153047;background:#f3f7fb}*{box-sizing:border-box}body{margin:0;padding:1rem}main{max-width:38rem;margin:1.5rem auto;background:white;padding:clamp(1rem,4vw,2rem);border:1px solid #c9d7e4;border-radius:1rem}h1{font-size:clamp(1.45rem,6vw,2rem);line-height:1.22}h2{font-size:1.2rem}label{display:block;margin:.85rem 0}input:not([type=checkbox]),select{width:100%;margin-top:.25rem;padding:.62rem;min-height:44px;border:1px solid #748da0;border-radius:.4rem;font:inherit}button,a{display:inline-block;padding:.62rem .8rem;margin:.32rem .3rem .32rem 0;min-height:44px;border:1px solid #214d72;border-radius:.4rem;background:#16456c;color:white;font:inherit}button:disabled{background:#607080}output{display:block;margin:.55rem 0;overflow-wrap:anywhere;user-select:all;font-family:monospace}#message{background:#e9f3fb;padding:.55rem;border-radius:.35rem}#exit{background:white;color:#16456c}[hidden]{display:none!important}#cases article{padding:.55rem 0;border-bottom:1px solid #d6e0e7}
+
+/* WORK864 mobile only: touch sizing, layout and accessible focus. */
+
+@media(max-width:799px){
+ :where(button,[role=button],input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){min-inline-size:0;max-inline-size:100%;box-sizing:border-box;font-size:max(1rem,16px);min-block-size:48px;touch-action:manipulation}
+ :where(button,[role=button]){min-inline-size:44px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+ :where(summary){min-block-size:44px;box-sizing:border-box;cursor:pointer;line-height:1.5;padding-block:10px;overflow-wrap:anywhere}
+ :where(form,fieldset,section,article,main,aside,nav,details){min-inline-size:0;max-inline-size:100%}
+ :where(pre,output,code){max-inline-size:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+ :where(img,video,canvas,iframe):not(.jsb-photo-crop>img){max-inline-size:100%}
+ :where(dialog,[role=dialog]){max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+ :where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #1768d5;outline-offset:2px}
+}
+
+@media(max-width:799px){
+ body{padding:12px}main{margin:12px auto;padding:16px}
+ button,a{min-height:48px;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5;margin:4px 4px 5px 0}
+ label{margin:10px 0}input:not([type=checkbox]),select{font-size:16px;min-height:48px}
+}
