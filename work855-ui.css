@@ -320,3 +320,26 @@
  .w855 .jsb-catalog-links>a+span{display:none}
  .w855 .jsb-catalog-links>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid #cbd5e1;border-radius:10px;text-align:center}
 }
+
+/* WORK867: align anchors with actual sticky header height, keep direct action
+   buttons separate and preserve the four-column PC / mobile bottom layout. */
+.w855{--w867-anchor-offset:94px}
+.w855 [id],
+.w855 .jsb856-controls,
+.w855 .jsb-catalog-all.jsb856-grid,
+.w855 .jsb856-grid .jsb-catalog-detail,
+.w855 #jsb856-catalog-title{scroll-margin-top:var(--w867-anchor-offset)}
+.w855-estimate{top:var(--w867-anchor-offset)}
+.w855 .w855-hero-secondary{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:12px}
+.w855 .w855-hero-secondary>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border:1px solid var(--w855-line);border-radius:10px;text-align:center;font-size:15px;line-height:1.4}
+@media(max-width:760px){
+ .w855{--w867-anchor-offset:82px}
+ .w855 .w855-hero-secondary>a{min-height:48px;font-size:14px;flex:1 1 120px}
+}
+
+/* WORK867: single blue accent, consistent category badges and readable labels. */
+.w855 .w855-status-badge{background:#edf5ff;color:#215ca9!important}
+.w855 .w855-caticon:is(.blue,.cyan,.amber,.violet,.green,.coral){background:#edf5ff;color:#1768d5}
+.w855 .hy-category small{color:#4e5968;font-size:14px}
+.w855 .w855-estimate #w855-estimate-price{color:#1768d5}
+@media(min-width:761px){.w855 .wrap{max-width:1100px}}

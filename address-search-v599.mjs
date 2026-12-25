@@ -13,10 +13,11 @@ copy.addEventListener('click',async()=>{
 });
 function show(){
  if(composing||!index)return;
- results.replaceChildren();clearSelection();
+ results.replaceChildren();clearSelection();feedback.removeAttribute('data-empty-result');
  const q=query.value.trim();if(q.length<2){feedback.textContent='시·군·구 또는 읍·면·동 이름을 두 글자 이상 입력하세요.';return;}
  if(!/^[가-힣\s0-9]+$/u.test(q)||/\d{3,}|\d\s*$/.test(q)){feedback.textContent='읍·면·동만 입력하세요. 번지·동호수는 입력하지 마세요.';return;}
- const rows=findAddresses(index,q);feedback.textContent=rows.length?'검색 결과 '+rows.length+'개. 해당 지역을 눌러 선택하세요.':'일치하는 지역이 없습니다. 시·군·구 또는 읍·면·동 이름을 확인하세요.';
+ const rows=findAddresses(index,q);feedback.textContent=rows.length?'검색 결과 '+rows.length+'개. 해당 지역을 눌러 선택하세요.':'검색 결과 없음. 일치하는 지역이 없습니다. 시·군·구 또는 읍·면·동 이름을 확인하세요.';
+ feedback.toggleAttribute('data-empty-result',rows.length===0);
  for(const row of rows){
   const li=doc.createElement('li'),btn=doc.createElement('button');btn.type='button';btn.textContent=row.label;btn.className='guide-link secondary';
   btn.addEventListener('click',()=>{selected=row.label;editRev++;query.value=selected;results.replaceChildren();copy.hidden=false;copy.disabled=false;intake.href='https://jipsonbom-staging.pages.dev/guest-intake#region='+row.id;intake.hidden=false;feedback.textContent='선택한 지역: '+selected;query.focus();});li.append(btn);results.append(li);
@@ -24,7 +25,7 @@ function show(){
 }
 async function load(){
  if(index||loading)return;
- const n=++cycle;loading=true;feedback.textContent='공식 지역 목록을 불러오는 중입니다.';
+ const n=++cycle;loading=true;feedback.removeAttribute('data-empty-result');feedback.textContent='공식 지역 목록을 불러오는 중입니다.';
  try{
   const r=await fetch('./address-regions-20261111.json',{credentials:'omit',redirect:'error',cache:'force-cache',signal:AbortSignal.timeout(8500)});
   if(!r.ok)throw Error('CATALOG');const next=buildAddressIndex(await r.json());if(n!==cycle)return;index=next;show();
@@ -35,4 +36,4 @@ form.addEventListener('submit',e=>{e.preventDefault();if(!composing){if(index)sh
 query.addEventListener('compositionstart',()=>{composing=true;clearSelection();results.replaceChildren();});
 query.addEventListener('compositionend',()=>{composing=false;show();});
 query.addEventListener('input',e=>{if(!e.isComposing)show();});
-window.addEventListener('pagehide',()=>{cycle++;loading=false;clearSelection();form.reset();results.replaceChildren();feedback.textContent='';});
+window.addEventListener('pagehide',()=>{cycle++;loading=false;clearSelection();form.reset();results.replaceChildren();feedback.removeAttribute('data-empty-result');feedback.textContent='';});

@@ -7,6 +7,21 @@
  const status=document.getElementById('work365-public-status');
  const clearButton=document.getElementById('work385-search-clear');
  const resultList=document.getElementById('work850-search-results');
+ // The sticky header can wrap on narrow or zoomed screens. Measure its actual
+ // rendered height before internal anchor navigation; close an open menu so
+ // the anchored heading is never covered by the floating menu.
+ const header=document.querySelector('.w855-header'),menu=header?.querySelector('.w855-menu');
+ const updateAnchorOffset=()=>{
+  if(header)document.body.style.setProperty('--w867-anchor-offset',(Math.ceil(header.getBoundingClientRect().height)+14)+'px');
+ };
+ updateAnchorOffset();
+ if(header&&typeof ResizeObserver==='function')new ResizeObserver(updateAnchorOffset).observe(header);
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');if(!link)return;
+  if(menu?.open)menu.open=false;
+  updateAnchorOffset();
+ });
+
  const catalogRoot=document.querySelector('[data-jsb-repair-catalog="home"]');
  const faqButton=document.getElementById('work385-faq-toggle');
  const faqItems=[...document.querySelectorAll('#help-center .jsb-faq details')];

@@ -20,3 +20,22 @@
  #road-choices{gap:8px;justify-items:stretch}
  #road-choices :is(a,button){width:100%;min-height:48px;line-height:1.45;overflow-wrap:anywhere}
 }
+
+/* WORK867: use the complete available viewport for the postcode search instead of a narrow nested card. */
+#road-widget:not(:empty){max-width:none;box-sizing:border-box;height:clamp(32rem,76vh,45rem);border-radius:8px;outline:1px solid #d9e2ee;overflow:auto}
+#road-widget>div,#road-widget iframe{width:100%!important;max-width:100%!important;box-sizing:border-box}
+#road-choices .road-preferred{background:#1768d5;border-color:#1768d5;color:#fff;font-weight:800}
+#road-message:not(:empty){padding:12px 14px;border:1px solid #dce5ef;border-radius:10px;background:#f7faff;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:799px){
+ .jsb-road-lookup #road-widget:not(:empty){width:calc(100% + 28px);max-width:none;margin-inline:-14px}
+ .jsb-road-picker #road-widget:not(:empty){width:calc(100% + 20px);max-width:none;margin-inline:-10px}
+ #road-widget:not(:empty){height:clamp(26rem,72dvh,38rem);min-height:26rem;border-radius:0;outline:0;border-block:1px solid #d9e2ee;overscroll-behavior:contain}
+ #road-widget iframe{min-height:26rem}
+}
+
+#road-choices>li{max-width:100%;min-width:0}
+#road-choices details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid #dce5ef;line-height:1.4;background:white;color:#172743}
+#road-choices details summary::before{content:'+';font-weight:bold;margin-inline-end:8px}
+#road-choices details[open] summary::before{content:'−'}
+.road-other-choices{list-style:none;padding:8px 0 0;display:grid;gap:8px}
+@media(max-width:799px){#road-choices>li{width:100%}}

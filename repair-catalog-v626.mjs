@@ -53,10 +53,10 @@ async function start(root,{feed=null,guide=null}={}){
   const p=q(d,'p'),query='?repair='+encodeURIComponent(c.id);
   p.className='jsb-catalog-links';
   if(c.intake){
-   p.append(link(W+'/guest-intake'+query,'가입 없이 수리 문의'),q(d,'span',' · '),link(W+'/member-auth/login'+query,'로그인·내 문의'));
+   p.append(link(W+'/guest-intake'+query,'가입 없이 수리 문의'),q(d,'span',' · '),link(W+'/member-auth/login?intent=inquiry&repair='+encodeURIComponent(c.id),'회원 수리 문의'));
   }else{
    p.append(q(d,'span','일반 접수에서 수리 내용을 설명해 주세요. 실제 방문 수락은 작업 범위 확인 뒤 진행됩니다. '),
-    link(W+'/guest-intake'+query,'가입 없이 수리 문의'),q(d,'span',' · '),link(W+'/member-auth/login'+query,'로그인·내 문의'));
+    link(W+'/guest-intake'+query,'가입 없이 수리 문의'),q(d,'span',' · '),link(W+'/member-auth/login?intent=inquiry&repair='+encodeURIComponent(c.id),'회원 수리 문의'));
   }
   return p;
  }
@@ -138,7 +138,7 @@ async function start(root,{feed=null,guide=null}={}){
      const was=det.open;
      for(const other of detailMap.values())if(other!==det)other.open=false;
      det.open=!was;
-     if(det.open){card.setAttribute('aria-expanded','true');win.requestAnimationFrame(()=>{det.scrollIntoView({block:'nearest',behavior:'auto'});det.querySelector('summary')?.focus({preventScroll:true});});}
+     if(det.open){card.setAttribute('aria-expanded','true');win.requestAnimationFrame(()=>{det.scrollIntoView({block:'start',behavior:'auto'});det.querySelector('summary')?.focus({preventScroll:true});});}
      else{card.setAttribute('aria-expanded','false');card.focus();}
     });
     det.querySelector('summary').addEventListener('click',()=>{if(det.open)win.requestAnimationFrame(()=>card.focus({preventScroll:true}));});

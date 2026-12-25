@@ -21,7 +21,7 @@ export function mountPublicShare(root=document,win=window){
   const url=base+(technicianGuide?'technician-guide.html':page[0]);
   const doc=group.ownerDocument;
   const kakao=doc.createElement('button');kakao.type='button';
-  kakao.className=btn.className;kakao.dataset.jsbKakao='true';kakao.textContent='카카오톡 공유';
+  kakao.className=btn.className;kakao.dataset.jsbKakao='true';kakao.textContent='카카오톡용 링크 복사';
   const copyButton=doc.createElement('button');copyButton.type='button';
   copyButton.className=btn.className;copyButton.textContent='링크 복사';
   btn.after(kakao,copyButton);
@@ -66,7 +66,10 @@ export function mountPublicShare(root=document,win=window){
    }finally{busy=false;}
   }
   btn.addEventListener('click',()=>void choose(false));
-  kakao.addEventListener('click',()=>void choose(true));
+  kakao.addEventListener('click',async()=>{
+   if(busy)return;busy=true;reset();copyForKakao=true;
+   try{await copy(true);}finally{busy=false;}
+  });
   copyButton.addEventListener('click',async()=>{
    if(busy)return;busy=true;
    try{await copy(copyForKakao);}finally{busy=false;}

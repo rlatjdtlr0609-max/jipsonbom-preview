@@ -1,5 +1,5 @@
 import {buildAddressIndex} from './address-index.mjs';
-import {regionCandidates} from './road-region-candidates.mjs';
+import {regionCandidates,preferredRegion,matchingRegions} from './road-region-candidates.mjs?v=work867-20261225';
 const host='https://jipsonbom-staging.pages.dev',sdk='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 const nonce=location.hash.match(/^#bridge=([a-f0-9-]{36})$/)?.[1];
 const get=id=>document.getElementById(id);
@@ -21,20 +21,30 @@ function catalog(){
 }
 function reset(text=''){epoch++;box.replaceChildren();choices.replaceChildren();result.textContent='';msg.textContent=text;close.hidden=true;open.disabled=false;}
 async function selected(d,n){
- if(n!==epoch)return;box.replaceChildren();result.textContent='';
+ if(n!==epoch)return;n=++epoch;box.replaceChildren();choices.replaceChildren();result.textContent='';
  const typed=typeof d?.roadAddress==='string'&&d.roadAddress.length<=180&&!/[\x00-\x1f\x7f<>]/.test(d.roadAddress)?d.roadAddress.trim():'';
  if(typed)result.textContent=typed+(typeof d.zonecode==='string'&&/^\d{5}$/.test(d.zonecode)?' · 우편번호 '+d.zonecode:'');
  try{
   const rows=regionCandidates(await catalog(),d);if(n!==epoch)return;
-  if(!rows.length){msg.textContent='해당 행정동 후보를 확인하지 못했습니다. 창을 닫고 접수 화면에서 읍·면·동을 직접 검색해 주세요.';return;}
-  msg.textContent='실제 행정동을 골라 주세요. 도로명·건물번호·우편번호는 접수로 보내지 않습니다.';
-  for(const row of rows){
-   const li=document.createElement('li'),b=document.createElement('button');b.className='guide-link secondary';b.type='button';b.textContent=row.label+' 선택';li.append(b);choices.append(li);
+  if(!rows.length){msg.textContent='검색 결과 없음. 해당 행정동 후보를 확인하지 못했습니다. 창을 닫고 접수 화면에서 읍·면·동을 직접 검색해 주세요.';return;}
+  const preferred=preferredRegion(rows,d);
+  msg.textContent=preferred?'선택한 도로명과 일치하는 행정동을 기본 선택했습니다. 그대로 이용하거나 다른 행정동을 선택하세요.':'실제 행정동을 골라 주세요. 도로명·건물번호·우편번호는 접수로 보내지 않습니다.';
+  const matched=matchingRegions(rows,d);
+  const others=rows.filter(row=>!matched.includes(row));
+  const addRow=(row,list)=>{
+
+   const li=document.createElement('li'),b=document.createElement('button');const recommended=row===preferred;b.className=recommended?'guide-link road-preferred':'guide-link secondary';b.type='button';b.textContent=recommended?'기본 선택 · '+row.label+' 확인':row.label+' 선택';li.append(b);list.append(li);
    b.addEventListener('click',()=>{
     if(n!==epoch||!nonce||window.parent===window)return;
     window.parent.postMessage({type:'jsb.address-region.v1',nonce,code:row.id},host);
     reset('선택한 읍·면·동을 접수 화면에 반영했습니다.');
    });
+  }
+  for(const row of matched)addRow(row,choices);
+  if(others.length){
+   const li=document.createElement('li'),details=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ul');
+   summary.textContent='다른 행정동 보기 ('+others.length+'개)';list.className='road-other-choices';
+   for(const row of others)addRow(row,list);details.append(summary,list);li.append(details);choices.append(li);
   }
   choices.querySelector('button')?.focus();
  }catch{if(n===epoch)msg.textContent='행정동 목록을 불러오지 못했습니다. 접수 화면에서 읍·면·동을 직접 검색해 주세요.';}
@@ -44,7 +54,7 @@ open.addEventListener('click',async()=>{
  reset();const n=epoch;close.hidden=false;open.disabled=true;msg.textContent='카카오 주소 검색창을 여는 중입니다.';
  try{
   const Postcode=await load();if(n!==epoch)return;
-  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,oncomplete:d=>void selected(d,n)}).embed(box);
+  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,onsearch:d=>{if(n!==epoch)return;msg.textContent=d?.count===0?'검색 결과 없음. 도로명이나 건물명을 다시 확인해 주세요.':'도로명 또는 건물명으로 검색하세요.';},oncomplete:d=>void selected(d,n)}).embed(box);
   msg.textContent='도로명 또는 건물명으로 검색하세요.';
  }catch{if(n===epoch)reset('카카오 주소 검색이 열리지 않았습니다. 접수에서 기존 읍·면·동 검색을 이용하세요.');}
  finally{if(n===epoch)open.disabled=false;}

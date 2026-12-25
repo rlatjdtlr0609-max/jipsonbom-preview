@@ -8,3 +8,5 @@
 #address-results button{text-align:left;white-space:normal}
 
 #address-intake[hidden],#address-copy[hidden]{display:none!important}
+
+#address-feedback[data-empty-result]{padding:12px 14px;border-radius:10px;background:#f7faff;border:1px solid #dce5ef;color:#172743;font-weight:650;line-height:1.55}
