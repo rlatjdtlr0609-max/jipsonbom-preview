@@ -84,16 +84,21 @@ async function start(root,{feed=null,guide=null}={}){
    // policy text and links; prices are derived from the same validated feed.
    const icons=['💧','🚽','💡','🚪','🛠','🫧','🧺','🌊','🍳','🔐','🪟','🧱','▧','🌿','♨','❄','🔌','🏡','🧰'];
    const controls=q(d,'div');controls.className='jsb856-controls';
-   const title=q(d,'h3','전체 19개 수리 분야 · 예상 공임');title.id='jsb856-catalog-title';
+   const title=d.getElementById('jsb856-catalog-title');
    const search=q(d,'input');search.type='search';search.placeholder='수리 분야 또는 작업 검색';search.maxLength=80;
    search.setAttribute('aria-label','전체 공임표 분야 또는 작업 검색');
    const count=q(d,'p','19개 수리 분야');count.className='jsb856-results';count.setAttribute('role','status');
    const hint=q(d,'p','카드는 대표 작업의 참고 공임입니다. 부품비 별도, 확정 견적은 아닙니다. ');hint.className='jsb856-hint';
    hint.append(link('#local-pilot-price','지역별 시범 공임 안내'));
-   controls.append(title,search,count,hint);all.before(controls);
-   all.setAttribute('aria-labelledby',title.id);
+   controls.append(search,count,hint);all.before(controls);
+   if(title)all.setAttribute('aria-labelledby',title.id);else all.setAttribute('aria-label','전체 19개 수리 분야 · 예상 공임');
    const cards=new Map(),empty=q(d,'p','일치하는 수리 분야가 없습니다. 다른 검색어를 입력해 주세요.');
    empty.className='jsb856-empty';empty.hidden=true;
+   // WORK863: one catalog, desktop all; mobile shows the six pinned cards by default.
+   const mobile=win.matchMedia('(max-width:759px)');let expanded=false;
+   const toggle=q(d,'button','전체 19개 수리 분야 보기');toggle.type='button';
+   toggle.className='jsb863-toggle';toggle.setAttribute('aria-controls',all.id);toggle.setAttribute('aria-expanded','false');
+   all.after(toggle);
    const clean=x=>String(x??'').normalize('NFKC').toLocaleLowerCase('ko-KR').trim();
    const filter=()=>{
     const term=clean(search.value),words=term.split(/[\s,·/]+/u).filter(Boolean);
@@ -101,7 +106,8 @@ async function start(root,{feed=null,guide=null}={}){
     for(const c of cat.categories){
      const card=cards.get(c.id),det=detailMap.get(c.id);
      const queryFields=[c.name,c.intake??'',...c.items.map(a=>a[0])].map(clean);
-     const show=words.every(w=>queryFields.some(f=>f.includes(w)));
+     const matchSearch=words.every(w=>queryFields.some(f=>f.includes(w)));
+     const show=matchSearch&&(!mobile.matches||expanded||words.length>0||!!c.pin);
      card.hidden=!show;if(!show&&det.open)det.open=false;
      if(show){
       n++;card.style.setProperty('--jsb856-order',String(n*10));
@@ -109,7 +115,11 @@ async function start(root,{feed=null,guide=null}={}){
       det.style.setProperty('--jsb856-order-mobile',String(Math.ceil(n/2)*20+1));
      }
     }
-    count.textContent=term?'검색 결과 '+n+'개 분야':'19개 수리 분야';empty.hidden=n!==0;
+    count.textContent=words.length?'검색 결과 '+n+'개 분야':mobile.matches&&!expanded?'주요 6개 분야 · 전체 19개':'19개 수리 분야';
+    empty.hidden=n!==0;toggle.hidden=!mobile.matches||words.length>0;
+    toggle.textContent=expanded?'주요 6개 분야만 보기':'전체 19개 수리 분야 보기';
+    toggle.setAttribute('aria-expanded',String(expanded));
+
    };
    for(const c of cat.categories){
     const det=detailMap.get(c.id),item=major(c),approvedItem=match(c,item);
@@ -133,30 +143,25 @@ async function start(root,{feed=null,guide=null}={}){
     });
     det.querySelector('summary').addEventListener('click',()=>{if(det.open)win.requestAnimationFrame(()=>card.focus({preventScroll:true}));});
     det.addEventListener('toggle',()=>{
-     if(det.open&&card.hidden){search.value='';filter();}
+     if(det.open&&card.hidden){search.value='';expanded=true;filter();}
      card.setAttribute('aria-expanded',String(det.open));
     });
    }
-   all.append(empty);all.classList.add('jsb856-grid');search.addEventListener('input',filter);filter();
+   all.append(empty);all.classList.add('jsb856-grid');search.addEventListener('input',filter);
+   toggle.addEventListener('click',()=>{expanded=!expanded;filter();});
+   mobile.addEventListener('change',()=>{if(mobile.matches&&cat.categories.some(c=>!c.pin&&detailMap.get(c.id).open))expanded=true;filter();});
+   filter();
    const openAnchor=()=>{
     const hash=win.location.hash;
-    if(hash==='#repair-catalog-all'){controls.scrollIntoView({block:'start'});return;}
+    if(hash==='#repair-catalog-all'){search.value='';expanded=true;filter();title?.scrollIntoView({block:'start'});return;}
     if(!/^#repair-[a-z][a-z0-9-]{1,23}$/.test(hash))return;
     const det=detailMap.get(hash.slice(8)),card=cards.get(hash.slice(8));if(!det)return;
-    if(card?.hidden){search.value='';filter();}
+    if(card?.hidden){search.value='';expanded=true;filter();}
     det.open=true;win.requestAnimationFrame(()=>det.scrollIntoView({block:'start'}));
    };
    // Direct bookmarked links may arrive before async catalog rendering completes.
    if(win.location.hash.startsWith('#repair-'))win.requestAnimationFrame(openAnchor);
    win.addEventListener('hashchange',openAnchor);
-   const top=q(d,'div');top.className='jsb-catalog-top';top.setAttribute('aria-label','자주 찾는 수리 6개');
-   for(const c of cat.categories.filter(x=>x.pin).sort((a,b)=>a.pin-b.pin)){
-    const item=major(c),a=link('#repair-'+c.id,'');a.className='jsb-catalog-card';a.append(q(d,'b',c.name),q(d,'span',item[0]),q(d,'strong',floor(c,item)));
-    a.addEventListener('click',()=>{detailMap.get(c.id).open=true;});top.append(a);
-   }
-   const jump=link('#repair-catalog-all','전체 19개 분야·예상 공임 보기');
-   const mainSlot=d.getElementById('repair-featured-near-photos');
-   if(mainSlot)mainSlot.append(top,jump);else{root.insertBefore(top,all);root.insertBefore(jump,all);}
    for(const c of cat.categories){
     if(!c.pin)continue;
     for(const card of d.querySelectorAll('button.hy-service-card[data-cat]'))if(card.dataset.cat===c.name){
