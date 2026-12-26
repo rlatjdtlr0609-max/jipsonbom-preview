@@ -19,6 +19,24 @@ export function mountPublicShare(root=document,win=window){
   const technicianGuide=kind==='technician'&&win.location?.pathname==='/jipsonbom-preview/technician-guide.html';
   const title=technicianGuide?'집손봄 수리기사 이용안내':page[1];
   const url=base+(technicianGuide?'technician-guide.html':page[0]);
+  if(kind==='guest'){
+   // One share button: share the public information page only (no form or personal data).
+   let pending=false;const reset=()=>{manual.hidden=true;manual.value='';feedback.textContent='';};
+   btn.hidden=false;btn.textContent='공유하기';
+   btn.addEventListener('click',async()=>{
+    if(pending)return;pending=true;reset();
+    try{
+     const data={title,url};let native=typeof win.navigator.share==='function';
+     if(native&&typeof win.navigator.canShare==='function'){try{native=win.navigator.canShare(data);}catch{native=false;}}
+     if(native){try{await win.navigator.share(data);feedback.textContent='공유 창을 닫았습니다.';return;}
+      catch(e){if(e?.name==='AbortError'){feedback.textContent='공유를 취소했습니다. 필요하면 공유하기를 다시 눌러 주세요.';return;}}}
+     manual.value=url;manual.hidden=false;feedback.textContent='아래 공개 링크를 복사해 주세요.';
+     try{await win.navigator.clipboard.writeText(url);manual.hidden=true;manual.value='';feedback.textContent='수리 문의 안내 링크를 복사했습니다.';}
+     catch{manual.focus();manual.select();feedback.textContent='자동 복사를 사용할 수 없어 공개 링크를 선택했습니다. 복사해 주세요.';}
+    }finally{pending=false;}
+   });
+   win.addEventListener('pagehide',reset);continue;
+  }
   const doc=group.ownerDocument;
   const kakao=doc.createElement('button');kakao.type='button';
   kakao.className=btn.className;kakao.dataset.jsbKakao='true';kakao.textContent='카카오톡용 링크 복사';
