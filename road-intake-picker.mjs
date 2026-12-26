@@ -1,10 +1,15 @@
 import {buildAddressIndex} from './address-index.mjs';
 import {regionCandidates,preferredRegion,matchingRegions} from './road-region-candidates.mjs?v=work867-20261225';
 const host='https://jipsonbom-staging.pages.dev',sdk='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
-const nonce=location.hash.match(/^#bridge=([a-f0-9-]{36})$/)?.[1];
+const bridge=location.hash.match(/^#bridge=([a-f0-9-]{36})(&repair=1)?$/),nonce=bridge?.[1],repair=bridge?.[2]==='&repair=1';
 const get=id=>document.getElementById(id);
 const open=get('open-road'),close=get('close-road'),box=get('road-widget'),msg=get('road-message'),result=get('road-result'),choices=get('road-choices');
 if(nonce)history.replaceState(null,'',location.pathname);
+if(repair&&nonce){
+ document.querySelector('.road-short-note').textContent='검색어는 카카오가 처리합니다. 도로명 주소와 공식 읍·면·동을 수리 문의 화면에 전달합니다.';
+ const privacy=document.querySelector('.road-privacy-details p');
+ if(privacy)privacy.textContent='동·층·호는 카카오 검색창에 입력하지 마세요. 선택한 도로명 주소와 공식 읍·면·동을 수리 문의 화면에 전달합니다. 상세주소는 문의 화면에서 선택 입력하며, 별도 동의 없이는 주소를 보관하지 않습니다. 기사 제공은 별도 확인과 동의가 필요합니다. 우편번호는 전달하지 않습니다.';
+}
 let epoch=0,kit,cat;
 function api(){return window.kakao?.Postcode??window.daum?.Postcode;}
 function load(){
@@ -28,7 +33,7 @@ async function selected(d,n){
   const rows=regionCandidates(await catalog(),d);if(n!==epoch)return;
   if(!rows.length){msg.textContent='검색 결과 없음. 해당 행정동 후보를 확인하지 못했습니다. 창을 닫고 접수 화면에서 읍·면·동을 직접 검색해 주세요.';return;}
   const preferred=preferredRegion(rows,d);
-  msg.textContent=preferred?'선택한 도로명과 일치하는 행정동을 기본 선택했습니다. 그대로 이용하거나 다른 행정동을 선택하세요.':'실제 행정동을 골라 주세요. 도로명·건물번호·우편번호는 접수로 보내지 않습니다.';
+  msg.textContent=preferred?'선택한 도로명과 일치하는 행정동을 기본 선택했습니다. 그대로 이용하거나 다른 행정동을 선택하세요.':(repair?'실제 행정동을 골라 주세요. 선택된 도로명 주소만 문의 화면에 전달합니다.':'실제 행정동을 골라 주세요. 도로명·건물번호·우편번호는 접수로 보내지 않습니다.');
   const matched=matchingRegions(rows,d);
   const others=rows.filter(row=>!matched.includes(row));
   const addRow=(row,list)=>{
@@ -36,7 +41,7 @@ async function selected(d,n){
    const li=document.createElement('li'),b=document.createElement('button');const recommended=row===preferred;b.className=recommended?'guide-link road-preferred':'guide-link secondary';b.type='button';b.textContent=recommended?'기본 선택 · '+row.label+' 확인':row.label+' 선택';li.append(b);list.append(li);
    b.addEventListener('click',()=>{
     if(n!==epoch||!nonce||window.parent===window)return;
-    window.parent.postMessage({type:'jsb.address-region.v1',nonce,code:row.id},host);
+    const message=repair&&typed.length>=2?{type:'jsb.address-location.v2',nonce,code:row.id,road:typed}:{type:'jsb.address-region.v1',nonce,code:row.id};window.parent.postMessage(message,host);
     reset('선택한 읍·면·동을 접수 화면에 반영했습니다.');
    });
   }
