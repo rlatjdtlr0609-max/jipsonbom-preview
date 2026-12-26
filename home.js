@@ -25,9 +25,11 @@
  const catalogRoot=document.querySelector('[data-jsb-repair-catalog="home"]');
  const faqButton=document.getElementById('work385-faq-toggle');
  const faqItems=[...document.querySelectorAll('#help-center .jsb-faq details')];
+ const inlineDetail=document.getElementById("work888-category-detail");
  const cards=[...document.querySelectorAll('#screen [data-screen="home"] [data-cat]')]
   .filter(card=>card.dataset.cat!=='전문 기사'); // separately linked technician guide; eight public repair categories
  const categories=new Set(cards.map(card=>card.dataset.cat));
+ cards.forEach((card,i)=>{card.style.order=String((i+1)*10);card.setAttribute('aria-controls','work888-category-detail');card.setAttribute('aria-expanded','false');});
  let selectedCategory='';
  const aliases={
   '수전·배관':['수도','수도꼭지','누수','수전','싱크대','배수'],
@@ -97,22 +99,31 @@
  for(const b of document.querySelectorAll('[data-w855-query]'))b.addEventListener('click',()=>{if(query){query.value=b.dataset.w855Query;filter();query.focus();}});
  const renderChosen=()=>{
   renderEstimate(selectedCategory);
+  if(!inlineDetail)return;
+  inlineDetail.hidden=!selectedCategory;inlineDetail.replaceChildren();
   if(!selectedCategory)return;
   const label=officialLabel(selectedCategory);
-  renderResults(catalogMatches(tokens(label)).filter(x=>x.label===label));
+  const row=cards.findIndex(card=>card.dataset.cat===selectedCategory)+1;
+  inlineDetail.style.setProperty('--w888-pc-order',String(Math.ceil(row/4)*40+1));
+  inlineDetail.style.setProperty('--w888-mobile-order',String(Math.ceil(row/2)*20+1));
+  const detail=catalogMatches(tokens(label)).find(x=>x.label===label)?.detail;
+  const title=document.createElement('h3');title.textContent=label+' 상세 예상 공임';inlineDetail.append(title);
+  const items=detail?.querySelector('ul');if(items)inlineDetail.append(items.cloneNode(true));
+  else{const p=document.createElement('p');p.textContent='현재 상세 공임을 불러오고 있습니다. 확인되지 않은 금액은 표시하지 않습니다.';inlineDetail.append(p);}
+  const links=detail?.querySelector('.jsb-catalog-links');if(links)inlineDetail.append(links.cloneNode(true));
  };
  const resetSelection=()=>{
-  for(const card of cards){card.classList.remove('work385-selected');card.removeAttribute('aria-pressed');}
+  for(const card of cards){card.classList.remove('work385-selected','work888-search-match');card.setAttribute('aria-pressed','false');card.setAttribute('aria-expanded','false');}
  };
  const allCategories=()=>{
   selectedCategory='';
   if(query)query.value='';
   for(const card of cards)card.hidden=false;
-  resetSelection();clearResults();renderEstimate();
+  resetSelection();clearResults();renderChosen();
   tell('전체 수리분야 '+categories.size+'개를 표시합니다. 수리 문의는 비회원 수리접수 메뉴를 이용하세요.');
  };
  const filter=()=>{
-  selectedCategory='';renderEstimate();
+  selectedCategory='';renderChosen();
   const words=tokens(query?.value),term=words.length>0;
   resetSelection();
   const catalog=catalogMatches(words),catalogLabels=new Set(catalog.map(x=>x.label));
@@ -122,7 +133,8 @@
    const label=card.dataset.cat;
    const fields=[label,card.textContent,...(aliases[label]||[])];
    const visible=!term||catalogLabels.has(officialLabel(label))||(!catalogReady&&matches(words,fields));
-   card.hidden=!visible;
+   card.hidden=false;
+   card.classList.toggle('work888-search-match',term&&visible);
    if(term&&visible)matched.add(label);
   }
   renderResults(catalog);
@@ -130,7 +142,7 @@
   // An unmatched search must not leave the representative service area blank.
   if(term&&!found.size&&(catalogReady||!matched.size))for(const card of cards)card.hidden=false;
   tell(!term?'전체 대표 수리분야 '+categories.size+'개를 표시합니다. 아래 전체 19개 수리 분야 및 예상 공임도 확인하세요.':
-   found.size?'검색 결과: '+found.size+'개 수리분야. 해당 분야의 안내와 예상 공임을 확인하세요.':
+   found.size?'검색 결과: '+found.size+'개 수리분야. 일치 분야를 강조하고 모든 대표 분야를 유지합니다.':
    catalogRoot&&!catalogReady?(matched.size?'대표 분야를 찾았습니다. 상세 공임 목록이 준비되면 검색 결과와 링크를 확인할 수 있습니다.':'대표 검색 결과는 없지만 아래 대표 분야는 계속 표시됩니다. 상세 공임 목록이 준비되면 검색 결과를 다시 확인할 수 있습니다.'):
    '일치하는 수리분야가 없습니다. 아래 대표 분야는 계속 표시됩니다. 다른 검색어를 입력하거나 전체 보기를 선택하세요.');
   if(clearButton)clearButton.disabled=!clean(query?.value);
@@ -164,18 +176,19 @@
    if(query)query.value='';
    clearResults();
    const alreadySelected=target.classList.contains('work385-selected');
+   resetSelection();
    for(const card of cards){
     const match=card.dataset.cat===selected;
     card.hidden=false;
     card.classList.toggle('work385-selected',!alreadySelected&&match);
-    if(!alreadySelected&&match)card.setAttribute('aria-pressed','true');
-    else card.removeAttribute('aria-pressed');
+    card.setAttribute('aria-pressed',String(!alreadySelected&&match));
+    card.setAttribute('aria-expanded',String(!alreadySelected&&match));
    }
    selectedCategory=alreadySelected?'':selected;
    renderChosen();
    if(clearButton)clearButton.disabled=alreadySelected;
    tell(alreadySelected?'전체 수리분야를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
-    selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 예상 공임 링크를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
+    selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 카드 아래 상세 공임과 오른쪽 비용 안내를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
    return;
   }
   if(target.hasAttribute('data-public-notice')){

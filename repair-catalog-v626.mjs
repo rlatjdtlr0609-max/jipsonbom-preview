@@ -37,14 +37,15 @@ async function start(root,{feed=null,guide=null}={}){
  const main=where==='home',owner=where==='member',guest=where==='guest';
  // This is the same public, conditional pilot-price RPC used by guest intake.
  // The public price table is a reference, never a region-wide price promise.
+ let pilotPricePromise=Promise.resolve(null);
  if(main&&!feed){
   const pilotNotice=d.getElementById('local-pilot-price');
-  if(pilotNotice)void get('jsb_first_sink_pilot_price').then(v=>{
-   if(!price(v)||!pilotNotice.isConnected)return;
-   const notice=d.createTextNode('예상 공임표는 일반 참고 기준입니다. 광명시 일직동 싱크대 수전 교체는 시범 기준 공임 '+won(v)+' (출장 1회 포함, 제품·부품비 별도). 해당 지역·작업 항목의 접수 화면에 시범 기준 공임이 표시될 때 적용되며 방문 예약은 확정되지 않습니다. 시범 작업 A/S 기준은 30일이며 온라인 A/S 기능은 준비 중입니다. ');
-   const check=q(d,'a','지역과 작업 항목을 선택하여 실제 적용 기준 확인');check.href=W+'/guest-intake?repair=faucet';check.rel='noopener';
-   pilotNotice.replaceChildren(notice,check);
-  }).catch(()=>{});
+  if(pilotNotice)pilotPricePromise=get('jsb_first_sink_pilot_price').then(v=>{
+   if(!price(v)||!pilotNotice.isConnected)return null;
+   const notice=d.createTextNode('광명시 일직동 싱크대 수전 교체의 공개 시범 기준 공임: '+won(v)+' (출장 1회 포함, 제품·부품비 별도). 아래 일반 참고 공임과 구분됩니다. 해당 지역·작업의 접수 화면에서 시범 공임 적용 조건을 확인하세요. 방문 예약은 보장되지 않습니다. 시범 작업 A/S 기준은 30일입니다. ');
+   const check=q(d,'a','광명 일직동 시범 공임 적용 기준 확인');check.href=W+'/guest-intake?repair=faucet#region=4121065500';check.rel='noopener';
+   pilotNotice.replaceChildren(notice,check);return v;
+  }).catch(()=>null);
  }
  const pending=q(d,'p','수리 분야와 예상 공임을 불러오는 중입니다.');root.append(pending);
  const inp=(sel,txt)=>{const p=q(d,'p',txt);p.setAttribute('data-repair-price-hint','');(sel.closest('label')??sel).after(p);return p;};
@@ -65,7 +66,7 @@ async function start(root,{feed=null,guide=null}={}){
   const cat=validate(raw);
   const rt=(Array.isArray(approved)?approved:[]).filter(x=>text(x.category,40)&&text(x.label,60)&&price(x.labor)&&Number.isSafeInteger(x.visit)&&x.visit>=0&&x.visit<=10000000);
   const match=(c,x)=>rt.find(r=>(r.category===c.name||r.category===c.intake)&&r.label===x[0]);
-  const floor=(c,x)=>{const r=match(c,x);return r?'예상 '+won(r.visit+r.labor)+(r.visit? ' (출장 포함)':'')+' · 부품 별도':x[1]?'참고 예상 '+won(x[1])+' · 출장 포함, 부품 별도':x[2]||'별도 견적';};
+  const floor=(c,x)=>{const r=match(c,x);return r?'일반 예상 '+won(r.visit+r.labor)+(r.visit? ' (출장 포함)':'')+' · 부품 별도':x[1]?'일반 참고 예상 '+won(x[1])+' · 출장 포함, 부품 별도':x[2]||'별도 견적';};
   const major=(c)=>c.items.find(x=>match(c,x))??c.items.find(x=>price(x[1]))??c.items[0];
   if(!root.isConnected)return;
   pending.textContent=cat.displayPolicy+' ‘별도 견적’ 항목은 수리 내용과 작업 범위를 확인한 뒤 안내합니다.';
@@ -75,6 +76,14 @@ async function start(root,{feed=null,guide=null}={}){
    const det=q(d,'details');det.id='repair-'+c.id;det.className='jsb-catalog-detail';det.append(q(d,'summary',c.n+'. '+c.name));
    const ul=q(d,'ul');
    for(const item of c.items){const s=q(d,'li');s.append(q(d,'strong',item[0]),q(d,'span',' · '+floor(c,item)));ul.append(s);}
+   if(main&&c.id==='faucet')void pilotPricePromise.then(v=>{
+    if(!price(v)||!ul.isConnected)return;
+    const pilotLine=q(d,'li');pilotLine.className='work888-exact-price';
+    const label=q(d,'strong','광명 일직동 싱크대 수전 교체');
+    const a=link(W+'/guest-intake?repair=faucet#region=4121065500','시범 기준 '+won(v)+' · 적용조건 확인');
+    pilotLine.append(label,q(d,'span',' · '),a,q(d,'span',' (출장 1회 포함, 부품 별도 · 해당 지역만)'));
+    ul.append(pilotLine);
+   });
    if(c.id==='seal')ul.append(q(d,'li','표시된 욕실 실리콘 금액은 세면대 주변 1구간 기준'));
    if(c.id==='furniture')ul.append(q(d,'li','표시된 커튼봉·블라인드 금액은 창 1곳 기준'));
    det.append(ul);if(main)det.append(links(c));all.append(det);detailMap.set(c.id,det);
@@ -88,7 +97,7 @@ async function start(root,{feed=null,guide=null}={}){
    const search=q(d,'input');search.type='search';search.placeholder='수리 분야 또는 작업 검색';search.maxLength=80;
    search.setAttribute('aria-label','전체 공임표 분야 또는 작업 검색');
    const count=q(d,'p','19개 수리 분야');count.className='jsb856-results';count.setAttribute('role','status');
-   const hint=q(d,'p','카드는 대표 작업의 참고 공임입니다. 부품비 별도, 확정 견적은 아닙니다. ');hint.className='jsb856-hint';
+   const hint=q(d,'p','카드는 대표 작업의 일반 참고 공임입니다. 지역별 시범 기준은 별도이며 부품비 별도, 확정 견적은 아닙니다. 가격 미등록 작업은 별도 견적합니다. ');hint.className='jsb856-hint';
    hint.append(link('#local-pilot-price','지역별 시범 공임 안내'));
    controls.append(search,count,hint);all.before(controls);
    if(title)all.setAttribute('aria-labelledby',title.id);else all.setAttribute('aria-label','전체 19개 수리 분야 · 예상 공임');
@@ -131,7 +140,7 @@ async function start(root,{feed=null,guide=null}={}){
     const number=q(d,'span',String(c.n).padStart(2,'0'));number.className='jsb856-number';topRow.append(icon,number);
     const heading=q(d,'strong',c.name);heading.className='jsb856-card-title';
     const info=q(d,'span',item[0]);info.className='jsb856-item';
-    const money=q(d,'span',amount!==null?won(amount):'별도 견적');money.className='jsb856-amount'+(amount===null?' jsb856-quote':'');
+    const money=q(d,'span',amount!==null?'참고 '+won(amount):'별도 견적');money.className='jsb856-amount'+(amount===null?' jsb856-quote':'');
     const arrow=q(d,'span','›');arrow.className='jsb856-arrow';arrow.setAttribute('aria-hidden','true');money.append(arrow);
     card.append(topRow,heading,info,money);cards.set(c.id,card);all.append(card);
     card.addEventListener('click',()=>{

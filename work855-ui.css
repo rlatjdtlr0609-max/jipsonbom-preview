@@ -343,3 +343,26 @@
 .w855 .hy-category small{color:#4e5968;font-size:14px}
 .w855 .w855-estimate #w855-estimate-price{color:#1768d5}
 @media(min-width:761px){.w855 .wrap{max-width:1100px}}
+
+/* WORK888: preserve all representative cards; disclosure panel follows selected row. */
+.w888-area-status{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid #dce7f7;background:#f6faff;font-size:14px;line-height:1.5;color:#191f28}
+.w888-area-status strong{font-size:15px}.w888-area-status a{color:#1768d5;font-weight:700;min-height:44px;display:inline-flex;align-items:center;align-self:start}
+.w855 .hy-category.work888-search-match{border:2px solid #3182f6;background:#f2f7ff;padding:9px}
+.w888-category-detail{grid-column:1/-1;order:var(--w888-pc-order);border:1px solid #b8d3f5;border-radius:15px;background:white;padding:16px 20px;min-width:0;scroll-margin-top:var(--w867-anchor-offset)}
+.w888-category-detail[hidden]{display:none!important}.w888-category-detail h3{font-size:19px;margin:0;color:#191f28}.w888-category-detail ul{padding-left:1.3em}.w888-category-detail li{padding:7px 0;border-bottom:1px solid #eef0f3;overflow-wrap:anywhere}.w888-category-detail .jsb-catalog-links a{min-height:44px;display:inline-flex;align-items:center;color:#1768d5;font-weight:700}
+.w888-technician-faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;justify-items:center;align-items:center;padding:14px;min-width:0}
+.w888-technician-faces figure{margin:0;text-align:center;min-width:0}.w888-technician-faces figure div{width:clamp(86px,11vw,144px);aspect-ratio:1;overflow:hidden;border-radius:50%;border:2px solid #dce7f7;background:#f2f7ff}
+.w855 .w888-technician-faces figure img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:100% 0%;transform:scale(2.25);transform-origin:63% 3%;display:block;border:0;border-radius:0}
+.w855 .w888-technician-faces figure:nth-child(2) img{object-position:100% 0%;transform-origin:79% 11%}
+.w888-technician-faces figcaption{padding-top:8px;font-size:13px;font-weight:700;color:#191f28}.w888-technician-faces small{grid-column:1/-1;color:#66758b;text-align:center;font-size:12px}
+.w888-error404{max-width:700px;margin:54px auto!important;padding:32px!important;border:1px solid #dce7f7;border-radius:20px;background:#fff}.w888-error404 h1{font-size:clamp(24px,4vw,36px);margin:8px 0}.w888-error404 p{line-height:1.7}
+@media(max-width:760px){.w888-category-detail{order:var(--w888-mobile-order);padding:14px}.w888-technician-faces figure div{width:116px}.w888-error404{margin:26px auto!important;padding:20px!important}}
+
+.w855 .work888-exact-price{color:#1768d5;font-weight:700;background:#f5f9ff;padding:8px!important;border-radius:8px}.w855 .work888-exact-price a{color:#1768d5}
+/* WORK888 final PC hit-area harmonization; mobile styles remain unchanged. */
+@media(min-width:800px){
+ .w855 .hero-carousel-dots button,.w855 .hero-carousel-toggle{width:44px;height:44px;min-width:44px;min-height:44px}
+ .w855 #hyQuery{min-height:44px}
+ .w855 details>summary{min-height:44px;box-sizing:border-box;padding-block:10px}
+ .w855 button.hy-outline{min-height:44px}
+}

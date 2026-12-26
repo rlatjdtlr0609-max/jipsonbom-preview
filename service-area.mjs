@@ -104,8 +104,8 @@ function mount(){
   const applyStatus=status=>{
     if(id!==rev||selected?.id!==row.id)return;
     badge.className='area-badge '+(status==='OPEN'?'area-good':'area-wait');
-    badge.textContent=status==='OPEN'?'서비스 가능':status==='CLOSED'?'서비스 불가':status==='LOADING'?'확인 중':'확인 불가';
-    visit.textContent=status==='OPEN'?'운영자가 오픈한 지역입니다. 실제 방문은 승인 기사·일정·견적 확인 및 별도 예약 확정 후 진행합니다.':status==='CLOSED'?'현재 미오픈 지역으로 방문 수리 서비스는 제공하지 않습니다. 향후 서비스를 위한 글 문의는 남길 수 있습니다.':status==='LOADING'?'서비스 지역을 확인하는 중입니다.':'서비스 지역 상태를 확인하지 못했습니다. 다시 확인하거나 글 문의를 남겨 주세요.';
+    badge.textContent=status==='OPEN'?'방문 조건부 가능':status==='CLOSED'?'방문 미오픈':status==='LOADING'?'확인 중':'확인 불가';
+    visit.textContent=status==='OPEN'?'운영자가 오픈한 지역입니다. 글 문의는 접수할 수 있습니다. 실제 방문은 승인 기사·일정·견적 확인 및 별도 예약 확정 후 진행합니다.':status==='CLOSED'?'현재 미오픈 지역으로 방문 수리 서비스는 제공하지 않습니다. 향후 서비스를 위한 글 문의는 남길 수 있습니다.':status==='LOADING'?'서비스 지역을 확인하는 중입니다.':'서비스 지역 상태를 확인하지 못했습니다. 다시 확인하거나 글 문의를 남겨 주세요.';
     cta.textContent=status==='OPEN'?'이 지역으로 수리 문의':'향후 수리 문의 남기기';
   };
   applyStatus('LOADING');
@@ -114,7 +114,7 @@ function mount(){
     applyStatus(['OPEN','CLOSED'].includes(data?.status)?data.status:'UNKNOWN');
   }catch{applyStatus('UNKNOWN');}})();
   show(result);result.focus({preventScroll:true});result.scrollIntoView({block:'start',behavior:'smooth'});
-  if(pilot){pv.textContent='현재 공개된 예상 공임을 확인하는 중입니다.';try{const n=await request(PRICE,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:'{}'},6500);if(id!==rev||selected?.id!==PILOT)return;pv.textContent=Number.isSafeInteger(n)&&n>=1000&&n<=10000000?'예상 공임 '+money.format(n)+'원':'현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}catch{if(id===rev)pv.textContent='현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}}
+  if(pilot){pv.textContent='현재 공개된 예상 공임을 확인하는 중입니다.';try{const n=await request(PRICE,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:'{}'},6500);if(id!==rev||selected?.id!==PILOT)return;pv.textContent=Number.isSafeInteger(n)&&n>=1000&&n<=10000000?'시범 기준 공임 '+money.format(n)+'원':'현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}catch{if(id===rev)pv.textContent='현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}}
  }
  function geoFail(message,id){if(id!==rev)return;current.disabled=false;suggested=null;hide(guess);loc.textContent=message+' 아래에서 지역을 직접 선택하세요.';q.focus();}
  function startGeo(){
