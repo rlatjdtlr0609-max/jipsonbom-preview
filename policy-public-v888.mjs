@@ -1,4 +1,4 @@
-const known = new Set(['policy-customer','policy-guest','policy-worker','policy-company']);
+const known = new Set(['policy-customer','policy-private-repair','policy-guest','policy-worker','policy-company']);
 function openLinkedPolicy() {
   const id = location.hash.slice(1);
   if (!known.has(id)) return;
