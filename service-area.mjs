@@ -1,6 +1,7 @@
 import {buildAddressIndex,findAddresses} from './address-index.mjs';
 const BASE='https://jipsonbom-staging.pages.dev/guest-intake';
 const PILOT='4121065500';
+const SERVICE_STATUS='https://krcfrvwiasbgttdprptd.supabase.co/rest/v1/rpc/jsb_service_area_status_v883';
 const PRICE='https://krcfrvwiasbgttdprptd.supabase.co/rest/v1/rpc/jsb_first_sink_pilot_price';
 const KEY='sb_publishable_z5Mt01q6ryxXtdGfptUPfw_F-lXl4Ss';
 const EXPECTED_FILES=['11','12','26','27','28','30','31','36','41','43','44','47','48','50','51','52'].map(x=>'service-area-geo-'+x+'.b64');
@@ -90,7 +91,20 @@ function mount(){
  }
  async function choose(row){
   if(!validCode(row?.id))return;invalidate();selected=row;const id=rev;q.value=row.label;list.replaceChildren();feedback.textContent='선택한 지역: '+row.label;loc.textContent='';$('area-result-title').textContent=row.label;$('area-guest').href=BASE+'#region='+row.id;const pilot=row.id===PILOT;$('area-pilot').hidden=!pilot;$('area-other').hidden=pilot;
-  $('area-visit').textContent=pilot?'시범 공임 적용 대상 지역입니다. 실제 기사·일정·견적을 확인한 뒤 방문을 진행하며 즉시 예약은 보장되지 않습니다.':'현재 이 지역의 방문 가능 여부는 확정되지 않았습니다. 문의 접수 후 실제 기사·일정을 확인해 안내합니다.';
+  const badge=$('area-service-state'),visit=$('area-visit'),cta=$('area-guest');
+  const applyStatus=status=>{
+    if(id!==rev||selected?.id!==row.id)return;
+    badge.className='area-badge '+(status==='OPEN'?'area-good':'area-wait');
+    badge.textContent=status==='OPEN'?'서비스 가능':status==='CLOSED'?'서비스 불가':status==='LOADING'?'확인 중':'확인 불가';
+    visit.textContent=status==='OPEN'?'운영자가 오픈한 지역입니다. 실제 방문은 승인 기사·일정·견적 확인 및 별도 예약 확정 후 진행합니다.':status==='CLOSED'?'현재 미오픈 지역으로 방문 수리 서비스는 제공하지 않습니다. 향후 서비스를 위한 글 문의는 남길 수 있습니다.':status==='LOADING'?'서비스 지역을 확인하는 중입니다.':'서비스 지역 상태를 확인하지 못했습니다. 다시 확인하거나 글 문의를 남겨 주세요.';
+    cta.textContent=status==='OPEN'?'이 지역으로 수리 문의':'향후 수리 문의 남기기';
+  };
+  applyStatus('LOADING');
+  void (async()=>{try{
+    const res=await fetch(SERVICE_STATUS,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_code:row.id}),signal:AbortSignal.timeout(6500)});
+    if(!res.ok)throw Error();const data=await res.json();
+    applyStatus(['OPEN','CLOSED'].includes(data?.status)?data.status:'UNKNOWN');
+  }catch{applyStatus('UNKNOWN');}})();
   show(result);result.focus({preventScroll:true});result.scrollIntoView({block:'start',behavior:'smooth'});
   if(pilot){pv.textContent='현재 공개된 예상 공임을 확인하는 중입니다.';try{const res=await fetch(PRICE,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(6500)});if(!res.ok)throw Error();const n=await res.json();if(id!==rev||selected?.id!==PILOT)return;pv.textContent=Number.isSafeInteger(n)&&n>=1000&&n<=10000000?'예상 공임 '+money.format(n)+'원':'현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}catch{if(id===rev)pv.textContent='현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}}
  }
