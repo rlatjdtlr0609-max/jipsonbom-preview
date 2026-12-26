@@ -27,7 +27,7 @@ function reset(text='',focus=false){
  close.hidden=true;open.disabled=false;if(focus)open.focus();
 }
 const validRoad=s=>typeof s==='string'&&s.trim().length>0&&s.length<=180&&!/[\x00-\x1f\x7f<>]/.test(s);
-open.addEventListener('click',async()=>{
+async function openRoad(){
  const n=++epoch;box.replaceChildren();choices.replaceChildren();result.textContent='';open.disabled=true;close.hidden=false;message.textContent='카카오 주소 검색창을 여는 중입니다.';
  try{
   const Postcode=await load();if(n!==epoch)return;
@@ -65,6 +65,10 @@ open.addEventListener('click',async()=>{
   if(n===epoch)message.textContent='도로명 또는 건물명으로 검색하세요.';
  }catch{if(n===epoch)reset('카카오 주소 검색을 열지 못했습니다. 행정안전부 주소 검색을 이용하세요.',true);}
  finally{if(n===epoch)open.disabled=false;}
-});
+}
+open.addEventListener('click',openRoad);
 close.addEventListener('click',()=>reset('검색을 닫았습니다.',true));
 window.addEventListener('pagehide',()=>reset());
+
+// Public address entry pages follow a deliberate address-search navigation.
+void openRoad();

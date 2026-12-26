@@ -49,7 +49,7 @@ async function selected(d,n){
   choices.querySelector('button')?.focus();
  }catch{if(n===epoch)msg.textContent='행정동 목록을 불러오지 못했습니다. 접수 화면에서 읍·면·동을 직접 검색해 주세요.';}
 }
-open.addEventListener('click',async()=>{
+async function openRoad(){
  if(!nonce||window.parent===window)return;
  reset();const n=epoch;close.hidden=false;open.disabled=true;msg.textContent='카카오 주소 검색창을 여는 중입니다.';
  try{
@@ -58,7 +58,8 @@ open.addEventListener('click',async()=>{
   msg.textContent='도로명 또는 건물명으로 검색하세요.';
  }catch{if(n===epoch)reset('카카오 주소 검색이 열리지 않았습니다. 접수에서 기존 읍·면·동 검색을 이용하세요.');}
  finally{if(n===epoch)open.disabled=false;}
-});
+}
+open.addEventListener('click',openRoad);
 close.addEventListener('click',()=>reset('검색을 닫았습니다.'));
 window.addEventListener('pagehide',()=>reset());
-if(!nonce||window.parent===window){open.disabled=true;msg.textContent='접수 화면의 도로명으로 찾기 버튼을 통해 이용하세요.';}
+if(!nonce||window.parent===window){open.disabled=true;msg.textContent='접수 화면의 주소 찾기 버튼을 통해 이용하세요.';}else{window.parent.postMessage({type:'jsb.address-ready.v1',nonce},host);void openRoad();}

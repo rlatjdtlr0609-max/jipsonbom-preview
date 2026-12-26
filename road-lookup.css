@@ -39,3 +39,14 @@
 #road-choices details[open] summary::before{content:'−'}
 .road-other-choices{list-style:none;padding:8px 0 0;display:grid;gap:8px}
 @media(max-width:799px){#road-choices>li{width:100%}}
+
+/* WORK894: show the actual Kakao widget without a second-button or long preamble. */
+.jsb-road-picker .guide-header{display:none}
+.jsb-road-picker .guide-section{margin:0;padding-top:8px}
+.jsb-road-picker h1,.jsb-road-lookup h1{font-size:clamp(20px,5vw,26px);line-height:1.35;margin:0 0 8px}
+.road-short-note{font-size:14px;line-height:1.5;margin:0 0 10px}
+.jsb-road-picker .guide-actions{margin:8px 0}
+.jsb-road-picker #road-message:not(:empty),.jsb-road-lookup #road-message:not(:empty){font-size:14px;padding:8px 10px;margin-block:8px}
+.road-privacy-details{margin:12px 0;line-height:1.5}
+.road-privacy-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700}
+.jsb-road-picker #open-road,.jsb-road-lookup #open-road{background:#1765ca;border-color:#1765ca;color:white}

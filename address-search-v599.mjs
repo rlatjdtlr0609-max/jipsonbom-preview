@@ -29,7 +29,7 @@ async function load(){
  try{
   const r=await fetch('./address-regions-20261111.json',{credentials:'omit',redirect:'error',cache:'force-cache',signal:AbortSignal.timeout(8500)});
   if(!r.ok)throw Error('CATALOG');const next=buildAddressIndex(await r.json());if(n!==cycle)return;index=next;show();
- }catch{if(n===cycle)feedback.textContent='지역 목록을 불러오지 못했습니다. 주소 찾기 버튼으로 다시 시도해 주세요.';}
+ }catch{if(n===cycle)feedback.textContent='지역 목록을 불러오지 못했습니다. 지역 검색 버튼으로 다시 시도해 주세요.';}
  finally{if(n===cycle)loading=false;}
 }
 form.addEventListener('submit',e=>{e.preventDefault();if(!composing){if(index)show();else void load();}});
