@@ -8,11 +8,20 @@ const EXPECTED_FILES=['11','12','26','27','28','30','31','36','41','43','44','47
 const CATALOG='./address-regions-20261111.json';
 const MANIFEST='./service-area-boundaries-20261001.json';
 const money=new Intl.NumberFormat('ko-KR');
-const get=(url,timeout=12000)=>fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'force-cache',signal:AbortSignal.timeout(timeout)});
+async function request(url,options,timeout,format='json'){
+ const controller=typeof AbortSignal.timeout==='function'?null:new AbortController();
+ const timer=controller?setTimeout(()=>controller.abort(),timeout):null;
+ try{
+  const res=await fetch(url,{...options,signal:controller?controller.signal:AbortSignal.timeout(timeout)});
+  if(!res.ok)throw Error('request');
+  return await res[format]();
+ }finally{if(timer!==null)clearTimeout(timer);}
+}
+const get=(url,timeout=12000,format='json')=>request(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'force-cache'},timeout,format);
 const validCode=x=>typeof x==='string'&&/^[0-9]{10}$/.test(x);
 const HEX=/^[0-9a-f]{64}$/;
 let addressesPromise,boundariesPromise;
-function addresses(){return addressesPromise??=(async()=>{try{const r=await get(CATALOG);if(!r.ok)throw Error();return buildAddressIndex(await r.json());}catch(e){addressesPromise=null;throw e;}})();}
+function addresses(){return addressesPromise??=(async()=>{try{return buildAddressIndex(await get(CATALOG));}catch(e){addressesPromise=null;throw e;}})();}
 function readRing(enc){
  if(!Array.isArray(enc)||enc.length<8||enc.length%2||enc.length>200000||!enc.every(Number.isSafeInteger))throw Error('ring');
  let x=enc[0],y=enc[1],x0=x,y0=y,r=[x,y],minx=x,maxx=x,miny=y,maxy=y;
@@ -28,7 +37,7 @@ export function decodeBoundaryRows(raw){
  });
 }
 async function readChunk(file){
- const r=await get('./'+file.file,20000);if(!r.ok)throw Error('chunk');const s=(await r.text()).trim();
+ const s=(await get('./'+file.file,20000,'text')).trim();
  if(s.length!==file.bytes||s.length>250000||!/^[A-Za-z0-9+/]+={0,2}$/.test(s))throw Error('length');
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
  if(hash!==file.sha256)throw Error('hash');
@@ -40,7 +49,7 @@ async function readChunk(file){
 function boundaryData(){
  return boundariesPromise??=(async()=>{try{
   if(typeof DecompressionStream!=='function'||!crypto?.subtle)throw Error('unsupported');
-  const r=await get(MANIFEST);if(!r.ok)throw Error('manifest');const m=await r.json();
+  const m=await get(MANIFEST);
   if(m.version!=='20261001'||m.catalog_version!=='MOIS-20261111'||m.approximation_margin_m!==60||!Array.isArray(m.files)||m.files.length!==EXPECTED_FILES.length||!m.files.every((f,i)=>f.file===EXPECTED_FILES[i]&&HEX.test(f.sha256)&&Number.isInteger(f.bytes)&&f.bytes>0&&f.bytes<=250000&&Number.isInteger(f.rows)&&f.rows>0))throw Error('manifest');
   // All chunks are requested independently of the GPS coordinates. No region or GPS is encoded into a URL.
   let features=[];
@@ -101,12 +110,11 @@ function mount(){
   };
   applyStatus('LOADING');
   void (async()=>{try{
-    const res=await fetch(SERVICE_STATUS,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_code:row.id}),signal:AbortSignal.timeout(6500)});
-    if(!res.ok)throw Error();const data=await res.json();
+    const data=await request(SERVICE_STATUS,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_code:row.id})},6500);
     applyStatus(['OPEN','CLOSED'].includes(data?.status)?data.status:'UNKNOWN');
   }catch{applyStatus('UNKNOWN');}})();
   show(result);result.focus({preventScroll:true});result.scrollIntoView({block:'start',behavior:'smooth'});
-  if(pilot){pv.textContent='현재 공개된 예상 공임을 확인하는 중입니다.';try{const res=await fetch(PRICE,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(6500)});if(!res.ok)throw Error();const n=await res.json();if(id!==rev||selected?.id!==PILOT)return;pv.textContent=Number.isSafeInteger(n)&&n>=1000&&n<=10000000?'예상 공임 '+money.format(n)+'원':'현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}catch{if(id===rev)pv.textContent='현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}}
+  if(pilot){pv.textContent='현재 공개된 예상 공임을 확인하는 중입니다.';try{const n=await request(PRICE,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{apikey:KEY,'content-type':'application/json'},body:'{}'},6500);if(id!==rev||selected?.id!==PILOT)return;pv.textContent=Number.isSafeInteger(n)&&n>=1000&&n<=10000000?'예상 공임 '+money.format(n)+'원':'현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}catch{if(id===rev)pv.textContent='현재 공개 공임은 수리 문의 화면에서 확인해 주세요.';}}
  }
  function geoFail(message,id){if(id!==rev)return;current.disabled=false;suggested=null;hide(guess);loc.textContent=message+' 아래에서 지역을 직접 선택하세요.';q.focus();}
  function startGeo(){
