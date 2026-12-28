@@ -19,3 +19,12 @@
  .rail a{display:flex;align-items:center;min-height:48px;margin:0;line-height:1.4;overflow-wrap:anywhere}
  .hero{padding:16px}.box{padding:14px}
 }
+
+
+/* WORK907: read-only summary presentation matching the administration console. */
+:root{--purple:#1765ca;--lilac:#edf5ff;--ink:#191f28;--muted:#4e5968;--border:#dce3eb}
+body{background:#f4f6f8}.hero{background:#fff}.kicker,a,.btn{color:#1765ca}.btn.primary{color:#fff}.auth{margin-inline:auto;width:min(100%,580px)}input{min-height:48px;font-size:16px}.rail h2{grid-column:1/-1}.rail a{color:#225db9;overflow-wrap:anywhere}
+.metric b{color:#1765ca}.metric span{overflow-wrap:anywhere}.head,.bar{min-width:0}.bar>div{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:750px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:12px}.metric b{font-size:22px}.rail{padding:12px}.head>.btn{min-height:44px}.box{padding:13px}}
+@media(max-width:360px){.wrap{padding-inline:12px}.rail a{font-size:14px;padding:7px}.head>.btn{width:100%}}
+#notice{color:#4e5968}
