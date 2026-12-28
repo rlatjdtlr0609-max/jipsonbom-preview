@@ -188,7 +188,7 @@
    renderChosen();
    if(clearButton)clearButton.disabled=alreadySelected;
    tell(alreadySelected?'전체 수리분야를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
-    selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 카드 아래 상세 공임과 오른쪽 비용 안내를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
+    selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 카드 아래 상세 공임과 예상 비용 안내를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
    return;
   }
   if(target.hasAttribute('data-public-notice')){
