@@ -19,7 +19,7 @@ export function mountPublicShare(root=document,win=window){
   const technicianGuide=kind==='technician'&&win.location?.pathname==='/jipsonbom-preview/technician-guide.html';
   const title=technicianGuide?'집손봄 수리기사 이용안내':page[1];
   const url=base+(technicianGuide?'technician-guide.html':page[0]);
-  if(kind==='guest'){
+  if(kind==='guest'||kind==='status'){
    // One share button: share the public information page only (no form or personal data).
    let pending=false;const reset=()=>{manual.hidden=true;manual.value='';feedback.textContent='';};
    btn.hidden=false;btn.textContent='공유하기';
@@ -31,7 +31,7 @@ export function mountPublicShare(root=document,win=window){
      if(native){try{await win.navigator.share(data);feedback.textContent='공유 창을 닫았습니다.';return;}
       catch(e){if(e?.name==='AbortError'){feedback.textContent='공유를 취소했습니다. 필요하면 공유하기를 다시 눌러 주세요.';return;}}}
      manual.value=url;manual.hidden=false;feedback.textContent='아래 공개 링크를 복사해 주세요.';
-     try{await win.navigator.clipboard.writeText(url);manual.hidden=true;manual.value='';feedback.textContent='수리 문의 안내 링크를 복사했습니다.';}
+     try{await win.navigator.clipboard.writeText(url);manual.hidden=true;manual.value='';feedback.textContent=kind==='status'?'서비스 운영 현황 링크를 복사했습니다.':'수리 문의 안내 링크를 복사했습니다.';}
      catch{manual.focus();manual.select();feedback.textContent='자동 복사를 사용할 수 없어 공개 링크를 선택했습니다. 복사해 주세요.';}
     }finally{pending=false;}
    });
@@ -97,3 +97,4 @@ export function mountPublicShare(root=document,win=window){
  }
 }
 if(typeof document!=='undefined')mountPublicShare();
+
