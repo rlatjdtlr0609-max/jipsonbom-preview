@@ -18,3 +18,16 @@
  button,a{min-height:48px;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5;margin:4px 4px 5px 0}
  label{margin:10px 0}input:not([type=checkbox]),select{font-size:16px;min-height:48px}
 }
+
+
+/* WORK907: linked reviewer presentation only */
+body{background:#f2f4f6;color:#191f28}main{max-width:620px;border-color:#dce3eb}
+main:has(#operator:not([hidden])),main:has(#qnet:not([hidden])){max-width:1000px}
+main h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.025em}
+main :is(form,section,article){min-width:0;max-width:100%;overflow-wrap:anywhere}
+main :is(#qnet,#operator)>section,main #cases article,main #qnet-cases article,main #qnet-form,main #qnet-approval,main #invite-form{border:1px solid #dce3eb;background:#fff;padding:14px;border-radius:12px;margin:12px 0}
+main input:not([type=checkbox]),main select{border:1px solid #cbd5e1;border-radius:10px;min-height:48px;font-size:16px}
+button,a{border-color:#1765ca;background:#1765ca;color:white;border-radius:10px;font-weight:650;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+main a{line-height:1.4}main :is(button,a,input,select):focus-visible{outline:3px solid #3182f6;outline-offset:2px}
+main input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#1765ca}
+@media(max-width:600px){body{padding:10px}main{padding:14px;margin:5px auto}main :is(form,section) button,main #go{width:100%;text-align:center}main #qnet>p>a{display:block;text-align:center;margin-right:0}}
