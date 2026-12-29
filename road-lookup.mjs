@@ -5,8 +5,11 @@ const get=id=>document.getElementById(id);
 const open=get('open-road'),close=get('close-road'),box=get('road-widget'),message=get('road-message'),result=get('road-result'),choices=get('road-choices');
 let kit,epoch=0,cat;
 function catalog(){
- return cat??=(fetch('./address-regions-20261111.json',{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(8000)})
- .then(r=>{if(!r.ok)throw Error('CATALOG');return r.json();}).then(buildAddressIndex).catch(e=>{cat=null;throw e;}));
+ return cat??=((async()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{const r=await fetch('./address-regions-20261111.json',{credentials:'omit',redirect:'error',signal:controller.signal});if(!r.ok)throw Error('CATALOG');return buildAddressIndex(await r.json());}
+  finally{clearTimeout(timer);}
+ })().catch(e=>{cat=null;throw e;}));
 }
 const constructor=()=>typeof window.daum?.Postcode==='function'?window.daum.Postcode:typeof window.kakao?.Postcode==='function'?window.kakao.Postcode:null;
 function load(){
