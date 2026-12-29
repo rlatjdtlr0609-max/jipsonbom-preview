@@ -22,7 +22,7 @@ export function mountPhotoGuide(anchor,{select=null,mode='guest'}={}){
  };
  guide.setAttribute('data-jsb-photo-guide','');guide.append(summary,heading,list,node(d,'p','얼굴·택배송장·신분증·집 주소는 가려 주세요. 전기설비를 분해하거나 위험한 곳에 올라가서 촬영하지 마세요.'),node(d,'p',suffix[mode]??suffix.public));
  function render(){
-  const k=select?.value??'',custom=Object.hasOwn(sheets,k);
+  const k=select?.value??'',custom=Object.prototype.hasOwnProperty.call(sheets,k);
   heading.textContent=custom?k+' 촬영 예시':'기본 촬영 예시';
   list.replaceChildren();enableVisualGuide(list,d,custom?k:'기본',custom?sheets[k]:COMMON);
  }
@@ -50,11 +50,11 @@ const accepts=Object.freeze({
  DECLINED:'기사 수락 거절'
 });
 export function timelineState(audience,status,actualFeasibility=null){
- if(!Object.hasOwn(snapshots,audience)||!Object.hasOwn(snapshots[audience],status))return null;
+ if(!Object.prototype.hasOwnProperty.call(snapshots,audience)||!Object.prototype.hasOwnProperty.call(snapshots[audience],status))return null;
  const entry=snapshots[audience][status],steps=[...entry[0]];let next=entry[1];
  if(audience==='guest'&&actualFeasibility?.active===true&&actualFeasibility.consented===true){
   if(Array.isArray(actualFeasibility.responses)&&actualFeasibility.responses.length>0)steps.push('기사 답변 등록');
-  if(actualFeasibility.selected&&Object.hasOwn(accepts,actualFeasibility.acceptance)){
+  if(actualFeasibility.selected&&Object.prototype.hasOwnProperty.call(accepts,actualFeasibility.acceptance)){
    steps.push('고객이 기사 선택',accepts[actualFeasibility.acceptance]);
    next=actualFeasibility.acceptance==='ACCEPTED'?'기사 수락을 확인했습니다. 방문 예약이나 결제 확정은 아닙니다.':'선택한 기사의 상태입니다. 방문 예약은 확정되지 않았습니다.';
   }
