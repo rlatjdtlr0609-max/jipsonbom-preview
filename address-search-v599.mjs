@@ -25,12 +25,12 @@ function show(){
 }
 async function load(){
  if(index||loading)return;
- const n=++cycle;loading=true;feedback.removeAttribute('data-empty-result');feedback.textContent='공식 지역 목록을 불러오는 중입니다.';
+ const n=++cycle;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8500);loading=true;feedback.removeAttribute('data-empty-result');feedback.textContent='공식 지역 목록을 불러오는 중입니다.';
  try{
-  const r=await fetch('./address-regions-20261111.json',{credentials:'omit',redirect:'error',cache:'force-cache',signal:AbortSignal.timeout(8500)});
+  const r=await fetch('./address-regions-20261111.json',{credentials:'omit',redirect:'error',cache:'force-cache',signal:controller.signal});
   if(!r.ok)throw Error('CATALOG');const next=buildAddressIndex(await r.json());if(n!==cycle)return;index=next;show();
  }catch{if(n===cycle)feedback.textContent='지역 목록을 불러오지 못했습니다. 지역 검색 버튼으로 다시 시도해 주세요.';}
- finally{if(n===cycle)loading=false;}
+ finally{clearTimeout(timer);if(n===cycle)loading=false;}
 }
 form.addEventListener('submit',e=>{e.preventDefault();if(!composing){if(index)show();else void load();}});
 query.addEventListener('compositionstart',()=>{composing=true;clearSelection();results.replaceChildren();});
