@@ -16,11 +16,27 @@
  };
  updateAnchorOffset();
  if(header&&typeof ResizeObserver==='function')new ResizeObserver(updateAnchorOffset).observe(header);
- document.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#"]');if(!link)return;
-  if(menu?.open)menu.open=false;
+ const closeMenu=({restoreFocus=false}={})=>{
+  if(!menu?.open)return;
+  menu.open=false;
+  if(restoreFocus)menu.querySelector('summary')?.focus();
   updateAnchorOffset();
+ };
+ document.addEventListener('click',event=>{
+  const target=event.target;if(!(target instanceof Element))return;
+  if(target.closest('a[href^="#"]')){closeMenu();updateAnchorOffset();return;}
+  if(menu?.open&&!menu.contains(target))closeMenu();
  });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&menu?.open){event.preventDefault();closeMenu({restoreFocus:true});}
+ });
+ // Close on page movement, not when the user scrolls the menu's own list.
+ let lastPageY=window.scrollY;
+ window.addEventListener('scroll',()=>{
+  const y=window.scrollY;if(menu?.open&&Math.abs(y-lastPageY)>=4)closeMenu();
+  lastPageY=y;
+ },{passive:true});
+ window.addEventListener('hashchange',()=>closeMenu());
 
  const catalogRoot=document.querySelector('[data-jsb-repair-catalog="home"]');
  const faqButton=document.getElementById('work385-faq-toggle');
@@ -188,12 +204,12 @@
    renderChosen();
    if(clearButton)clearButton.disabled=alreadySelected;
    tell(alreadySelected?'전체 수리분야를 표시합니다. 비회원 수리접수 메뉴에서 문의를 등록할 수 있습니다.':
-    selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 카드 아래 상세 공임과 예상 비용 안내를 확인하세요. 비회원 문의 접수는 가능하며 방문 예약은 준비 중입니다.');
+    selected+' 분야를 선택했습니다. 다른 대표 분야도 계속 표시됩니다. 카드 아래 상세 공임과 예상 비용 안내를 확인하세요. 비회원 글 문의는 가능하며 실제 방문 예약은 서비스 운영지역, 승인 기사, 실제 일정 및 고객·기사 수락 조건을 충족해야 합니다.');
    return;
   }
   if(target.hasAttribute('data-public-notice')){
    event.preventDefault();
-   tell('현재는 메인 서비스 안내 페이지입니다. 수리 문의 및 고객 가입은 전용 화면에서 이용할 수 있습니다. 사진 첨부는 표시된 조건에 따르며 견적·예약·결제는 준비 중입니다.');
+   tell('현재는 메인 서비스 안내 페이지입니다. 수리 문의 및 고객 가입은 전용 화면에서 이용할 수 있습니다. 사진 첨부와 견적·예약은 표시된 업무·운영 조건에 따릅니다. 온라인 PG결제와 기사 캐시 충전·차감은 베타 운영에서 비활성입니다.');
    status?.scrollIntoView({block:'nearest',behavior:'auto'});
    return;
   }
