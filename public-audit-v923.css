@@ -88,3 +88,34 @@ html.w923-guide-anchor{scroll-behavior:auto;}
  .w855 .w923-region-short{display:inline;}
 }
 .w855 .w855-headlinks a{min-inline-size:44px;justify-content:center;}
+
+/* WORK938 / R31: mobile legibility and tap areas; no link or service logic changes. */
+.w855 .w855-brand,.jsb-public-guide .guide-brand{min-height:44px;}
+.w855 .w855-estimate-note a,.w855 .jsb856-hint a,.w855 #local-pilot-price a,.w855 .w855-how-grid p a,.w855 .jsb-faq p a{
+ display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px;max-inline-size:100%;box-sizing:border-box;
+ padding:8px 3px;line-height:1.45;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;vertical-align:middle;text-decoration:underline;text-underline-offset:3px;
+}
+.w855 .w855-section-heading>a{display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px;}
+@media(max-width:799px){
+ .w855 .w855-headlinks a,.w855 .w855-headlinks a:first-child,.w855 .w855-headlinks a:last-child,.w855 .w855-menu summary{font-size:14px;line-height:1.4;}
+ .w855 .w855-headlinks a{box-sizing:border-box;}
+ .w855 .w855-menu summary{min-block-size:48px;}
+ .w855 .jsb856-hint a{font-size:14px;}
+ .w855 .w855-footer>.wrap>p>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;padding:4px 2px;font-size:14px;line-height:1.4;box-sizing:border-box;}
+ .w855 .w855-footer .w855-footerlinks a{font-size:14px;min-height:44px;min-width:44px;box-sizing:border-box;line-height:1.4;}
+ .w855-bottomnav a{font-size:14px;}
+ .jsb-public-guide .guide-topnote{font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;}
+ .jsb-public-guide .guide-nav a{font-size:14px;min-height:48px;white-space:normal;overflow-wrap:anywhere;}
+ .jsb-public-guide .guide-status,.jsb-public-guide .guide-muted,.jsb-public-guide .guide-info{font-size:14px;}
+ .jsb-public-guide .guide-footline>a,.jsb-public-guide details[aria-label="접속 통계 안내"]>summary{font-size:14px;min-height:44px;}
+ .jsb-public-guide :is(.guide-status,.guide-info,.guide-section>p,.guide-card p,.guide-faq p) a:not(.guide-link){font-size:max(14px,1em);min-block-size:44px;}
+ .jsb-public-guide .guide-faq{display:grid;gap:10px;border:0;background:transparent;overflow:visible;}
+ .jsb-public-guide .guide-faq details,.jsb-public-guide .guide-faq details+details{border:1px solid #e5deef;border-radius:12px;overflow:hidden;background:#fff;}
+ .jsb-public-guide .guide-faq summary{min-block-size:48px;line-height:1.5;}
+}
+
+/* Keep the same readable link affordances on desktop and tablet. */
+.w855 .jsb856-hint a{font-size:14px;}
+.w855 .w855-footer>.wrap>p>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;padding:4px 2px;font-size:14px;line-height:1.4;box-sizing:border-box;}
+.w855 .w855-footer .w855-footerlinks a{font-size:14px;min-height:44px;min-width:44px;box-sizing:border-box;line-height:1.4;}
+.jsb-public-guide .guide-footline>a,.jsb-public-guide details[aria-label="접속 통계 안내"]>summary{font-size:14px;min-height:44px;}
