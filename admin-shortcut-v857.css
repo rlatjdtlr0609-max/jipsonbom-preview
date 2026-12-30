@@ -100,3 +100,6 @@ body.shortcut{background:#fff}
 .shortcut .open{padding-top:4px;font-size:14px}
 @media(max-width:800px){.shortcut .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(max-width:430px){.shortcut .bar-inner{min-height:60px}.shortcut .intro{padding:16px 0 12px}.shortcut .intro .note{font-size:13px;line-height:1.45}.shortcut .primary-btn{min-height:76px;padding:12px}.shortcut .primary-icon{height:38px;width:38px}.shortcut .primary-copy strong{font-size:19px}.shortcut .primary-copy small{font-size:13px}.shortcut .quick-links-887 a{font-size:14px;padding:8px}.shortcut .menus{margin-top:20px}.shortcut .menu-card{min-height:120px;padding:10px}.shortcut .menu-card strong{font-size:16px}.shortcut .card-description{font-size:13px}.shortcut .card-icon{width:30px;height:30px;font-size:19px}.shortcut .open{font-size:13px}}
+.shortcut main.wrap{max-width:720px;}
+.shortcut .primary-btn{min-height:88px;}
+.shortcut .footer{max-width:720px;}

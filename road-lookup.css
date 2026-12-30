@@ -71,3 +71,15 @@
  .jsb-road-picker main.guide-wrap{padding-inline:4px;}
  .jsb-road-picker main.guide-wrap>.guide-section{margin-inline:0;}
 }
+/* WORK942: the real SDK creates two iframe levels and an about:blank wrapper.
+   Never clip either level; reserve enough room while the viewer reports resize. */
+.jsb-road-lookup #road-widget:not(:empty),.jsb-road-picker #road-widget:not(:empty){
+ min-height:580px;height:clamp(580px,82vh,900px);height:clamp(580px,82dvh,900px);
+ overflow:visible;min-width:0;background:white;
+}
+#road-widget>div{position:relative!important;overflow:visible!important;}
+#road-widget>div>iframe{position:relative!important;left:auto!important;top:auto!important;}
+/* The embedded bridge receives its own content height from WORK942 parent.
+   Use a stable initial viewer height independent of the parent iframe's size
+   so parent/child ResizeObservers cannot create a viewport-height feedback loop. */
+.jsb-road-picker #road-widget:not(:empty){height:650px;min-height:580px;}

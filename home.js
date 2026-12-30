@@ -106,9 +106,11 @@
    estimateTitle.textContent=label||'수리 분야를 선택해 주세요';estimateItem.textContent='확인된 공임 목록을 불러오는 중이거나 표시할 항목이 없습니다.';estimatePrice.textContent='공임 확인';estimateLink.href='https://jipsonbom-staging.pages.dev/guest-intake';estimateDetail.href='#price-guide';return;
   }
   const name=detail.querySelector('summary').textContent.replace(/^\d+\.\s*/,'').trim();
-  const li=[...detail.querySelectorAll('li')].find(x=>x.querySelector('strong')&&x.querySelector('span')?.textContent.includes('원'))||detail.querySelector('li:has(strong)');
+  const rows=[...detail.querySelectorAll('li')]; const li=(detail.id==='repair-faucet'?rows.find(x=>x.querySelector('strong')?.textContent==='싱크대 수전 교체'):null)||rows.find(x=>x.querySelector('strong')&&x.querySelector('span')?.textContent.includes('원'))||detail.querySelector('li:has(strong)');
   estimateTitle.textContent=name;estimateItem.textContent=li?.querySelector('strong')?.textContent||'작업 범위 확인';
-  estimatePrice.textContent=li?.querySelector('span')?.textContent.replace(/^\s*·\s*/,'')||'별도 견적';
+  const ordinary=li?.querySelector('span')?.textContent.replace(/^\s*·\s*/,'')||'별도 견적';
+  const pilot=Number(li?.querySelector('[data-pilot-price]')?.dataset.pilotPrice);
+  estimatePrice.textContent=Number.isSafeInteger(pilot)&&pilot>=1000?'광명 일직동 시범 '+new Intl.NumberFormat('ko-KR').format(pilot)+'원 · '+ordinary:ordinary;
   estimateDetail.href='#'+detail.id;estimateLink.href='https://jipsonbom-staging.pages.dev/guest-intake?repair='+encodeURIComponent(detail.id.slice(7));
  };
  estimateDetail?.addEventListener('click',()=>{const a=document.getElementById(estimateDetail.hash.slice(1));if(a?.tagName==='DETAILS')a.open=true;});

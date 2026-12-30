@@ -87,11 +87,12 @@ async function start(root,{feed=null,guide=null}={}){
    for(const item of c.items){const s=q(d,'li');s.append(q(d,'strong',item[0]),q(d,'span',' · '+floor(c,item)));ul.append(s);}
    if(main&&c.id==='faucet')void pilotPricePromise.then(v=>{
     if(!price(v)||!ul.isConnected)return;
-    const pilotLine=q(d,'li');pilotLine.className='work888-exact-price';
-    const label=q(d,'strong','광명 일직동 싱크대 수전 교체');
-    const a=link(W+'/guest-intake?repair=faucet#region=4121065500','시범 기준 '+won(v)+' · 적용조건 확인');
-    pilotLine.append(label,q(d,'span',' · '),a,q(d,'span',' (출장 1회 포함, 부품 별도 · 해당 지역만)'));
-    ul.append(pilotLine);
+    const sink=[...ul.children].find(li=>li.querySelector('strong')?.textContent==='싱크대 수전 교체');
+    if(!sink)return;
+    const pilotLine=q(d,'span');pilotLine.className='w942-pilot-price work888-exact-price';pilotLine.dataset.pilotPrice=String(v);
+    const a=link(W+'/guest-intake?repair=faucet#region=4121065500','광명시 일직동 시범 기준 '+won(v)+' · 적용조건 확인');
+    pilotLine.append(a,q(d,'span',' (출장 1회 포함, 부품 별도 · 해당 지역만 · 방문 예약 보장 아님)'));
+    sink.append(pilotLine);
    });
    if(c.id==='seal')ul.append(q(d,'li','표시된 욕실 실리콘 금액은 세면대 주변 1구간 기준'));
    if(c.id==='furniture')ul.append(q(d,'li','표시된 커튼봉·블라인드 금액은 창 1곳 기준'));
@@ -152,6 +153,13 @@ async function start(root,{feed=null,guide=null}={}){
     const money=q(d,'span',amount!==null?(ref&&!price(item[1])&&!approvedItem?researchLabel(ref)+' ':'참고 ')+won(amount):'별도 견적');money.className='jsb856-amount'+(amount===null?' jsb856-quote':'');
     const arrow=q(d,'span','›');arrow.className='jsb856-arrow';arrow.setAttribute('aria-hidden','true');money.append(arrow);
     card.append(topRow,heading,info,money);cards.set(c.id,card);all.append(card);
+    if(c.id==='faucet')void pilotPricePromise.then(v=>{
+      if(!price(v)||!card.isConnected)return;
+      const sink=c.items.find(x=>x[0]==='싱크대 수전 교체');if(!sink)return;
+      const ordinary=match(c,sink);const reference=ordinary?ordinary.visit+ordinary.labor:price(sink[1])?sink[1]:null;
+      const note=q(d,'span','싱크대 수전: 광명 일직동 시범 '+won(v)+(reference?' · 일반 참고 '+won(reference):''));
+      note.className='w942-pilot-price';card.append(note);
+    });
     card.addEventListener('click',()=>{
      const was=det.open;
      for(const other of detailMap.values())if(other!==det)other.open=false;

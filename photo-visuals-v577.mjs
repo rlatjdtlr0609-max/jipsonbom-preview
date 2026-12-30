@@ -1,6 +1,12 @@
 const NS='http://www.w3.org/2000/svg';
 const blue='#23517a', pale='#dceef7', black='#18374e', orange='#f59c39';
 const drawings=Object.freeze({
+ // Neutral framing diagram: not a photograph or an invented repair appliance.
+ '기본':{x:120,y:75,p:[
+ ['rect',{x:54,y:38,width:132,height:86,rx:9,fill:'#f5fafc','stroke-dasharray':'6 5'}],
+ ['rect',{x:101,y:58,width:38,height:32,rx:5,fill:pale}],
+ ['circle',{cx:120,cy:74,r:9,fill:'#9eb8c8'}],
+ ['path',{d:'M75 112h90',fill:'none',stroke:'#809eae'}]]},
  '수전·배관':{x:122,y:79,p:[
  ['rect',{x:35,y:91,width:170,height:14,rx:5,fill:'#b8d5e4'}],['path',{d:'M59 101h122l-15 21H74z',fill:pale}],['path',{d:'M120 91V60q0-22 22-22t22 22v7h-17v-7q0-7-6-7t-6 7v31z',fill:'#819eae'}],['path',{d:'M127 75h-20m3-4v8',fill:'none'}],['path',{d:'M150 77q-6 7 0 11 6-4 0-11zm-35 5q-6 7 0 11 6-4 0-11z',fill:'#46b6dd',stroke:'none'}]]},
  '욕실·변기':{x:132,y:96,p:[
@@ -25,7 +31,7 @@ function el(d,n,a={}){
  return z;
 }
 function picture(d,kind,mode){
- const spec=drawings[kind]??drawings['수전·배관'], svg=el(d,'svg',{viewBox:'0 0 240 144',role:'img','aria-label':(kind==='기본'?'수전 촬영 예시':kind)+' '+caps[mode]});
+ const spec=drawings[kind]??drawings['기본'], svg=el(d,'svg',{viewBox:'0 0 240 144',role:'img','aria-label':(kind==='기본'?'일반 촬영 구도 예시 (사진 아님)':kind)+' '+caps[mode]});
  svg.append(el(d,'rect',{x:0,y:0,width:240,height:144,rx:12,fill:'#eaf4f7'}));
  if(mode===0){
   for(const y of [32,60,89,117])svg.append(el(d,'path',{d:'M10 '+y+'H230',stroke:'#cadfe8','stroke-width':1}));
@@ -50,7 +56,7 @@ export function enableVisualGuide(list,d,kind,lines){
  for(const [i,line] of lines.entries()){
   const item=d.createElement('li'),fig=d.createElement('figure'),fc=d.createElement('figcaption'),heading=d.createElement('strong'),copy=d.createElement('span');
   heading.textContent=(i+1)+'. '+caps[i];copy.textContent=line;fc.append(heading,copy);
-  if(kind==='기본'||kind==='수전·배관'){
+  if(kind==='수전·배관'){
    const tile=d.createElement('span'),img=d.createElement('img');tile.className='jsb-photo-crop';tile.dataset.shot=String(i);
    img.alt='수전 촬영 이미지: '+caps[i];img.loading='lazy';img.decoding='async';
    img.src=new URL('./photo-example-v577.webp',import.meta.url).href;

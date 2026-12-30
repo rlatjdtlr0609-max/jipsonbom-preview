@@ -1,9 +1,10 @@
+import {repairWidgetLayout} from './road-widget-layout-v942.mjs';
 import {buildAddressIndex} from './address-index.mjs';
 import {regionCandidates,preferredRegion,matchingRegions} from './road-region-candidates.mjs?v=work867-20261225';
 const SDK='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 const get=id=>document.getElementById(id);
 const open=get('open-road'),close=get('close-road'),box=get('road-widget'),message=get('road-message'),result=get('road-result'),choices=get('road-choices');
-let kit,epoch=0,cat;
+let kit,epoch=0,cat,layout=null;
 function catalog(){
  return cat??=((async()=>{
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
@@ -26,15 +27,18 @@ function load(){
  return kit;
 }
 function reset(text='',focus=false){
- epoch++;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';message.textContent=text;
+ epoch++;layout?.stop();layout=null;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';message.textContent=text;
  close.hidden=true;open.disabled=false;if(focus)open.focus();
 }
 const validRoad=s=>typeof s==='string'&&s.trim().length>0&&s.length<=180&&!/[\x00-\x1f\x7f<>]/.test(s);
 async function openRoad(){
- const n=++epoch;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';open.disabled=true;close.hidden=false;message.textContent='카카오 주소 검색창을 여는 중입니다.';
+ const n=++epoch;layout?.stop();layout=null;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';open.disabled=true;close.hidden=false;message.textContent='카카오 주소 검색창을 여는 중입니다.';
  try{
   const Postcode=await load();if(n!==epoch)return;
-  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,onresize(size){if(n!==epoch)return;const h=Number(size?.height);if(Number.isFinite(h)&&h>0)box.style.height=Math.max(520,Math.min(1600,Math.ceil(h)+2))+'px';},onsearch(data){if(n!==epoch)return;message.textContent=data?.count===0?'검색 결과 없음. 도로명이나 건물명을 다시 확인해 주세요.':'도로명 또는 건물명으로 검색하세요.';},oncomplete(data){
+  layout=repairWidgetLayout(box,()=>n===epoch,()=>{},()=>{
+   if(n===epoch)reset('카카오 주소 검색에 연결하지 못했습니다. 다시 시도하거나 행정안전부 주소 검색을 이용하세요.',true);
+  });
+  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,onresize(size){if(n!==epoch)return;const h=Number(size?.height);if(Number.isFinite(h)&&h>0)box.style.height=Math.max(580,Math.min(2000,Math.ceil(h)+12))+'px';layout?.finish();},onsearch(data){if(n!==epoch)return;message.textContent=data?.count===0?'검색 결과 없음. 도로명이나 건물명을 다시 확인해 주세요.':'도로명 또는 건물명으로 검색하세요.';},oncomplete(data){
    if(n!==epoch)return;
    const road=data?.roadAddress,zip=data?.zonecode; reset('',true);
    if(!validRoad(road)||typeof zip!=='string'||!/^[0-9]{5}$/.test(zip)){
