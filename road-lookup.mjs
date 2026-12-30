@@ -26,15 +26,15 @@ function load(){
  return kit;
 }
 function reset(text='',focus=false){
- epoch++;box.replaceChildren();choices.replaceChildren();result.textContent='';message.textContent=text;
+ epoch++;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';message.textContent=text;
  close.hidden=true;open.disabled=false;if(focus)open.focus();
 }
 const validRoad=s=>typeof s==='string'&&s.trim().length>0&&s.length<=180&&!/[\x00-\x1f\x7f<>]/.test(s);
 async function openRoad(){
- const n=++epoch;box.replaceChildren();choices.replaceChildren();result.textContent='';open.disabled=true;close.hidden=false;message.textContent='카카오 주소 검색창을 여는 중입니다.';
+ const n=++epoch;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';open.disabled=true;close.hidden=false;message.textContent='카카오 주소 검색창을 여는 중입니다.';
  try{
   const Postcode=await load();if(n!==epoch)return;
-  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,onsearch(data){if(n!==epoch)return;message.textContent=data?.count===0?'검색 결과 없음. 도로명이나 건물명을 다시 확인해 주세요.':'도로명 또는 건물명으로 검색하세요.';},oncomplete(data){
+  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,onresize(size){if(n!==epoch)return;const h=Number(size?.height);if(Number.isFinite(h)&&h>0)box.style.height=Math.max(520,Math.min(1600,Math.ceil(h)+2))+'px';},onsearch(data){if(n!==epoch)return;message.textContent=data?.count===0?'검색 결과 없음. 도로명이나 건물명을 다시 확인해 주세요.':'도로명 또는 건물명으로 검색하세요.';},oncomplete(data){
    if(n!==epoch)return;
    const road=data?.roadAddress,zip=data?.zonecode; reset('',true);
    if(!validRoad(road)||typeof zip!=='string'||!/^[0-9]{5}$/.test(zip)){

@@ -119,3 +119,67 @@ html.w923-guide-anchor{scroll-behavior:auto;}
 .w855 .w855-footer>.wrap>p>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;padding:4px 2px;font-size:14px;line-height:1.4;box-sizing:border-box;}
 .w855 .w855-footer .w855-footerlinks a{font-size:14px;min-height:44px;min-width:44px;box-sizing:border-box;line-height:1.4;}
 .jsb-public-guide .guide-footline>a,.jsb-public-guide details[aria-label="접속 통계 안내"]>summary{font-size:14px;min-height:44px;}
+
+/* WORK941: compact, consistent public navigation. Embedded intake picker is deliberately excluded. */
+.w941-header .w941-nav,
+.jsb-public-guide .w941-header .w941-nav{
+ display:flex;align-items:center;justify-content:flex-end;gap:8px;width:auto;min-width:0;flex-wrap:nowrap;
+}
+.w941-header .guide-header-inner,.w941-header .area-head{
+ display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:58px;gap:10px;padding-block:6px;
+}
+.w941-header .w941-brand{display:inline-flex;align-items:center;min-height:44px;font-size:clamp(18px,4.7vw,23px);font-weight:850;white-space:nowrap;text-decoration:none;color:#172743;}
+.w941-header .w941-brand small{display:none}
+.w941-header .w941-login,.jsb-public-guide .w941-header .w941-login,
+.w941-header .w941-menu>summary{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-height:44px;min-width:44px;padding:6px 10px;font-size:14px;font-weight:700;line-height:1.35;
+ border:1px solid #d9e1ea;border-radius:9px;color:#172743;background:#fff;text-decoration:none;white-space:nowrap;
+}
+.w941-header .w941-menu{position:relative;padding:0;margin:0;border:0;overflow:visible;}
+.w941-header .w941-menu>summary{cursor:pointer;list-style:none;}
+.w941-header .w941-menu>summary::-webkit-details-marker{display:none;}
+.w941-header .w941-menu[open]>summary{background:#eff6ff;color:#175cae;border-color:#a9c7ee;}
+.w941-header .w941-menu>nav{
+ position:absolute;z-index:25;right:0;top:calc(100% + 8px);
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+ width:min(320px,calc(100vw - 36px));max-height:min(65vh,520px);overflow:auto;overscroll-behavior:contain;
+ padding:10px;background:#fff;border:1px solid #d8e1ec;border-radius:12px;box-shadow:0 8px 24px #17274324;
+}
+.w941-header .w941-menu:not([open])>nav{display:none;}
+.w941-header .w941-menu>nav>a,.jsb-public-guide .w941-header .w941-menu>nav>a{
+ display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;padding:8px 5px;
+ border:1px solid #e7edf4;border-radius:8px;color:#172743;font-size:14px;line-height:1.35;
+ text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none;
+}
+.w941-header .w941-menu>nav>a:hover,.w941-header .w941-menu>nav>a[aria-current=page]{background:#eff6ff;color:#175cae;}
+@media(max-width:430px){
+ .w941-header .w941-menu>nav{grid-template-columns:repeat(2,minmax(0,1fr));width:min(292px,calc(100vw - 36px));}
+}
+.w941-header :is(a,summary):focus-visible{outline:2px solid #1768d5;outline-offset:2px;}
+/* native disclosure marker replaced by an inside-box chevron: never cut by list-item indents */
+details[aria-label="접속 통계 안내"]>summary{
+ display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;list-style:none;padding:8px 4px;
+ line-height:1.4;cursor:pointer;overflow-wrap:anywhere;
+}
+details[aria-label="접속 통계 안내"]>summary::-webkit-details-marker{display:none;}
+details[aria-label="접속 통계 안내"]>summary::before{
+ content:"";display:inline-block;flex:0 0 7px;width:7px;height:7px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin:0 4px 0 2px;
+}
+details[aria-label="접속 통계 안내"][open]>summary::before{transform:rotate(135deg);}
+.w855 .jsb-faq summary,.jsb-public-guide .guide-faq summary{
+ min-height:44px;min-block-size:44px;padding:9px 14px;line-height:1.45;box-sizing:border-box;
+}
+.w855 .jsb856-grid .jsb-catalog-detail>summary{min-height:44px;min-block-size:44px;padding-block:7px;line-height:1.4;}
+.jsb-public-guide .guide-info#inquiry-lookup{
+ margin-top:16px;border:1px solid #d8e4f3;border-radius:13px;padding-inline:18px;
+ box-shadow:inset 4px 0 0 var(--w855-accent,#1768d5);
+}
+.w941-policy-index{margin:16px 0;scroll-margin-top:16px;padding:16px;background:#fff;border:1px solid #d9e2ee;border-radius:12px;}
+.w941-policy-index h3{margin:0 0 6px;font-size:19px;color:#172743;}
+.w941-policy-index .guide-actions{margin:8px 0 0;}
+.w941-policy-index .guide-link{min-height:44px;}
+.w888-policy-text[id]{scroll-margin-top:18px;}
+/* Region chips must not flex-shrink below their text, even when titles wrap. */
+.area-state .area-badge{flex:0 0 auto;min-width:max-content;max-width:100%;padding:5px 9px;white-space:nowrap;}
+.area-state>div{min-width:0;flex:1 1 0;overflow-wrap:anywhere;}

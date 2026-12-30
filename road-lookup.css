@@ -50,3 +50,24 @@
 .road-privacy-details{margin:12px 0;line-height:1.5}
 .road-privacy-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700}
 .jsb-road-picker #open-road,.jsb-road-lookup #open-road{background:#1765ca;border-color:#1765ca;color:white}
+
+/* WORK941: no negative margins or arbitrary oversized child boxes. The SDK's
+   embedded wrapper and iframe share the measured container, including height. */
+.jsb-road-lookup #road-widget:not(:empty),.jsb-road-picker #road-widget:not(:empty){
+ width:100%;max-width:100%;margin-inline:0;box-sizing:border-box;
+ min-height:520px;height:clamp(520px,76vh,720px);height:clamp(520px,76dvh,720px);
+ border:1px solid #d9e2ee;border-radius:8px;outline:0;overflow:auto;overscroll-behavior:auto;
+}
+#road-widget>div,#road-widget iframe{max-width:100%!important;min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;box-sizing:border-box;display:block;border:0;margin:0;}
+.jsb-road-lookup .road-short-note,.jsb-road-picker .road-short-note,
+.jsb-road-lookup #road-message,.jsb-road-picker #road-message{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;}
+@media(max-width:430px){
+ .jsb-road-lookup main.guide-wrap,.jsb-road-picker main.guide-wrap{padding-inline:6px;}
+ .jsb-road-lookup main.guide-wrap>.guide-section,.jsb-road-picker main.guide-wrap>.guide-section{margin-inline:2px;}
+}
+/* A 320px device can provide only 312px to the embedded bridge. Keep the
+   minimum 300px SDK viewport available without a page-level horizontal scroll. */
+@media(max-width:340px){
+ .jsb-road-picker main.guide-wrap{padding-inline:4px;}
+ .jsb-road-picker main.guide-wrap>.guide-section{margin-inline:0;}
+}

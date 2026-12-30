@@ -27,9 +27,9 @@ function catalog(){
   finally{clearTimeout(timer);}
  })().catch(e=>{cat=null;throw e;}));
 }
-function reset(text=''){epoch++;box.replaceChildren();choices.replaceChildren();result.textContent='';msg.textContent=text;close.hidden=true;open.disabled=false;}
+function reset(text=''){epoch++;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';msg.textContent=text;close.hidden=true;open.disabled=false;}
 async function selected(d,n){
- if(n!==epoch)return;n=++epoch;box.replaceChildren();choices.replaceChildren();result.textContent='';
+ if(n!==epoch)return;n=++epoch;box.replaceChildren();box.style.removeProperty("height");choices.replaceChildren();result.textContent='';
  const typed=typeof d?.roadAddress==='string'&&d.roadAddress.length<=180&&!/[\x00-\x1f\x7f<>]/.test(d.roadAddress)?d.roadAddress.trim():'';
  if(typed)result.textContent=typed+(typeof d.zonecode==='string'&&/^\d{5}$/.test(d.zonecode)?' · 우편번호 '+d.zonecode:'');
  try{
@@ -62,7 +62,7 @@ async function openRoad(){
  reset();const n=epoch;close.hidden=false;open.disabled=true;msg.textContent='카카오 주소 검색창을 여는 중입니다.';
  try{
   const Postcode=await load();if(n!==epoch)return;
-  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,onsearch:d=>{if(n!==epoch)return;msg.textContent=d?.count===0?'검색 결과 없음. 도로명이나 건물명을 다시 확인해 주세요.':'도로명 또는 건물명으로 검색하세요.';},oncomplete:d=>void selected(d,n)}).embed(box);
+  new Postcode({width:'100%',height:'100%',hideMapBtn:true,showMoreHName:true,onresize(size){if(n!==epoch)return;const h=Number(size?.height);if(Number.isFinite(h)&&h>0)box.style.height=Math.max(520,Math.min(1600,Math.ceil(h)+2))+'px';},onsearch:d=>{if(n!==epoch)return;msg.textContent=d?.count===0?'검색 결과 없음. 도로명이나 건물명을 다시 확인해 주세요.':'도로명 또는 건물명으로 검색하세요.';},oncomplete:d=>void selected(d,n)}).embed(box);
   msg.textContent='도로명 또는 건물명으로 검색하세요.';
  }catch{if(n===epoch)reset('카카오 주소 검색이 열리지 않았습니다. 접수에서 기존 읍·면·동 검색을 이용하세요.');}
  finally{if(n===epoch)open.disabled=false;}
